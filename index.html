@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Psst</title>
+<meta name="theme-color" content="#141118">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE tendre et sobre · IDEA une veilleuse de chevet · PICTURE la grille de gros boutons
+   COLOUR nuit prune #141118, surfaces #211b26, accent rose #ff7a9a · TYPE Sora · LAYOUT une colonne, pouce-friendly */
+:root{--bg:#141118;--s1:#1f1a24;--s2:#2a2331;--ink:#f3eef5;--mut:#a79db0;--acc:#ff7a9a;--ok:#7fe0b4;--warn:#ffb36b;color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+.wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hide{display:none!important}
+.pill{min-height:52px;line-height:1.2;padding:0 18px;border-radius:18px;background:var(--acc);color:#2a0f17;font-weight:700}
+.pill.ghost{background:var(--s2);color:var(--ink)}
+#cats{margin-bottom:26px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+header h1{font-size:28px;line-height:1.1;margin:0;font-weight:700;text-wrap:balance}
+header p{margin:2px 0 0;color:var(--mut);font-size:15px}
+header .grow{flex:1}
+.icon{width:44px;height:44px;border-radius:14px;background:var(--s1);display:grid;place-items:center;font-size:20px}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 18px}
+.chip{background:var(--s1);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--mut)}
+.chip b{color:var(--ink);font-weight:600}
+.lnk{display:inline-block;background:var(--acc);color:#2a0f17;font-weight:700;text-decoration:none;margin:4px 0}
+</style>
+<header id="hd" class="hide">
+  <div class="grow"><h1 id="hello">Coucou</h1><p id="sub">De quoi as-tu envie ?</p></div>
+  <button class="icon" id="editBtn" aria-label="Modifier les boutons">✏️</button>
+  <button class="icon" id="setBtn" aria-label="Réglages">⚙️</button>
+</header>
+<div class="stats" id="stats"></div>
+
+<style>
+.cat{margin:0 0 20px}
+.cat h2{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px 4px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{position:relative;background:var(--s1);border-radius:24px;padding:18px 16px;min-height:132px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:transform .15s,background .2s}
+.tile:active{transform:scale(.96)}
+.tile .e{font-size:42px;line-height:1}
+.tile .t{font-size:15px;font-weight:600;line-height:1.25}
+.tile.sent{background:#2c3a33}
+.tile.sent .t::after{content:" · envoyé ✓";color:var(--ok);font-weight:400}
+.tile .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:var(--s2);font-size:14px;display:none}
+.editing .tile .x{display:grid;place-items:center}
+.editing .tile{animation:wig .3s infinite alternate}
+@keyframes wig{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
+.add{border:2px dashed var(--s2);background:none;color:var(--mut);align-items:center;justify-content:center;flex-direction:row}
+</style>
+<main id="app" class="hide">
+  <div id="cats"></div>
+
+  <style>
+  .talk{margin:-8px 0 28px}
+  .talk-b{position:relative;width:100%;min-height:84px;border-radius:26px;background:var(--s1);display:flex;align-items:center;gap:14px;padding:12px 18px 12px 12px;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .2s}
+  .talk-b .mic{position:relative;width:60px;height:60px;flex:none;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:28px}
+  .talk-b .mic::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--acc);opacity:0}
+  .talk-b .tl{flex:1;font-weight:600;font-size:16px;line-height:1.25}
+  .talk-b .tl small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+  .bars{display:flex;gap:3px;align-items:center;height:30px}
+  .bars i{width:4px;height:4px;border-radius:2px;background:var(--acc);transition:height .08s}
+  .talk-b.rec{background:#3a1f2a}
+  .talk-b.rec .mic::after{animation:pulse 1.1s infinite}
+  .talk-b.cancel{background:var(--s2)}
+  .talk-b.cancel .mic{background:var(--mut)}
+  @keyframes pulse{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.35)}}
+  </style>
+  <section class="talk">
+    <button class="talk-b" id="talkB" type="button" aria-label="Talkie : maintenir pour parler">
+      <span class="mic">🎙️</span>
+      <span class="tl" id="talkL">Talkie<small>Maintiens pour parler, relâche pour envoyer</small></span>
+      <span class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+    </button>
+  </section>
+
+  <style>
+  .feed h2{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 10px 4px;display:flex;justify-content:space-between}
+  .msg{max-width:82%;padding:10px 14px;border-radius:18px;margin:0 0 8px;background:var(--s1);font-size:15px}
+  .msg.me{margin-left:auto;background:var(--s2);border-bottom-right-radius:6px}
+  .msg.them{border-bottom-left-radius:6px}
+  .msg.reply{background:#1f3029}
+  .msg small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+  .msg .vo{display:flex;align-items:center;gap:10px}
+  .play{width:40px;height:40px;flex:none;border-radius:50%;background:var(--acc);color:#2a0f17;font-size:15px;display:grid;place-items:center}
+  .msg.voice.me .play{background:var(--ink)}
+  .empty{color:var(--mut);font-size:14px;text-align:center;padding:18px;background:var(--s1);border-radius:18px}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block;margin-right:6px}
+  .dot.on{background:var(--ok)}
+  </style>
+  <section class="feed">
+    <h2><span>7 derniers jours</span><span id="live"><i class="dot"></i>hors ligne</span></h2>
+    <div id="feed"></div>
+    <button class="pill ghost hide" id="moreB" style="width:100%;margin-top:4px">Afficher plus</button>
+  </section>
+</main>
+
+<style>
+.card{background:var(--s1);border-radius:24px;padding:22px 18px;margin-bottom:14px}
+.card h2{margin:0 0 6px;font-size:22px;line-height:1.15}
+.card p{margin:0 0 14px;color:var(--mut);font-size:15px}
+label{display:block;font-size:13px;color:var(--mut);margin:12px 0 6px}
+.in{width:100%;height:50px;border-radius:14px;border:0;background:var(--s2);padding:0 14px;font-size:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.row .pill{flex:1}
+code{background:var(--s2);padding:2px 6px;border-radius:6px;font-size:13px;overflow-wrap:anywhere}
+ol{padding-left:20px;margin:0;color:var(--mut);font-size:15px}
+ol li{margin-bottom:8px}ol b{color:var(--ink)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.sw input{width:24px;height:24px;accent-color:var(--acc)}
+</style>
+<section id="setup" class="hide">
+  <div class="card">
+    <h2 id="suT">Bienvenue sur Psst 💌</h2>
+    <p id="suP">Deux prénoms et c'est parti. Les messages passent par ntfy, gratuitement.<br><b>Tu as reçu un lien d'invitation ?</b> Ouvre plutôt ce lien.</p>
+    <label for="myN">Ton prénom</label><input class="in" id="myN" maxlength="24" value="Guillaume">
+    <label for="paN">Son prénom</label><input class="in" id="paN" maxlength="24" value="Nathalie">
+    <label for="roleS">Tes boutons de départ</label>
+    <select class="in" id="roleS"><option value="ask">Pour demander (café, thé, bois, câlin…)</option><option value="give" selected>Pour répondre (café prêt, bois rentré…)</option></select>
+    <div class="row"><button class="pill" id="suGo">C'est parti</button></div>
+  </div>
+</section>
+
+<section id="settings" class="hide">
+  <div class="card" id="invCard">
+    <h2>Inviter l'autre</h2>
+    <p>Envoie ce lien à ton/ta partenaire (par SMS, WhatsApp…). Il contient votre code secret : ne le partage avec personne d'autre.</p>
+    <div class="row"><button class="pill" id="shareB">Partager le lien</button><button class="pill ghost" id="copyB">Copier</button></div>
+  </div>
+  <div class="card">
+    <h2>Recevoir les notifications</h2>
+    <ol>
+      <li>Installe <b>ntfy</b> depuis le Play Store (ou F-Droid).</li>
+      <li>Abonne-toi à ton sujet : touche <a class="chip lnk" id="subL" href="#">S'abonner dans ntfy</a><br>Si ça n'ouvre rien : dans ntfy, touche <b>+</b> et colle ce sujet (serveur ntfy.sh) :<br><code id="myTopic"></code> <button class="chip" id="cpTopic">copier</button></li>
+      <li>Dans Réglages Android › Applis › ntfy › Notifications, ouvre la catégorie <b>«&nbsp;Priorité haute&nbsp;»</b> (ou «&nbsp;élevée&nbsp;») : active le son et <b>«&nbsp;Ignorer Ne pas déranger&nbsp;»</b>.</li>
+      <li>Pour être tranquille, utilise <b>«&nbsp;Ne pas déranger&nbsp;»</b> plutôt que le mode <b>vibreur/silencieux</b> : Psst passe le Ne pas déranger, mais Android coupe le son de toutes les notifications en mode silencieux.</li>
+      <li>La première fois que tu touches 🎙️, autorise le <b>micro</b>. Les vocaux restent écoutables environ 3&nbsp;h, puis le serveur gratuit les efface.</li>
+      <li>Désactive l'optimisation de batterie pour ntfy (ntfy te le propose) pour recevoir tout instantanément.</li>
+    </ol>
+    <div class="row"><button class="pill ghost" id="testB">Envoyer un test à moi-même</button></div>
+  </div>
+  <div class="card">
+    <h2>Mode nuit</h2>
+    <div class="sw"><span>Entre 23 h et 7 h, mes demandes arrivent sans sonnerie</span><input type="checkbox" id="nightC"></div>
+  </div>
+  <div class="card">
+    <h2>Historique et compteur</h2>
+    <p>L'historique garde 7 jours de messages sur ce téléphone. Le compteur repart à zéro le 1er de chaque mois.</p>
+    <div class="row"><button class="pill ghost" id="clrH">Vider l'historique</button><button class="pill ghost" id="clrC">Compteur à zéro</button></div>
+  </div>
+  <div class="card">
+    <h2>Prénoms et boutons</h2>
+    <label for="myN2">Ton prénom</label><input class="in" id="myN2" maxlength="24">
+    <label for="paN2">Son prénom</label><input class="in" id="paN2" maxlength="24">
+    <div class="row"><button class="pill" id="saveN">Enregistrer</button><button class="pill ghost" id="resetB">Boutons par défaut</button></div>
+  </div>
+  <div class="row"><button class="pill ghost" id="backB">← Retour</button></div>
+</section>
+
+<style>
+dialog{border:0;border-radius:24px;background:var(--s1);color:var(--ink);width:min(92vw,420px);padding:20px}
+dialog::backdrop{background:#000a}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;transition:transform .3s;z-index:9;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast.on{transform:translate(-50%,0)}
+.burst{position:fixed;pointer-events:none;font-size:22px;animation:up 1s ease-out forwards;z-index:8}
+@keyframes up{to{transform:translateY(-120px) scale(1.4);opacity:0}}
+</style>
+<style>
+.other{background:none;border:2px dashed var(--s2);grid-column:1/-1;min-height:72px;flex-direction:row;align-items:center;justify-content:center;gap:10px}
+.other .e{font-size:24px}.hint{color:var(--mut);font-size:14px;text-align:center}
+.emos{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:4px}
+.emos button{height:40px;border-radius:12px;font-size:22px;background:var(--s2)}
+.emos button[aria-pressed=true]{background:var(--acc)}
+.chk{display:flex;gap:12px;align-items:center;background:var(--s2);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+</style>
+<dialog id="otherD">
+  <form id="otherF">
+    <h2 style="margin:0;font-size:20px">Une autre envie ?</h2>
+    <label for="oT">Ta demande</label><input class="in" id="oT" maxlength="60" placeholder="ex. Tu me fais couler un bain ?" autocomplete="off">
+    <label>Choisis un emoji</label><div class="emos" id="emos"></div>
+    <label class="chk"><input type="checkbox" id="oK"> <span>L'ajouter comme bouton, je la demanderai souvent</span></label>
+    <div class="row"><button type="button" class="pill ghost" id="oNo">Annuler</button><button type="submit" class="pill" id="oGo">Envoyer 💌</button></div>
+  </form>
+</dialog>
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+{
+const NTFY='https://ntfy.sh';
+const DEF={
+ ask:[['☕','C\'est l\'heure du café…'],['🍵','Un thé, s\'il te plaît.'],['😋','J\'ai faim.'],['🪵','Va chercher du bois !'],['🤗','Je veux un câlin.'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']],
+ give:[['☕','Ton café arrive…'],['🍵','Ton thé est prêt.'],['😋','J\'ai faim !'],['🪵','Le bois est rentré !'],['🤗','Câlin en route !'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']]
+};
+const EMO=['💬','❤️','💋','😘','🥰','🫶','🍷','🍺','🍰','🍕','🥐','🍫','🛒','📦','🧺','🧹','🔥','🥶','🛁','💆','🎬','🛋️','😴','🍽️','📞','🚗','🏠','⏰','🎁','🌹','🐱','🆘'];
+const REPLIES={ask:[['J\'arrive 🏃','J\'arrive !'],['5 min ⏳','Dans 5 minutes'],['Pas dispo 🙈','Pas dispo, désolé·e']],give:[['Merci ❤️','Merci ❤️'],['J\'arrive 🏃','J\'arrive !'],['🥰','🥰']]};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ls={get(k,d){try{const v=localStorage.getItem('psst.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('psst.'+k,JSON.stringify(v))}catch(e){}}};
+let cfg=ls.get('cfg',null), btns=ls.get('btns',null), editing=false, es=null, feed=[], cool={};
+
+const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
+const rnd=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789',r=new Uint8Array(n);crypto.getRandomValues(r);return [...r].map(x=>a[x%a.length]).join('')};
+const ym=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)};
+const inbox=r=>'psst-'+cfg.code+'-'+r;
+const myIn=()=>inbox(cfg.role), paIn=()=>inbox(cfg.role==='a'?'b':'a');
+
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function burst(x,y,ch){for(let i=0;i<6;i++){const s=document.createElement('span');s.className='burst';s.textContent=ch;s.style.left=(x-10+(Math.random()*60-30))+'px';s.style.top=(y-10)+'px';s.style.animationDelay=(i*60)+'ms';document.body.appendChild(s);setTimeout(()=>s.remove(),1300)}}
+function show(v){['setup','settings','app','hd'].forEach(id=>$(id).classList.add('hide'));$('stats').classList.toggle('hide',v!=='app');
+ if(v==='app'){$('app').classList.remove('hide');$('hd').classList.remove('hide')}else $(v).classList.remove('hide');window.scrollTo(0,0)}
+
+/* ---------- setup ---------- */
+function startSetup(){
+ const inv=location.hash.length>2?(()=>{try{return b64d(location.hash.slice(1))}catch(e){return null}})():null;
+ if(inv&&inv.k){
+  $('suT').textContent='Tu as été invité·e 💌';
+  $('suP').textContent=(inv.from||'Quelqu\'un')+' t\'a envoyé Psst. Vérifie vos prénoms puis valide.';
+  $('myN').value=inv.to||'';$('paN').value=inv.from||'';$('roleS').value=inv.give?'ask':'give';
+  $('suGo').onclick=()=>finish(inv.k,'b');
+ } else $('suGo').onclick=()=>finish(rnd(14),'a');
+ show('setup');
+}
+function finish(code,role){
+ const me=$('myN').value.trim(),pa=$('paN').value.trim();
+ if(!me||!pa){toast('Il manque un prénom');return}
+ cfg={code,role,me,pa,night:false,set:$('roleS').value};ls.set('cfg',cfg);
+ btns=DEF[$('roleS').value].map(([e,t])=>({e,t}));ls.set('btns',btns);
+ history.replaceState(null,'',location.pathname);
+ boot();openSettings();toast(role==='a'?'Invite maintenant '+pa:'Plus qu\'à installer ntfy 👇')
+}
+
+/* ---------- main ---------- */
+function greet(){return 'Hello'}
+function render(){
+ $('hello').textContent=greet()+' '+cfg.me;
+ $('sub').textContent=(cfg.set==='give'?'Un petit mot pour ':'Une envie pour ')+cfg.pa+' ?';
+ $('cats').className=editing?'editing':'';
+ $('cats').innerHTML=`<div class="grid">${btns.map((b,i)=>`<button class="tile" data-i="${i}"><span class="e">${esc(b.e)}</span><span class="t">${esc(b.t)}</span><span class="x" data-del="${i}" aria-label="Supprimer">✕</span></button>`).join('')}
+  <button class="tile other" id="otherB"><span class="e">✨</span><span class="t">Autre…</span></button></div>`
+  +(editing?'<p class="hint">Touche ✕ pour retirer un bouton, puis ✓ en haut pour terminer.</p>':'');
+ renderStats();
+}
+function renderStats(){
+ const m=ym(),c=ls.get('count',{})[m]||{};
+ const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $('stats').innerHTML=top.map(([k,n])=>`<span class="chip">${esc(k)} <b>${n}</b> ce mois-ci</span>`).join('');
+}
+function bump(e){const m=ym(),c=ls.get('count',{});c[m]=c[m]||{};c[m][e]=(c[m][e]||0)+1;ls.set('count',c);renderStats()}
+
+function appURL(){return location.origin+location.pathname}
+function isNight(){const h=new Date().getHours();return cfg.night&&(h>=23||h<7)}
+function replyActions(){const body=t=>JSON.stringify({topic:myIn(),title:cfg.pa+' ✅',message:t,tags:['reply']});
+ return (REPLIES[cfg.set]||REPLIES.ask).map(([l,t])=>({action:'http',label:l,url:NTFY+'/',method:'POST',headers:{'Content-Type':'application/json'},body:body(t),clear:true}))}
+async function send(b,el,ev){
+ const key=b.e+b.t;if(cool[key]&&Date.now()-cool[key]<4000){toast('Déjà envoyé, patience 😉');return}
+ cool[key]=Date.now();
+ const night=isNight();
+ const body={topic:paIn(),title:cfg.me+' '+b.e,message:b.t,priority:night?2:4,tags:['psst'],click:appURL(),actions:replyActions()};
+ try{
+  const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify(body)});
+  if(!r.ok)throw new Error(r.status);
+  toast(night?'Envoyé en silence 🌙':'Envoyé 💌');
+  bump(b.e);
+  if(el){el.classList.add('sent');setTimeout(()=>el.classList.remove('sent'),3000)}
+  if(ev)burst(ev.clientX,ev.clientY,'💗');
+  if(navigator.vibrate)navigator.vibrate(30);return true;
+ }catch(e){cool[key]=0;toast('Pas de réseau ? Réessaie');return false}
+}
+
+/* ---------- feed (gardé 7 jours sur le téléphone) ---------- */
+const KEEP=7*86400;let shown=30;
+const nowS=()=>Math.floor(Date.now()/1000);
+function prune(){const lim=Math.max(nowS()-KEEP,ls.get('cleared',0));feed=feed.filter(m=>m.time>lim).sort((a,b)=>a.time-b.time).slice(-300)}
+function saveFeed(){ls.set('hist',feed.map(m=>({id:m.id,topic:m.topic,title:m.title,message:m.message,tags:m.tags,time:m.time,attachment:m.attachment?{url:m.attachment.url,type:m.attachment.type,expires:m.attachment.expires}:undefined})))}
+function addMsg(m,quiet){
+ if(m.event!=='message'||!m.id||feed.some(f=>f.id===m.id))return;
+ if(m.topic!==myIn()&&m.topic!==paIn())return;
+ if(m.time<=ls.get('cleared',0))return;
+ feed.push(m);prune();saveFeed();if(!quiet)renderFeed();
+}
+function when(t){
+ const d=new Date(t*1000),n=new Date(),hm=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+ const day=x=>new Date(x.getFullYear(),x.getMonth(),x.getDate()).getTime();
+ const diff=Math.round((day(n)-day(d))/86400000);
+ return diff===0?hm:diff===1?'hier '+hm:d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+hm;
+}
+function renderFeed(){
+ $('moreB').classList.toggle('hide',feed.length<=shown);
+ if(!feed.length){$('feed').innerHTML='<div class="empty">Aucun message pour l\'instant. Lance-toi 💫</div>';return}
+ $('feed').innerHTML=feed.slice().reverse().slice(0,shown).map(m=>{
+  const mine=m.topic===paIn(),rep=(m.tags||[]).includes('reply');
+  const who=m.title||'',vo=isVoice(m);
+  const meta=`<small>${mine?'Toi':esc(who.replace(/\s.*$/,'')||cfg.pa)} · ${esc(when(m.time))}${rep?' · réponse':''}</small>`;
+  if(vo){
+   const alive=m.attachment&&m.attachment.url&&(!m.attachment.expires||m.attachment.expires>nowS());
+   const lbl=esc((m.message||'Message vocal').replace(/^Message vocal/,'Vocal'));
+   return `<div class="msg voice ${mine?'me':'them'}"><div class="vo">${alive?`<button class="play" data-src="${esc(m.attachment.url)}" aria-label="Écouter">${playing===m.attachment.url?'❚❚':'▶'}</button>`:''}<span>🎙️ ${alive?lbl:'Vocal expiré'}</span></div>${meta}</div>`;
+  }
+  return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${esc(m.message||'')}${meta}</div>`}).join('');
+}
+async function loadFeed(){
+ const topics=myIn()+','+paIn();
+ if(!feed.length){feed=ls.get('hist',[]);prune()}
+ renderFeed();
+ try{
+  const r=await fetch(`${NTFY}/${topics}/json?poll=1&since=12h`);
+  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{addMsg(JSON.parse(l),true)}catch(e){}});
+ }catch(e){}
+ renderFeed();
+ try{es&&es.close();es=new EventSource(`${NTFY}/${topics}/sse`);
+  es.onopen=()=>$('live').innerHTML='<i class="dot on"></i>en direct';
+  es.onerror=()=>{$('live').innerHTML='<i class="dot"></i>reconnexion…';if(es.readyState===2){clearTimeout(loadFeed.t);loadFeed.t=setTimeout(loadFeed,8000)}};
+  es.onmessage=e=>{try{const m=JSON.parse(e.data);const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(m.message)}catch(x){}};
+ }catch(e){}
+}
+
+/* ---------- talkie ---------- */
+const MAXS=60;let starting=false,tDown=0,ac=null,rec=null,stream=null,holding=false,cancelled=false,t0=0,tick=0,player=null,playing=null;
+function isVoice(m){return !!(m.attachment&&/^audio\//.test(m.attachment.type||''))||(m.tags||[]).includes('voice')}
+function actx(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac}
+function beep(kind){const a=actx();if(!a)return;const t=a.currentTime;
+ const tone=(f,st,d,v=.12)=>{const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,t+st);g.gain.exponentialRampToValueAtTime(.001,t+st+d);o.connect(g).connect(a.destination);o.start(t+st);o.stop(t+st+d+.02)};
+ const hiss=(st,d)=>{const n=a.createBuffer(1,a.sampleRate*d,a.sampleRate),c=n.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=(Math.random()*2-1)*(1-i/c.length);const s=a.createBufferSource(),g=a.createGain(),f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2500;g.gain.value=.18;s.buffer=n;s.connect(f).connect(g).connect(a.destination);s.start(t+st)};
+ if(kind==='start')tone(1250,0,.07);
+ if(kind==='end'){hiss(0,.18);tone(1400,.05,.06);tone(1000,.13,.08)}
+ if(kind==='in'){hiss(0,.22);tone(1250,.06,.06)}}
+function talkUI(state){const b=$('talkB');b.classList.toggle('rec',state==='rec'||state==='cancel');b.classList.toggle('cancel',state==='cancel');
+ if(state==='idle'){$('talkL').innerHTML='Talkie<small>Maintiens pour parler, relâche pour envoyer</small>';$('bars').querySelectorAll('i').forEach(i=>i.style.height='4px')}}
+function showTime(){const s=Math.floor((Date.now()-t0)/1000);$('talkL').innerHTML=(cancelled?'Relâche pour annuler':'● 0:'+String(s).padStart(2,'0'))+'<small>'+(cancelled?'Reviens sur le bouton pour garder':'Relâche pour envoyer · glisse hors du bouton pour annuler')+'</small>'}
+async function startTalk(){
+ if(!navigator.mediaDevices||!window.MediaRecorder){toast('Le micro n\'est pas disponible ici');return}
+ actx();starting=true;
+ try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
+ catch(e){starting=false;toast('Autorise le micro pour utiliser le talkie');return}
+ starting=false;
+ if(!holding){stream.getTracks().forEach(t=>t.stop());stream=null;toast(Date.now()-tDown>1500?'Micro prêt 👍 Maintiens le bouton pour parler':'Garde le doigt appuyé pendant que tu parles');return}
+ const mime=['audio/webm;codecs=opus','audio/ogg;codecs=opus','audio/mp4','audio/webm'].find(m=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))||'';
+ const chunks=[];
+ try{rec=new MediaRecorder(stream,mime?{mimeType:mime,audioBitsPerSecond:32000}:{})}catch(e){try{rec=new MediaRecorder(stream)}catch(x){stream.getTracks().forEach(t=>t.stop());stream=null;rec=null;toast('Enregistrement impossible sur ce téléphone');return}}
+ rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+ rec.onstop=()=>{const dur=(Date.now()-t0)/1000,type=(rec.mimeType||mime||'audio/webm').split(';')[0];
+  stream.getTracks().forEach(t=>t.stop());stream=null;rec=null;clearInterval(tick);talkUI('idle');
+  if(cancelled){toast('Vocal annulé');return}
+  if(dur<0.8){toast('Trop court : garde le doigt appuyé pendant que tu parles');return}
+  sendVoice(new Blob(chunks,{type}),dur)};
+ // level meter
+ try{const a=actx(),src=a.createMediaStreamSource(stream),an=a.createAnalyser();an.fftSize=256;src.connect(an);const d=new Uint8Array(an.frequencyBinCount),bars=[...$('bars').querySelectorAll('i')];
+  const loop=()=>{if(!rec)return;an.getByteFrequencyData(d);bars.forEach((b,i)=>{const v=d[2+i*4]/255;b.style.height=(4+v*26)+'px'});requestAnimationFrame(loop)};requestAnimationFrame(loop)}catch(e){}
+ cancelled=false;t0=Date.now();rec.start(250);beep('start');if(navigator.vibrate)navigator.vibrate(20);
+ talkUI('rec');showTime();tick=setInterval(()=>{showTime();if(Date.now()-t0>=MAXS*1000){toast('1 minute maximum, envoi…');stopTalk()}},250);
+}
+function stopTalk(){holding=false;if(rec&&rec.state!=='inactive')rec.stop()}
+async function sendVoice(blob,dur){
+ if(blob.size>1.9e6){toast('Vocal trop long');return}
+ const s=Math.max(1,Math.round(dur)),ext=/ogg/.test(blob.type)?'ogg':/mp4/.test(blob.type)?'m4a':'webm';
+ const q=new URLSearchParams({click:appURL(),title:cfg.me+' 🎙️',message:'Message vocal ('+s+' s)',priority:String(isNight()?2:4),tags:'psst,voice',filename:'psst-vocal-'+Date.now()+'.'+ext,actions:JSON.stringify(replyActions())});
+ $('talkL').innerHTML='Envoi…<small>&nbsp;</small>';
+ try{const r=await fetch(NTFY+'/'+paIn()+'?'+q,{method:'POST',body:new Blob([blob])});if(!r.ok)throw new Error(r.status);
+  beep('end');toast('Vocal envoyé 📻');bump('🎙️');
+  try{const m=await r.json();if(m&&m.id){addMsg(Object.assign({event:'message'},m))}}catch(e){}
+ }catch(e){toast('Échec de l\'envoi du vocal, réessaie')}
+ talkUI('idle');
+}
+function playVoice(src){
+ if(!player){player=new Audio();player.onended=()=>{playing=null;renderFeed()}}
+ if(playing===src){player.pause();playing=null;renderFeed();return}
+ player.src=src;playing=src;renderFeed();
+ return player.play().catch(e=>{playing=null;renderFeed();throw e});
+}
+function incomingVoice(m){
+ if(document.visibilityState!=='visible'||!m.attachment||!m.attachment.url)return;
+ beep('in');setTimeout(()=>{const p=playVoice(m.attachment.url);if(p)p.catch(()=>toast('🎙️ Nouveau vocal de '+cfg.pa+' : touche ▶'))},300);
+}
+{const b=$('talkB');
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(rec||starting)return;holding=true;tDown=Date.now();try{b.setPointerCapture(e.pointerId)}catch(x){}startTalk()});
+ b.addEventListener('pointermove',e=>{if(!rec)return;const r=b.getBoundingClientRect(),out=e.clientX<r.left-30||e.clientX>r.right+30||e.clientY<r.top-60||e.clientY>r.bottom+60;if(out!==cancelled){cancelled=out;talkUI(out?'cancel':'rec');showTime()}});
+ b.addEventListener('pointerup',()=>{holding=false;if(rec)stopTalk()});
+ b.addEventListener('pointercancel',()=>{holding=false;if(rec){cancelled=true;stopTalk()}});
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+}
+$('feed').addEventListener('click',e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'))}});
+
+/* ---------- settings ---------- */
+function invite(){return location.origin+location.pathname+'#'+b64e({k:cfg.code,from:cfg.me,to:cfg.pa,give:cfg.set!=='ask'})}
+function openSettings(){$('invCard').classList.toggle('hide',cfg.role!=='a');$('myTopic').textContent=myIn();$('subL').href='ntfy://ntfy.sh/'+myIn();$('nightC').checked=!!cfg.night;$('myN2').value=cfg.me;$('paN2').value=cfg.pa;show('settings');
+ if(!(history.state&&history.state.v==='settings'))history.pushState({v:'settings'},'')}
+function closeSettings(){show('app');render()}
+window.addEventListener('popstate',()=>{if(!$('settings').classList.contains('hide'))closeSettings()});
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Copie impossible')}}
+
+/* ---------- events ---------- */
+let emo='💬';
+function openOther(){
+ emo='💬';$('oT').value='';$('oK').checked=false;
+ $('emos').innerHTML=EMO.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===emo}">${e}</button>`).join('');
+ $('otherD').showModal();setTimeout(()=>$('oT').focus(),50);
+}
+$('emos').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;emo=b.dataset.e;$('emos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('oNo').onclick=()=>$('otherD').close();
+$('otherF').addEventListener('submit',async e=>{
+ e.preventDefault();
+ const t=$('oT').value.trim();if(!t){toast('Écris ta demande 🙂');$('oT').focus();return}
+ const b={e:emo,t},keep=$('oK').checked;
+ $('oGo').disabled=true;
+ const ok=await send(b,null,null);
+ $('oGo').disabled=false;
+ if(!ok)return; // la fenêtre reste ouverte, le texte n'est pas perdu
+ $('otherD').close();
+ if(keep&&!btns.some(x=>x.t===t)){btns.push(b);ls.set('btns',btns);render();toast('Envoyé et ajouté ✨')}
+});
+$('cats').addEventListener('click',e=>{
+ const d=e.target.closest('[data-del]');if(d&&editing){e.stopPropagation();btns.splice(+d.dataset.del,1);ls.set('btns',btns);render();return}
+ if(e.target.closest('#otherB')){openOther();return}
+ const t=e.target.closest('.tile[data-i]');if(t&&!editing)send(btns[+t.dataset.i],t,e);
+});
+$('editBtn').onclick=()=>{editing=!editing;$('editBtn').textContent=editing?'✓':'✏️';render()};
+$('setBtn').onclick=openSettings;
+$('backB').onclick=()=>{if(history.state&&history.state.v==='settings')history.back();else closeSettings()};
+$('shareB').onclick=async()=>{const u=invite();if(navigator.share){try{await navigator.share({title:'Psst 💌',text:cfg.me+' t\'invite sur Psst',url:u})}catch(e){}}else copy(u,'Lien copié')};
+$('copyB').onclick=()=>copy(invite(),'Lien copié');
+$('cpTopic').onclick=()=>copy(myIn(),'Sujet copié');
+$('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg)};
+$('saveN').onclick=()=>{const a=$('myN2').value.trim(),b=$('paN2').value.trim();if(a&&b){cfg.me=a;cfg.pa=b;ls.set('cfg',cfg);toast('Enregistré')}};
+function sure(id,action){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent='Sûr ? Touche encore';b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
+sure('resetB',()=>{btns=DEF[cfg.set||'ask'].map(([e,t])=>({e,t}));ls.set('btns',btns);toast('Boutons réinitialisés')});
+sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;renderFeed();toast('Historique effacé')});
+sure('clrC',()=>{ls.set('count',{});renderStats();toast('Compteur remis à zéro')});
+$('moreB').onclick=()=>{shown+=30;renderFeed()};
+$('testB').onclick=async()=>{try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})});if(!r.ok)throw 0;toast('Test envoyé, regarde ton téléphone')}catch(e){toast('Échec du test : réseau ?')}};
+
+function boot(){show('app');render();loadFeed()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&!$('app').classList.contains('hide'))loadFeed()});
+const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
+if(cfg&&btns&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot()}else startSetup();
+}
+</script>
+</body>
+</html>
