@@ -104,6 +104,7 @@ header .grow{flex:1}
   .msg.them{border-bottom-left-radius:6px}
   .msg.reply{background:#1f3029}
   .msg small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+  .msg .em{font-size:24px;line-height:1;margin-right:8px;vertical-align:-4px}
   .msg .vo{display:flex;align-items:center;gap:10px}
   .play{width:40px;height:40px;flex:none;border-radius:50%;background:var(--acc);color:#2a0f17;font-size:15px;display:grid;place-items:center}
   .msg.voice.me .play{background:var(--ink)}
@@ -327,14 +328,14 @@ function renderFeed(){
  if(!feed.length){$('feed').innerHTML='<div class="empty">Aucun message pour l\'instant. Lance-toi 💫</div>';return}
  $('feed').innerHTML=feed.slice().reverse().slice(0,shown).map(m=>{
   const mine=m.topic===paIn(),rep=(m.tags||[]).includes('reply');
-  const who=m.title||'',vo=isVoice(m);
+  const who=m.title||'',vo=isVoice(m),te=(who.match(/^\S+\s+(.+)$/)||[])[1]||'';
   const meta=`<small>${mine?'Toi':esc(who.replace(/\s.*$/,'')||cfg.pa)} · ${esc(when(m.time))}${rep?' · réponse':''}</small>`;
   if(vo){
    const alive=m.attachment&&m.attachment.url&&(!m.attachment.expires||m.attachment.expires>nowS());
    const lbl=esc((m.message||'Message vocal').replace(/^Message vocal/,'Vocal'));
    return `<div class="msg voice ${mine?'me':'them'}"><div class="vo">${alive?`<button class="play" data-src="${esc(m.attachment.url)}" aria-label="Écouter">${playing===m.attachment.url?'❚❚':'▶'}</button>`:''}<span>🎙️ ${alive?lbl:'Vocal expiré'}</span></div>${meta}</div>`;
   }
-  return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${esc(m.message||'')}${meta}</div>`}).join('');
+  return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${te?`<span class="em">${esc(te)}</span>`:''}${esc(m.message||'')}${meta}</div>`}).join('');
 }
 async function loadFeed(){
  const topics=myIn()+','+paIn();
