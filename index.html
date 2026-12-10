@@ -194,6 +194,12 @@ dialog::backdrop{background:#000a}
 .emos{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:4px}
 .emos button{height:40px;border-radius:12px;font-size:22px;background:var(--s2)}
 .emos button[aria-pressed=true]{background:var(--acc)}
+.emos{max-height:188px;overflow-y:auto}
+.etabs{display:flex;gap:6px;overflow-x:auto;margin:2px 0 8px;padding-bottom:2px;scrollbar-width:none}
+.etabs button{flex:none;height:36px;padding:0 12px;border-radius:99px;background:var(--s2);font-size:14px;white-space:nowrap}
+.etabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ecust{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;color:var(--mut)}
+.ecust input{width:64px;flex:none;height:44px;text-align:center;font-size:24px;padding:0}
 .chk{display:flex;gap:12px;align-items:center;background:var(--s2);border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
 .chk input{width:22px;height:22px;accent-color:var(--acc);flex:none}
 </style>
@@ -201,7 +207,8 @@ dialog::backdrop{background:#000a}
   <form id="otherF">
     <h2 style="margin:0;font-size:20px">Une autre envie ?</h2>
     <label for="oT">Ta demande</label><input class="in" id="oT" maxlength="60" placeholder="ex. Tu me fais couler un bain ?" autocomplete="off">
-    <label>Choisis un emoji</label><div class="emos" id="emos"></div>
+    <label>Choisis un emoji</label><div class="etabs" id="etabs"></div><div class="emos" id="emos"></div>
+    <div class="ecust"><input class="in" id="oE" maxlength="16" autocomplete="off" aria-label="Autre emoji"><span>ou tape n'importe quel emoji avec ton clavier</span></div>
     <label class="chk"><input type="checkbox" id="oK"> <span>L'ajouter comme bouton, je la demanderai souvent</span></label>
     <div class="row"><button type="button" class="pill ghost" id="oNo">Annuler</button><button type="submit" class="pill" id="oGo">Envoyer 💌</button></div>
   </form>
@@ -216,7 +223,12 @@ const DEF={
  ask:[['☕','C\'est l\'heure du café…'],['🍵','Un thé, s\'il te plaît.'],['😋','J\'ai faim.'],['🪵','Va chercher du bois !'],['🤗','Je veux un câlin.'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']],
  give:[['☕','Ton café arrive…'],['🍵','Ton thé est prêt.'],['😋','J\'ai faim !'],['🪵','Le bois est rentré !'],['🤗','Câlin en route !'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']]
 };
-const EMO=['💬','❤️','💋','😘','🥰','🫶','🍷','🍺','🍰','🍕','🥐','🍫','🛒','📦','🧺','🧹','🔥','🥶','🛁','💆','🎬','🛋️','😴','🍽️','📞','🚗','🏠','⏰','🎁','🌹','🐱','🆘'];
+const EMOS={'❤️ Tendresse':['❤️','💕','💖','💘','💞','💓','💝','💌','💋','😘','😚','🥰','😍','🫶','🤗','💑','💏','🌹','💐','🥺','😻','🤍','💜','💛'],
+ '🍽️ Manger':['☕','🍵','🧉','🥤','🍷','🥂','🍺','🍹','🍽️','🍕','🍔','🍟','🌮','🍝','🍜','🍣','🥗','🥐','🥖','🧀','🍳','🥞','🍰','🧁','🍫','🍪','🍩','🍦','🍓','🍎','🍿','🍬'],
+ '🏠 Maison':['🏠','🛋️','🛏️','🛁','🚿','🧺','🧹','🧽','🗑️','🔥','🪵','🕯️','💡','🔧','🔨','🪴','🌱','🧸','📦','🛒','🔑','🚪','🧴','🧻'],
+ '😊 Humeur':['😊','😄','😂','🤣','😉','😏','😋','😴','🥱','🥶','🥵','🤒','🤕','😢','😭','😤','😡','🤯','😱','🥳','😎','🤔','🙄','😇','🙏','👍','👌','💪'],
+ '🎉 Sorties':['🎬','📺','🎮','🎵','🎉','🎁','🎂','🚗','🚲','🚶','🏃','🧘','🏊','⛰️','🌳','🏖️','☀️','🌙','⭐','🌧️','❄️','✈️','🧳','📸'],
+ '✨ Divers':['💬','📞','📩','⏰','⏳','📅','✅','❓','❗','🆘','💤','🔔','🎙️','📍','💊','🩹','🐱','🐶','👶','💰','🧾','📚','✏️','🔍']};
 const REPLIES={ask:[['J\'arrive 🏃','J\'arrive !'],['5 min ⏳','Dans 5 minutes'],['Pas dispo 🙈','Pas dispo, désolé·e']],give:[['Merci ❤️','Merci ❤️'],['J\'arrive 🏃','J\'arrive !'],['🥰','🥰']]};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -431,11 +443,22 @@ async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)
 /* ---------- events ---------- */
 let emo='💬';
 function openOther(){
- emo='💬';$('oT').value='';$('oK').checked=false;
- $('emos').innerHTML=EMO.map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===emo}">${e}</button>`).join('');
+ emo='💬';$('oT').value='';$('oK').checked=false;$('oE').value='';
+ const cats=Object.keys(EMOS);
+ $('etabs').innerHTML=cats.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
+ showCat(cats[0]);
  $('otherD').showModal();setTimeout(()=>$('oT').focus(),50);
 }
-$('emos').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;emo=b.dataset.e;$('emos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+function showCat(c){
+ $('etabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));
+ $('emos').innerHTML=EMOS[c].map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===emo}">${e}</button>`).join('');$('emos').scrollTop=0;
+}
+$('etabs').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)showCat(b.dataset.c)});
+$('oE').addEventListener('input',()=>{const v=$('oE').value.trim();if(!v)return;
+ const g=(window.Intl&&Intl.Segmenter)?[...new Intl.Segmenter('fr',{granularity:'grapheme'}).segment(v)].pop().segment:[...v].pop();
+ if(!/\p{Extended_Pictographic}/u.test(g)){$('oE').value='';toast('Ce n\'est pas un emoji 🙂');return}
+ emo=g;$('oE').value=g;$('emos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.e===g))});
+$('emos').addEventListener('click',e=>{const b=e.target.closest('[data-e]');if(!b)return;emo=b.dataset.e;$('oE').value='';$('emos').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('oNo').onclick=()=>$('otherD').close();
 $('otherF').addEventListener('submit',async e=>{
  e.preventDefault();
