@@ -54,13 +54,13 @@ header .grow{flex:1}
 .cat{margin:0 0 20px}
 .cat h2{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px 4px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.tile{position:relative;background:var(--s1);border-radius:24px;padding:18px 16px;min-height:132px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:transform .15s,background .2s}
+.tile{position:relative;background:var(--s1);border-radius:20px;padding:12px 12px;min-height:76px;text-align:left;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;transition:transform .15s,background .2s}
 .tile:active{transform:scale(.96)}
-.tile .e{font-size:42px;line-height:1}
-.tile .t{font-size:15px;font-weight:600;line-height:1.25}
+.tile .e{font-size:30px;line-height:1;flex:none}
+.tile .t{font-size:14px;font-weight:600;line-height:1.25}
 .tile.sent{background:#2c3a33}
-.tile.sent .t::after{content:" · envoyé ✓";color:var(--ok);font-weight:400}
-.tile .x{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;background:var(--s2);font-size:14px;display:none}
+.tile.sent .t::after{content:" ✓";color:var(--ok);font-weight:700}
+.tile .x{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--s2);font-size:14px;display:none}
 .editing .tile .x{display:grid;place-items:center}
 .editing .tile{animation:wig .3s infinite alternate}
 @keyframes wig{from{transform:rotate(-.6deg)}to{transform:rotate(.6deg)}}
@@ -141,8 +141,8 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
     <p id="suP">Deux prénoms et c'est parti. Les messages passent par ntfy, gratuitement.<br><b>Tu as reçu un lien d'invitation ?</b> Ouvre plutôt ce lien.</p>
     <label for="myN">Ton prénom</label><input class="in" id="myN" maxlength="24" value="Guillaume">
     <label for="paN">Son prénom</label><input class="in" id="paN" maxlength="24" value="Nathalie">
-    <label for="roleS">Tes boutons de départ</label>
-    <select class="in" id="roleS"><option value="ask">Pour demander (café, thé, bois, câlin…)</option><option value="give" selected>Pour répondre (café prêt, bois rentré…)</option></select>
+    <label for="roleS">Réponses rapides proposées à l'autre dans ses notifications</label>
+    <select class="in" id="roleS"><option value="ask">J'arrive · 5 min · Pas dispo</option><option value="give" selected>Merci · J'arrive · 🥰</option></select>
     <div class="row"><button class="pill" id="suGo">C'est parti</button></div>
   </div>
 </section>
@@ -179,7 +179,7 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
     <h2>Prénoms et boutons</h2>
     <label for="myN2">Ton prénom</label><input class="in" id="myN2" maxlength="24">
     <label for="paN2">Son prénom</label><input class="in" id="paN2" maxlength="24">
-    <div class="row"><button class="pill" id="saveN">Enregistrer</button><button class="pill ghost" id="resetB">Boutons par défaut</button></div>
+    <div class="row"><button class="pill" id="saveN">Enregistrer</button><button class="pill ghost" id="resetB">Remettre les boutons de départ</button></div>
   </div>
   <div class="row"><button class="pill ghost" id="backB">← Retour</button></div>
 </section>
@@ -231,12 +231,12 @@ dialog::backdrop{background:#000a}
 </style>
 <dialog id="otherD">
   <form id="otherF">
-    <h2 style="margin:0;font-size:20px">Une autre envie ?</h2>
+    <h2 style="margin:0;font-size:20px" id="oH">Une autre envie ?</h2>
     <label for="oT">Ta demande</label><input class="in" id="oT" maxlength="60" placeholder="ex. Tu me fais couler un bain ?" autocomplete="off">
     <label>Choisis un emoji</label><div class="etabs" id="etabs"></div><div class="emos" id="emos"></div>
     <div class="ecust"><input class="in" id="oE" maxlength="16" autocomplete="off" aria-label="Autre emoji"><span>ou tape n'importe quel emoji avec ton clavier</span></div>
-    <label class="chk"><input type="checkbox" id="oK"> <span>L'ajouter comme bouton, je la demanderai souvent</span></label>
-    <div class="row"><button type="button" class="pill ghost" id="oNo">Annuler</button><button type="submit" class="pill" id="oGo">Envoyer 💌</button></div>
+    <label class="chk" id="oKL"><input type="checkbox" id="oK"> <span>L'ajouter comme bouton, pour nous deux</span></label>
+    <div class="row" style="flex-wrap:nowrap"><button type="button" class="pill ghost hide" id="oDel" aria-label="Supprimer ce bouton" style="flex:none;min-width:56px;padding:0 14px">🗑️</button><button type="button" class="pill ghost" id="oNo">Annuler</button><button type="submit" class="pill" id="oGo">Envoyer 💌</button></div>
   </form>
 </dialog>
 <div class="toast" id="toast"></div>
@@ -249,6 +249,7 @@ const DEF={
  ask:[['☕','C\'est l\'heure du café…'],['🍵','Un thé, s\'il te plaît.'],['😋','J\'ai faim.'],['🪵','Va chercher du bois !'],['🤗','Je veux un câlin.'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']],
  give:[['☕','Ton café arrive…'],['🍵','Ton thé est prêt.'],['😋','J\'ai faim !'],['🪵','Le bois est rentré !'],['🤗','Câlin en route !'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']]
 };
+const DEFC=[['☕','C\'est l\'heure du café…'],['☕','Ton café arrive…'],['🍵','Un thé, s\'il te plaît.'],['🍵','Ton thé est prêt.'],['😋','J\'ai faim !'],['🪵','Va chercher du bois !'],['🪵','Le bois est rentré !'],['🤗','Je veux un câlin.'],['🤗','Câlin en route !'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']];
 const EMOS={'❤️ Tendresse':['❤️','💕','💖','💘','💞','💓','💝','💌','💋','😘','😚','🥰','😍','🫶','🤗','💑','💏','🌹','💐','🥺','😻','🤍','💜','💛'],
  '🍽️ Manger':['☕','🍵','🧉','🥤','🍷','🥂','🍺','🍹','🍽️','🍕','🍔','🍟','🌮','🍝','🍜','🍣','🥗','🥐','🥖','🧀','🍳','🥞','🍰','🧁','🍫','🍪','🍩','🍦','🍓','🍎','🍿','🍬'],
  '🏠 Maison':['🏠','🛋️','🛏️','🛁','🚿','🧺','🧹','🧽','🗑️','🔥','🪵','🕯️','💡','🔧','🔨','🪴','🌱','🧸','📦','🛒','🔑','🚪','🧴','🧻'],
@@ -259,7 +260,7 @@ const REPLIES={ask:[['J\'arrive 🏃','J\'arrive !'],['5 min ⏳','Dans 5 minute
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem('psst.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('psst.'+k,JSON.stringify(v))}catch(e){}}};
-let cfg=ls.get('cfg',null), btns=ls.get('btns',null), editing=false, es=null, feed=[], cool={};
+let cfg=ls.get('cfg',null), btns=[], editing=false, es=null, feed=[], cool={};
 
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -288,7 +289,6 @@ function finish(code,role){
  const me=$('myN').value.trim(),pa=$('paN').value.trim();
  if(!me||!pa){toast('Il manque un prénom');return}
  cfg={code,role,me,pa,night:false,set:$('roleS').value};ls.set('cfg',cfg);
- btns=DEF[$('roleS').value].map(([e,t])=>({e,t}));ls.set('btns',btns);
  history.replaceState(null,'',location.pathname);
  boot();openSettings();toast(role==='a'?'Invite maintenant '+pa:'Plus qu\'à installer ntfy 👇')
 }
@@ -298,10 +298,10 @@ function greet(){return 'Hello'}
 function render(){
  $('hello').textContent=greet()+' '+cfg.me;
  $('sub').textContent=(cfg.set==='give'?'Un petit mot pour ':'Une envie pour ')+cfg.pa+' ?';
- $('cats').className=editing?'editing':'';
+ $('cats').className=editing?'editing':'';btns=bList();
  $('cats').innerHTML=`<div class="grid">${btns.map((b,i)=>`<button class="tile" data-i="${i}"><span class="e">${esc(b.e)}</span><span class="t">${esc(b.t)}</span><span class="x" data-del="${i}" aria-label="Supprimer">✕</span></button>`).join('')}
   <button class="tile other" id="otherB"><span class="e">✨</span><span class="t">Autre…</span></button></div>`
-  +(editing?'<p class="hint">Touche ✕ pour retirer un bouton, puis ✓ en haut pour terminer.</p>':'');
+  +(editing?'<p class="hint">Touche un bouton pour le modifier, ou ✕ pour le retirer. Les changements valent pour vous deux. Pour en créer un : « Autre… » puis « L\'ajouter comme bouton ». Touche ✓ en haut pour terminer.</p>':'');
  renderStats();
 }
 function renderStats(){
@@ -363,18 +363,18 @@ function renderFeed(){
   return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${te?`<span class="em">${esc(te)}</span>`:''}${esc(m.message||'')}${meta}</div>`}).join('');
 }
 async function loadFeed(){
- const topics=myIn()+','+paIn()+','+cTopic();
+ const topics=myIn()+','+paIn()+','+cTopic()+','+bTopic();
  if(!feed.length){feed=ls.get('hist',[]);prune()}
  renderFeed();
  try{
   const r=await fetch(`${NTFY}/${topics}/json?poll=1&since=12h`);
-  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(!cRemote(m))addMsg(m,true)}catch(e){}});
+  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(!cRemote(m)&&!bRemote(m))addMsg(m,true)}catch(e){}});
  }catch(e){}
- renderFeed();showUnheard(wantPlay);wantPlay=false;cAfterSync();
+ renderFeed();showUnheard(wantPlay);wantPlay=false;cAfterSync();bAfterSync();
  try{es&&es.close();es=new EventSource(`${NTFY}/${topics}/sse`);
   es.onopen=()=>$('live').innerHTML='<i class="dot on"></i>en direct';
   es.onerror=()=>{$('live').innerHTML='<i class="dot"></i>reconnexion…';if(es.readyState===2){clearTimeout(loadFeed.t);loadFeed.t=setTimeout(loadFeed,8000)}};
-  es.onmessage=e=>{try{const m=JSON.parse(e.data);const cr=cRemote(m);if(cr){if(cr==='new'&&cCanon(CS)!==cRemoteCanon)cPubSoon();return}const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(m.message)}catch(x){}};
+  es.onmessage=e=>{try{const m=JSON.parse(e.data);const cr=cRemote(m);if(cr){if(cr==='new'&&cCanon(CS)!==cRemoteCanon)cPubSoon();return}const br=bRemote(m);if(br){if(br==='new'&&bCanon(BS)!==bRemoteCanon)bPubSoon();return}const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(m.message)}catch(x){}};
  }catch(e){}
 }
 
@@ -458,6 +458,46 @@ $('unheardB').addEventListener('click',()=>{const s=$('unheardB').dataset.src;if
 window.addEventListener('hashchange',()=>{if(location.hash==='#vocal'){history.replaceState(history.state,'',location.pathname);wantPlay=true;if(cfg&&!$('app').classList.contains('hide'))loadFeed()}});
 $('feed').addEventListener('click',e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'))}});
 
+/* ---------- boutons communs ---------- */
+const bTopic=()=>'psst-'+cfg.code+'-boutons';
+let BS={items:{}},bRemoteCanon=null,bSeen=new Set(),bTimer=0,bPubs=[];
+function hid(s){let h=2166136261;for(const c of String(s).toLowerCase().trim())h=Math.imul(h^c.codePointAt(0),16777619);return 'b'+(h>>>0).toString(36)}
+function bLoad(){const s=ls.get('sbtns',null);if(s&&s.items){BS=s;return}
+ BS={items:{}};let o=0;const old=new Set([...DEF.ask,...DEF.give].map(([e,t])=>t));
+ const add=(e,x,t)=>{const k=hid(x);if(!BS.items[k])BS.items[k]={e:String(e),x:String(x).slice(0,60),o:(o+=10),t,d:false}};
+ DEFC.forEach(([e,x])=>add(e,x,1));
+ (ls.get('btns',[])||[]).forEach(b=>{if(b&&b.t&&!old.has(b.t))add(b.e||'💬',b.t,2)});
+ bSave()}
+function bSave(){ls.set('sbtns',BS)}
+function bList(){return Object.entries(BS.items).filter(([k,i])=>!i.d).sort((a,b)=>a[1].o-b[1].o||a[1].x.localeCompare(b[1].x,'fr')).map(([k,i])=>({k,e:i.e,t:i.x}))}
+function bAdd(e,x){x=x.slice(0,60);let k=Object.keys(BS.items).find(q=>!BS.items[q].d&&BS.items[q].x.toLowerCase()===x.toLowerCase());
+ if(!k){k=hid(x);if(BS.items[k]&&!BS.items[k].d)k+=rnd(4)}
+ const it=BS.items[k],mo=Math.max(0,...Object.values(BS.items).map(i=>i.o||0));
+ BS.items[k]={e,x,o:it&&!it.d?it.o:mo+10,t:Math.max(Date.now(),it?it.t+1:0),d:false};bChanged()}
+function bChanged(){bSave();render();bPubSoon()}
+function bCanon(s){return JSON.stringify(Object.keys(s.items).filter(k=>!s.items[k].d).sort().map(k=>{const i=s.items[k];return [k,i.e,i.x,i.o]}))}
+function bMerge(o){let ch=false;
+ for(const a of Array.isArray(o.i)?o.i:[]){if(!Array.isArray(a))continue;const k=String(a[0]),t=+a[4]||0,x=String(a[2]||'').slice(0,60);if(!k||!x)continue;
+  const L=BS.items[k];if(!L||t>L.t){BS.items[k]={e:String(a[1]||'💬').slice(0,16),x,o:+a[3]||0,t,d:!!a[5]};ch=true}}
+ bPrune();return ch}
+function bPrune(){while(JSON.stringify(BS.items).length>3300){const old=Object.entries(BS.items).filter(([k,i])=>i.d).sort((a,b)=>a[1].t-b[1].t)[0];if(!old)break;delete BS.items[old[0]]}}
+function bFull(x){const tmp=JSON.stringify(Object.values(BS.items).filter(i=>!i.d))+x;return tmp.length>3000||bList().length>=36}
+function bRemote(m){
+ if(!m||m.event!=='message'||m.topic!==bTopic())return false;
+ if(bSeen.has(m.id))return 'dup';bSeen.add(m.id);
+ let o;try{o=JSON.parse(m.message)}catch(e){return 'dup'}
+ if(!o||o.v!==1)return 'dup';
+ if(bMerge(o)){bSave();if(!$('app').classList.contains('hide'))render()}
+ const rs={items:{}};for(const a of Array.isArray(o.i)?o.i:[])if(Array.isArray(a))rs.items[String(a[0])]={e:String(a[1]||'💬').slice(0,16),x:String(a[2]||'').slice(0,60),o:+a[3]||0,d:!!a[5]};
+ bRemoteCanon=bCanon(rs);return 'new'}
+function bAfterSync(){if(bCanon(BS)!==bRemoteCanon)bPubSoon()}
+function bPubSoon(){if(bTimer)return;bTimer=setTimeout(()=>{bTimer=0;const now=Date.now();bPubs=bPubs.filter(x=>now-x<60000);if(bPubs.length>=8){setTimeout(bPubSoon,5000);return}bPubs.push(now);bPublish()},700)}
+async function bPublish(){
+ bPrune();bSave();
+ const msg=JSON.stringify({v:1,i:Object.entries(BS.items).map(([k,i])=>[k,i.e,i.x,i.o,i.t,i.d?1:0])});
+ try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:bTopic(),title:'boutons',message:msg,priority:1,tags:['boutons']})});if(!r.ok)throw 0;bRemoteCanon=bCanon(BS)}
+ catch(e){setTimeout(bPubSoon,15000)}}
+
 /* ---------- courses : liste commune ---------- */
 const cTopic=()=>'psst-'+cfg.code+'-courses';
 let CS={items:{},r:0},cRemoteCanon=null,cSeen=new Set(),cTimer=0,cPubs=[];
@@ -502,10 +542,11 @@ function renderCourses(){
 function cTouch(i){i.t=Math.max(Date.now(),i.t+1)}
 function openCourses(){show('courses');renderCourses();if(!(history.state&&history.state.v==='courses'))history.pushState({v:'courses'},'')}
 $('cForm').addEventListener('submit',e=>{e.preventDefault();const v=$('cIn').value.trim();if(!v)return;
- const now=Date.now();v.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,20).forEach((x,j)=>{
+ const now=Date.now();let full=false;v.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,20).forEach((x,j)=>{
   if(Object.values(CS.items).some(i=>!i.d&&i.t>CS.r&&i.s!=='done'&&i.x.toLowerCase()===x.toLowerCase()))return;
+  if(JSON.stringify(Object.values(CS.items).filter(i=>!i.d)).length+x.length>2900){full=true;return}
   CS.items[rnd(8)]={x:x.slice(0,80),s:'todo',b:cfg.me,w:'',t:now+j,d:false}});
- $('cIn').value='';cSave();renderCourses();cPubSoon()});
+ $('cIn').value='';cSave();renderCourses();cPubSoon();if(full)toast('Liste pleine : retire les articles faits ou remets à zéro')});
 $('cList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.closest('.ci').dataset.id,i=CS.items[k];if(!i)return;
  const a=b.dataset.a;
  if(a==='done'){if(i.s==='done'){i.s='todo';i.w=''}else{i.s='done';i.w=cfg.me}}
@@ -528,13 +569,18 @@ async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)
 
 /* ---------- events ---------- */
 let emo='💬';
+let editKey=null;
 function openOther(){
+ editKey=null;$('oH').textContent='Une autre envie ?';$('oKL').classList.remove('hide');$('oDel').classList.add('hide');$('oGo').textContent='Envoyer 💌';
  emo='💬';$('oT').value='';$('oK').checked=false;$('oE').value='';
  const cats=Object.keys(EMOS);
  $('etabs').innerHTML=cats.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
  showCat(cats[0]);
  $('otherD').showModal();setTimeout(()=>$('oT').focus(),50);
 }
+function openEdit(k){const it=BS.items[k];if(!it)return;openOther();
+ editKey=k;emo=it.e;$('oT').value=it.x;$('oH').textContent='Modifier le bouton';$('oKL').classList.add('hide');$('oDel').classList.remove('hide');$('oGo').textContent='Valider';
+ const cat=Object.keys(EMOS).find(c=>EMOS[c].includes(emo));if(cat)showCat(cat);else{$('oE').value=emo;showCat(Object.keys(EMOS)[0])}}
 function showCat(c){
  $('etabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));
  $('emos').innerHTML=EMOS[c].map(e=>`<button type="button" data-e="${e}" aria-pressed="${e===emo}">${e}</button>`).join('');$('emos').scrollTop=0;
@@ -549,18 +595,20 @@ $('oNo').onclick=()=>$('otherD').close();
 $('otherF').addEventListener('submit',async e=>{
  e.preventDefault();
  const t=$('oT').value.trim();if(!t){toast('Écris ta demande 🙂');$('oT').focus();return}
+ if(editKey&&Object.keys(BS.items).some(q=>q!==editKey&&!BS.items[q].d&&BS.items[q].x.toLowerCase()===t.toLowerCase())){toast('Ce bouton existe déjà 🙂');return}
+ if(editKey){const it=BS.items[editKey];if(it){it.e=emo;it.x=t.slice(0,60);it.d=false;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton modifié pour vous deux ✏️');return}
  const b={e:emo,t},keep=$('oK').checked;
  $('oGo').disabled=true;
  const ok=await send(b,null,null);
  $('oGo').disabled=false;
  if(!ok)return; // la fenêtre reste ouverte, le texte n'est pas perdu
  $('otherD').close();
- if(keep&&!btns.some(x=>x.t===t)){btns.push(b);ls.set('btns',btns);render();toast('Envoyé et ajouté ✨')}
+ if(keep){if(bFull(t)&&!bList().some(x=>x.t.toLowerCase()===t.toLowerCase())){toast('Trop de boutons : supprime-en un avec ✏️ d\'abord');return}bAdd(emo,t);toast('Envoyé et ajouté pour vous deux ✨')}
 });
 $('cats').addEventListener('click',e=>{
- const d=e.target.closest('[data-del]');if(d&&editing){e.stopPropagation();btns.splice(+d.dataset.del,1);ls.set('btns',btns);render();return}
+ const d=e.target.closest('[data-del]');if(d&&editing){e.stopPropagation();const it=BS.items[btns[+d.dataset.del].k];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}return}
  if(e.target.closest('#otherB')){openOther();return}
- const t=e.target.closest('.tile[data-i]');if(t&&!editing)send(btns[+t.dataset.i],t,e);
+ const t=e.target.closest('.tile[data-i]');if(t&&editing){openEdit(btns[+t.dataset.i].k);return}if(t)send(btns[+t.dataset.i],t,e);
 });
 $('editBtn').onclick=()=>{editing=!editing;$('editBtn').textContent=editing?'✓':'✏️';render()};
 $('setBtn').onclick=openSettings;
@@ -570,8 +618,9 @@ $('copyB').onclick=()=>copy(invite(),'Lien copié');
 $('cpTopic').onclick=()=>copy(myIn(),'Sujet copié');
 $('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg)};
 $('saveN').onclick=()=>{const a=$('myN2').value.trim(),b=$('paN2').value.trim();if(a&&b){cfg.me=a;cfg.pa=b;ls.set('cfg',cfg);toast('Enregistré')}};
-function sure(id,action){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent='Sûr ? Touche encore';b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
-sure('resetB',()=>{btns=DEF[cfg.set||'ask'].map(([e,t])=>({e,t}));ls.set('btns',btns);toast('Boutons réinitialisés')});
+function sure(id,action,ask='Sûr ? Touche encore'){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent=ask;b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
+sure('oDel',()=>{const it=editKey&&BS.items[editKey];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton supprimé pour vous deux')},'Sûr ?');
+sure('resetB',()=>{const now=Date.now();let o=0;DEFC.forEach(([e,x])=>{const k=hid(x),it=BS.items[k];o+=10;if(!it||it.d)BS.items[k]={e,x,o:it?it.o:o,t:Math.max(now,it?it.t+1:0),d:false}});bChanged();toast('Boutons de départ remis pour vous deux')});
 sure('cClean',()=>{let n=0;for(const i of Object.values(CS.items))if(!i.d&&i.s==='done'){i.d=true;cTouch(i);n++}cSave();renderCourses();cPubSoon();toast(n?n+' article'+(n>1?'s':'')+' retiré'+(n>1?'s':''):'Aucun article fait')});
 sure('cReset',()=>{CS.r=Date.now();CS.items={};cSave();renderCourses();cPubSoon();toast('Liste remise à zéro 🧺')});
 sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;renderFeed();showUnheard(false);toast('Historique effacé')});
@@ -579,10 +628,10 @@ sure('clrC',()=>{ls.set('count',{});renderStats();toast('Compteur remis à zéro
 $('moreB').onclick=()=>{shown+=30;renderFeed()};
 $('testB').onclick=async()=>{try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})});if(!r.ok)throw 0;toast('Test envoyé, regarde ton téléphone')}catch(e){toast('Échec du test : réseau ?')}};
 
-function boot(){show('app');cLoad();render();renderCourses();loadFeed()}
+function boot(){show('app');cLoad();bLoad();render();renderCourses();loadFeed()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&!$('app').classList.contains('hide'))loadFeed()});
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
-if(cfg&&btns&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot()}else startSetup();
+if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot()}else startSetup();
 }
 </script>
 </body>
