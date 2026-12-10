@@ -65,6 +65,13 @@ header .grow{flex:1}
 .add{border:2px dashed var(--s2);background:none;color:var(--mut);align-items:center;justify-content:center;flex-direction:row}
 </style>
 <main id="app" class="hide">
+  <style>
+  .unheard{width:100%;display:flex;align-items:center;gap:12px;background:var(--acc);color:#2a0f17;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left;font-weight:700;font-size:16px;animation:pop .35s ease-out}
+  .unheard .pb{width:44px;height:44px;flex:none;border-radius:50%;background:#2a0f17;color:var(--acc);display:grid;place-items:center;font-size:18px}
+  .unheard small{display:block;font-weight:400;font-size:13px}
+  @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
+  </style>
+  <button class="unheard hide" id="unheardB" type="button"><span class="pb">▶</span><span id="unheardL">Écouter</span></button>
   <div id="cats"></div>
 
   <style>
@@ -325,7 +332,7 @@ async function loadFeed(){
   const r=await fetch(`${NTFY}/${topics}/json?poll=1&since=12h`);
   const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{addMsg(JSON.parse(l),true)}catch(e){}});
  }catch(e){}
- renderFeed();
+ renderFeed();showUnheard(wantPlay);wantPlay=false;
  try{es&&es.close();es=new EventSource(`${NTFY}/${topics}/sse`);
   es.onopen=()=>$('live').innerHTML='<i class="dot on"></i>en direct';
   es.onerror=()=>{$('live').innerHTML='<i class="dot"></i>reconnexion…';if(es.readyState===2){clearTimeout(loadFeed.t);loadFeed.t=setTimeout(loadFeed,8000)}};
@@ -372,7 +379,7 @@ function stopTalk(){holding=false;if(rec&&rec.state!=='inactive')rec.stop()}
 async function sendVoice(blob,dur){
  if(blob.size>1.9e6){toast('Vocal trop long');return}
  const s=Math.max(1,Math.round(dur)),ext=/ogg/.test(blob.type)?'ogg':/mp4/.test(blob.type)?'m4a':'webm';
- const q=new URLSearchParams({click:appURL(),title:cfg.me+' 🎙️',message:'Message vocal ('+s+' s)',priority:String(isNight()?2:4),tags:'psst,voice',filename:'psst-vocal-'+Date.now()+'.'+ext,actions:JSON.stringify(replyActions())});
+ const q=new URLSearchParams({click:appURL()+'#vocal',title:cfg.me+' 🎙️',message:'Message vocal ('+s+' s)',priority:String(isNight()?2:4),tags:'psst,voice',filename:'psst-vocal-'+Date.now()+'.'+ext,actions:JSON.stringify(replyActions())});
  $('talkL').innerHTML='Envoi…<small>&nbsp;</small>';
  try{const r=await fetch(NTFY+'/'+paIn()+'?'+q,{method:'POST',body:new Blob([blob])});if(!r.ok)throw new Error(r.status);
   beep('end');toast('Vocal envoyé 📻');bump('🎙️');
@@ -381,14 +388,26 @@ async function sendVoice(blob,dur){
  talkUI('idle');
 }
 function playVoice(src){
- if(!player){player=new Audio();player.onended=()=>{playing=null;renderFeed()}}
+ if(!player){player=new Audio();player.onended=()=>{playing=null;renderFeed();const u=unheard();if(u.length)setTimeout(()=>{const p=playVoice(u[0].attachment.url);if(p)p.catch(()=>{})},600)}}
  if(playing===src){player.pause();playing=null;renderFeed();return}
  player.src=src;playing=src;renderFeed();
- return player.play().catch(e=>{playing=null;renderFeed();throw e});
+ return player.play().then(()=>markHeard(src)).catch(e=>{playing=null;renderFeed();throw e});
 }
+function heardList(){return ls.get('heard',[])}
+function markHeard(src){const h=heardList();if(!h.includes(src)){h.push(src);ls.set('heard',h.slice(-80))}showUnheard(false)}
+function unheard(){const h=heardList();return feed.filter(m=>m.topic===myIn()&&isVoice(m)&&m.attachment&&m.attachment.url&&(!m.attachment.expires||m.attachment.expires>nowS())&&!h.includes(m.attachment.url))}
+function showUnheard(auto){
+ const u=unheard(),b=$('unheardB');
+ if(!u.length){b.classList.add('hide');return}
+ const m=u[0],d=(m.message||'').match(/\((\d+) s\)/);
+ $('unheardL').innerHTML=esc(u.length>1?u.length+' nouveaux vocaux de '+cfg.pa:'Nouveau vocal de '+cfg.pa)+'<small>'+esc((d?d[1]+' s · ':'')+when(m.time))+' · touche pour écouter</small>';
+ b.dataset.src=m.attachment.url;b.classList.remove('hide');
+ if(auto&&playing!==m.attachment.url){const p=playVoice(m.attachment.url);if(p)p.catch(()=>{})}
+}
+let wantPlay=location.hash==='#vocal';
 function incomingVoice(m){
  if(document.visibilityState!=='visible'||!m.attachment||!m.attachment.url)return;
- beep('in');setTimeout(()=>{const p=playVoice(m.attachment.url);if(p)p.catch(()=>toast('🎙️ Nouveau vocal de '+cfg.pa+' : touche ▶'))},300);
+ showUnheard(false);beep('in');setTimeout(()=>{const p=playVoice(m.attachment.url);if(p)p.catch(()=>toast('🎙️ Nouveau vocal de '+cfg.pa+' : touche ▶'))},300);
 }
 {const b=$('talkB');
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(rec||starting)return;holding=true;tDown=Date.now();try{b.setPointerCapture(e.pointerId)}catch(x){}startTalk()});
@@ -397,6 +416,8 @@ function incomingVoice(m){
  b.addEventListener('pointercancel',()=>{holding=false;if(rec){cancelled=true;stopTalk()}});
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
+$('unheardB').addEventListener('click',()=>{const s=$('unheardB').dataset.src;if(s){const r=playVoice(s);if(r)r.catch(()=>toast('Lecture impossible'))}});
+window.addEventListener('hashchange',()=>{if(location.hash==='#vocal'){history.replaceState(history.state,'',location.pathname);wantPlay=true;if(cfg&&!$('app').classList.contains('hide'))loadFeed()}});
 $('feed').addEventListener('click',e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'))}});
 
 /* ---------- settings ---------- */
@@ -442,7 +463,7 @@ $('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg)};
 $('saveN').onclick=()=>{const a=$('myN2').value.trim(),b=$('paN2').value.trim();if(a&&b){cfg.me=a;cfg.pa=b;ls.set('cfg',cfg);toast('Enregistré')}};
 function sure(id,action){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent='Sûr ? Touche encore';b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
 sure('resetB',()=>{btns=DEF[cfg.set||'ask'].map(([e,t])=>({e,t}));ls.set('btns',btns);toast('Boutons réinitialisés')});
-sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;renderFeed();toast('Historique effacé')});
+sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;renderFeed();showUnheard(false);toast('Historique effacé')});
 sure('clrC',()=>{ls.set('count',{});renderStats();toast('Compteur remis à zéro')});
 $('moreB').onclick=()=>{shown+=30;renderFeed()};
 $('testB').onclick=async()=>{try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})});if(!r.ok)throw 0;toast('Test envoyé, regarde ton téléphone')}catch(e){toast('Échec du test : réseau ?')}};
