@@ -39,10 +39,12 @@ header .grow{flex:1}
 .stats{display:flex;gap:8px;flex-wrap:wrap;margin:-6px 0 18px}
 .chip{background:var(--s1);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--mut)}
 .chip b{color:var(--ink);font-weight:600}
+.badge{position:absolute;top:-5px;right:-5px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:#2a0f17;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
 .lnk{display:inline-block;background:var(--acc);color:#2a0f17;font-weight:700;text-decoration:none;margin:4px 0}
 </style>
 <header id="hd" class="hide">
   <div class="grow"><h1 id="hello">Coucou</h1><p id="sub">De quoi as-tu envie ?</p></div>
+  <button class="icon" id="cartBtn" aria-label="Courses" style="position:relative">🛒<span class="badge hide" id="cBadge"></span></button>
   <button class="icon" id="editBtn" aria-label="Modifier les boutons">✏️</button>
   <button class="icon" id="setBtn" aria-label="Réglages">⚙️</button>
 </header>
@@ -72,10 +74,8 @@ header .grow{flex:1}
   @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
   </style>
   <button class="unheard hide" id="unheardB" type="button"><span class="pb">▶</span><span id="unheardL">Écouter</span></button>
-  <div id="cats"></div>
-
   <style>
-  .talk{margin:-8px 0 28px}
+  .talk{margin:0 0 16px}
   .talk-b{position:relative;width:100%;min-height:84px;border-radius:26px;background:var(--s1);display:flex;align-items:center;gap:14px;padding:12px 18px 12px 12px;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .2s}
   .talk-b .mic{position:relative;width:60px;height:60px;flex:none;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:28px}
   .talk-b .mic::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--acc);opacity:0}
@@ -96,6 +96,8 @@ header .grow{flex:1}
       <span class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </button>
   </section>
+  <div id="cats"></div>
+
 
   <style>
   .feed h2{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 10px 4px;display:flex;justify-content:space-between}
@@ -159,6 +161,7 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
       <li>Dans Réglages Android › Applis › ntfy › Notifications, ouvre la catégorie <b>«&nbsp;Priorité haute&nbsp;»</b> (ou «&nbsp;élevée&nbsp;») : active le son et <b>«&nbsp;Ignorer Ne pas déranger&nbsp;»</b>.</li>
       <li>Pour être tranquille, utilise <b>«&nbsp;Ne pas déranger&nbsp;»</b> plutôt que le mode <b>vibreur/silencieux</b> : Psst passe le Ne pas déranger, mais Android coupe le son de toutes les notifications en mode silencieux.</li>
       <li>La première fois que tu touches 🎙️, autorise le <b>micro</b>. Les vocaux restent écoutables environ 3&nbsp;h, puis le serveur gratuit les efface.</li>
+      <li>Son de Psst : <a class="chip lnk" href="bulles.ogg" download="psst-bulles.ogg">Télécharger « Bulles » 🫧</a><br>puis Réglages Android › Applis › ntfy › Notifications › «&nbsp;Priorité haute&nbsp;» › <b>Son</b> → «&nbsp;+&nbsp;» ou «&nbsp;Mes sons&nbsp;» → choisis <b>psst-bulles</b>.</li>
       <li>Désactive l'optimisation de batterie pour ntfy (ntfy te le propose) pour recevoir tout instantanément.</li>
     </ol>
     <div class="row"><button class="pill ghost" id="testB">Envoyer un test à moi-même</button></div>
@@ -179,6 +182,28 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
     <div class="row"><button class="pill" id="saveN">Enregistrer</button><button class="pill ghost" id="resetB">Boutons par défaut</button></div>
   </div>
   <div class="row"><button class="pill ghost" id="backB">← Retour</button></div>
+</section>
+
+<style>
+.cadd{display:flex;gap:8px;margin:4px 0 10px}.cadd .in{flex:1}.cadd .pill{min-width:52px;font-size:24px;padding:0}
+.ci{display:flex;align-items:center;gap:10px;padding:10px 2px;border-top:1px solid var(--s2)}
+.ci .ct{flex:1;min-width:0}.ci .ct span{display:block;font-size:17px;font-weight:600;overflow-wrap:anywhere}.ci .ct small{display:block;color:var(--mut);font-size:13px}
+.cchk{width:36px;height:36px;flex:none;border-radius:50%;border:2px solid var(--mut);color:#10251b;font-weight:800;font-size:16px}
+.ci.done .cchk{background:var(--ok);border-color:var(--ok)}.ci.done .ct span{text-decoration:line-through;color:var(--mut)}
+.cmine{width:44px;height:44px;flex:none;border-radius:14px;background:var(--s2);font-size:20px}.cmine.on{background:var(--acc)}
+.cdel{width:36px;height:44px;flex:none;color:var(--mut);font-size:15px}
+.cempty{color:var(--mut);text-align:center;padding:18px 0;border-top:1px solid var(--s2)}
+</style>
+<section id="courses" class="hide">
+  <div class="card">
+    <h2>🛒 Courses</h2>
+    <p id="cSub">La liste est vide</p>
+    <form class="cadd" id="cForm"><input class="in" id="cIn" maxlength="200" placeholder="Ajouter (ex. lait, pain, œufs)" autocomplete="off" enterkeyhint="done"><button class="pill" aria-label="Ajouter">＋</button></form>
+    <div id="cList"></div>
+    <div class="row"><button class="pill" id="cGo">🚗 J'y vais !</button></div>
+    <div class="row"><button class="pill ghost" id="cClean">Retirer les articles faits</button><button class="pill ghost" id="cReset">Remettre à zéro</button></div>
+  </div>
+  <div class="row"><button class="pill ghost" id="cBack">← Retour</button></div>
 </section>
 
 <style>
@@ -245,7 +270,7 @@ const myIn=()=>inbox(cfg.role), paIn=()=>inbox(cfg.role==='a'?'b':'a');
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function burst(x,y,ch){for(let i=0;i<6;i++){const s=document.createElement('span');s.className='burst';s.textContent=ch;s.style.left=(x-10+(Math.random()*60-30))+'px';s.style.top=(y-10)+'px';s.style.animationDelay=(i*60)+'ms';document.body.appendChild(s);setTimeout(()=>s.remove(),1300)}}
-function show(v){['setup','settings','app','hd'].forEach(id=>$(id).classList.add('hide'));$('stats').classList.toggle('hide',v!=='app');
+function show(v){['setup','settings','app','hd','courses'].forEach(id=>$(id).classList.add('hide'));$('stats').classList.toggle('hide',v!=='app');
  if(v==='app'){$('app').classList.remove('hide');$('hd').classList.remove('hide')}else $(v).classList.remove('hide');window.scrollTo(0,0)}
 
 /* ---------- setup ---------- */
@@ -338,18 +363,18 @@ function renderFeed(){
   return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${te?`<span class="em">${esc(te)}</span>`:''}${esc(m.message||'')}${meta}</div>`}).join('');
 }
 async function loadFeed(){
- const topics=myIn()+','+paIn();
+ const topics=myIn()+','+paIn()+','+cTopic();
  if(!feed.length){feed=ls.get('hist',[]);prune()}
  renderFeed();
  try{
   const r=await fetch(`${NTFY}/${topics}/json?poll=1&since=12h`);
-  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{addMsg(JSON.parse(l),true)}catch(e){}});
+  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(!cRemote(m))addMsg(m,true)}catch(e){}});
  }catch(e){}
- renderFeed();showUnheard(wantPlay);wantPlay=false;
+ renderFeed();showUnheard(wantPlay);wantPlay=false;cAfterSync();
  try{es&&es.close();es=new EventSource(`${NTFY}/${topics}/sse`);
   es.onopen=()=>$('live').innerHTML='<i class="dot on"></i>en direct';
   es.onerror=()=>{$('live').innerHTML='<i class="dot"></i>reconnexion…';if(es.readyState===2){clearTimeout(loadFeed.t);loadFeed.t=setTimeout(loadFeed,8000)}};
-  es.onmessage=e=>{try{const m=JSON.parse(e.data);const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(m.message)}catch(x){}};
+  es.onmessage=e=>{try{const m=JSON.parse(e.data);const cr=cRemote(m);if(cr){if(cr==='new'&&cCanon(CS)!==cRemoteCanon)cPubSoon();return}const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(m.message)}catch(x){}};
  }catch(e){}
 }
 
@@ -433,12 +458,72 @@ $('unheardB').addEventListener('click',()=>{const s=$('unheardB').dataset.src;if
 window.addEventListener('hashchange',()=>{if(location.hash==='#vocal'){history.replaceState(history.state,'',location.pathname);wantPlay=true;if(cfg&&!$('app').classList.contains('hide'))loadFeed()}});
 $('feed').addEventListener('click',e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'))}});
 
+/* ---------- courses : liste commune ---------- */
+const cTopic=()=>'psst-'+cfg.code+'-courses';
+let CS={items:{},r:0},cRemoteCanon=null,cSeen=new Set(),cTimer=0,cPubs=[];
+function cLoad(){const s=ls.get('courses',null);CS=s&&s.items?s:{items:{},r:0}}
+function cSave(){ls.set('courses',CS)}
+function cCanon(s){return JSON.stringify([s.r,Object.keys(s.items).filter(k=>!s.items[k].d&&s.items[k].t>s.r).sort().map(k=>{const i=s.items[k];return [k,i.x,i.s,i.w||'']})])}
+function cPrune(){const lim=Date.now()-3*864e5;
+ for(const[k,i]of Object.entries(CS.items))if(i.t<=CS.r||(i.d&&i.t<lim))delete CS.items[k];
+ while(JSON.stringify(CS.items).length>3200){const old=Object.entries(CS.items).filter(([k,i])=>i.d||i.s==='done').sort((a,b)=>a[1].t-b[1].t)[0];if(!old)break;delete CS.items[old[0]]}}
+function cMerge(o){let ch=false;if((+o.r||0)>CS.r){CS.r=+o.r;ch=true}
+ for(const a of Array.isArray(o.i)?o.i:[]){if(!Array.isArray(a))continue;const k=String(a[0]),t=+a[5]||0;if(!k||t<=CS.r)continue;
+  const it={x:String(a[1]||'').slice(0,80),s:['todo','mine','done'].includes(a[2])?a[2]:'todo',b:String(a[3]||''),w:String(a[4]||''),t,d:!!a[6]};
+  if(!it.x)continue;const L=CS.items[k];if(!L||t>L.t){CS.items[k]=it;ch=true}}
+ cPrune();return ch}
+function cRemote(m){
+ if(!m||m.event!=='message'||m.topic!==cTopic())return false;
+ if(cSeen.has(m.id))return 'dup';cSeen.add(m.id);
+ let o;try{o=JSON.parse(m.message)}catch(e){return 'dup'}
+ if(!o||o.v!==1)return 'dup';
+ const ch=cMerge(o);if(ch)cSave();
+ const rs={items:{},r:+o.r||0};for(const a of Array.isArray(o.i)?o.i:[])if(Array.isArray(a))rs.items[String(a[0])]={x:String(a[1]||'').slice(0,80),s:['todo','mine','done'].includes(a[2])?a[2]:'todo',w:String(a[4]||''),t:+a[5]||0,d:!!a[6]};
+ cRemoteCanon=cCanon(rs);renderCourses();return 'new'}
+function cAfterSync(){if(cCanon(CS)!==cRemoteCanon&&(Object.keys(CS.items).length||CS.r))cPubSoon()}
+function cPubSoon(){if(cTimer)return;cTimer=setTimeout(()=>{cTimer=0;const now=Date.now();cPubs=cPubs.filter(x=>now-x<60000);if(cPubs.length>=8){setTimeout(cPubSoon,5000);return}cPubs.push(now);cPublish()},700)}
+async function cPublish(){
+ cPrune();cSave();
+ const msg=JSON.stringify({v:1,r:CS.r,i:Object.entries(CS.items).map(([k,i])=>[k,i.x,i.s,i.b,i.w||'',i.t,i.d?1:0])});
+ try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:cTopic(),title:'courses',message:msg,priority:1,tags:['courses']})});if(!r.ok)throw 0;cRemoteCanon=cCanon(CS)}
+ catch(e){toast('Liste gardée ici, synchro dès que le réseau revient');setTimeout(cPubSoon,15000)}}
+function cName(n){return n===cfg.me?'Toi':n}
+function renderCourses(){
+ const it=Object.entries(CS.items).filter(([k,i])=>!i.d&&i.t>CS.r);
+ const todo=it.filter(([k,i])=>i.s!=='done').length;
+ $('cBadge').textContent=todo;$('cBadge').classList.toggle('hide',!todo);
+ if($('courses').classList.contains('hide'))return;
+ const ord={todo:0,mine:1,done:2};it.sort((a,b)=>ord[a[1].s]-ord[b[1].s]||a[1].x.localeCompare(b[1].x,'fr'));
+ $('cSub').textContent=!it.length?'La liste est vide. Ajoute ce qu\'il faut acheter, '+cfg.pa+' le verra aussi.':todo?todo+' article'+(todo>1?'s':'')+' à acheter':'Tout est fait 🎉 Tu peux remettre la liste à zéro.';
+ $('cList').innerHTML=it.length?it.map(([k,i])=>{
+  const sub=i.s==='mine'?'🙋 '+(i.w===cfg.me?'Tu t\'en occupes':cName(i.w)+' s\'en occupe'):i.s==='done'?'✅ Fait par '+cName(i.w):'Ajouté par '+cName(i.b);
+  return `<div class="ci ${i.s}" data-id="${esc(k)}"><button class="cchk" data-a="done" aria-label="C'est fait">${i.s==='done'?'✓':''}</button><div class="ct"><span>${esc(i.x)}</span><small>${esc(sub)}</small></div>${i.s!=='done'?`<button class="cmine${i.s==='mine'?' on':''}" data-a="mine" aria-label="Je m'en occupe">🙋</button>`:''}<button class="cdel" data-a="del" aria-label="Supprimer">✕</button></div>`}).join(''):'<div class="cempty">🧺 Rien à acheter pour l\'instant</div>';
+}
+function cTouch(i){i.t=Math.max(Date.now(),i.t+1)}
+function openCourses(){show('courses');renderCourses();if(!(history.state&&history.state.v==='courses'))history.pushState({v:'courses'},'')}
+$('cForm').addEventListener('submit',e=>{e.preventDefault();const v=$('cIn').value.trim();if(!v)return;
+ const now=Date.now();v.split(/[,;\n]+/).map(s=>s.trim()).filter(Boolean).slice(0,20).forEach((x,j)=>{
+  if(Object.values(CS.items).some(i=>!i.d&&i.t>CS.r&&i.s!=='done'&&i.x.toLowerCase()===x.toLowerCase()))return;
+  CS.items[rnd(8)]={x:x.slice(0,80),s:'todo',b:cfg.me,w:'',t:now+j,d:false}});
+ $('cIn').value='';cSave();renderCourses();cPubSoon()});
+$('cList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.closest('.ci').dataset.id,i=CS.items[k];if(!i)return;
+ const a=b.dataset.a;
+ if(a==='done'){if(i.s==='done'){i.s='todo';i.w=''}else{i.s='done';i.w=cfg.me}}
+ if(a==='mine'){if(i.s==='mine'&&i.w===cfg.me){i.s='todo';i.w=''}else{i.s='mine';i.w=cfg.me}}
+ if(a==='del')i.d=true;
+ cTouch(i);cSave();renderCourses();cPubSoon()});
+$('cGo').onclick=async()=>{let n=0;for(const i of Object.values(CS.items))if(!i.d&&i.t>CS.r&&i.s==='todo'){i.s='mine';i.w=cfg.me;cTouch(i);n++}
+ cSave();renderCourses();cPubSoon();
+ await send({e:'🛒',t:'Je pars faire les courses ! Ajoute vite ce qu\'il te faut.'},null,null)};
+$('cartBtn').onclick=openCourses;
+$('cBack').onclick=()=>{if(history.state&&history.state.v==='courses')history.back();else closeSettings()};
+
 /* ---------- settings ---------- */
 function invite(){return location.origin+location.pathname+'#'+b64e({k:cfg.code,from:cfg.me,to:cfg.pa,give:cfg.set!=='ask'})}
 function openSettings(){$('invCard').classList.toggle('hide',cfg.role!=='a');$('myTopic').textContent=myIn();$('subL').href='ntfy://ntfy.sh/'+myIn();$('nightC').checked=!!cfg.night;$('myN2').value=cfg.me;$('paN2').value=cfg.pa;show('settings');
  if(!(history.state&&history.state.v==='settings'))history.pushState({v:'settings'},'')}
 function closeSettings(){show('app');render()}
-window.addEventListener('popstate',()=>{if(!$('settings').classList.contains('hide'))closeSettings()});
+window.addEventListener('popstate',()=>{if(!$('settings').classList.contains('hide')||!$('courses').classList.contains('hide'))closeSettings()});
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Copie impossible')}}
 
 /* ---------- events ---------- */
@@ -487,12 +572,14 @@ $('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg)};
 $('saveN').onclick=()=>{const a=$('myN2').value.trim(),b=$('paN2').value.trim();if(a&&b){cfg.me=a;cfg.pa=b;ls.set('cfg',cfg);toast('Enregistré')}};
 function sure(id,action){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent='Sûr ? Touche encore';b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
 sure('resetB',()=>{btns=DEF[cfg.set||'ask'].map(([e,t])=>({e,t}));ls.set('btns',btns);toast('Boutons réinitialisés')});
+sure('cClean',()=>{let n=0;for(const i of Object.values(CS.items))if(!i.d&&i.s==='done'){i.d=true;cTouch(i);n++}cSave();renderCourses();cPubSoon();toast(n?n+' article'+(n>1?'s':'')+' retiré'+(n>1?'s':''):'Aucun article fait')});
+sure('cReset',()=>{CS.r=Date.now();CS.items={};cSave();renderCourses();cPubSoon();toast('Liste remise à zéro 🧺')});
 sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;renderFeed();showUnheard(false);toast('Historique effacé')});
 sure('clrC',()=>{ls.set('count',{});renderStats();toast('Compteur remis à zéro')});
 $('moreB').onclick=()=>{shown+=30;renderFeed()};
 $('testB').onclick=async()=>{try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})});if(!r.ok)throw 0;toast('Test envoyé, regarde ton téléphone')}catch(e){toast('Échec du test : réseau ?')}};
 
-function boot(){show('app');render();loadFeed()}
+function boot(){show('app');cLoad();render();renderCourses();loadFeed()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&!$('app').classList.contains('hide'))loadFeed()});
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
 if(cfg&&btns&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot()}else startSetup();
