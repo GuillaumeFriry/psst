@@ -110,6 +110,7 @@ header .grow{flex:1}
   .msg.them{border-bottom-left-radius:6px}
   .msg.reply{background:#1f3029}
   .msg small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+  .msg small .vu{color:var(--ok);font-weight:600}
   .msg .em{font-size:24px;line-height:1;margin-right:8px;vertical-align:-4px}
   .msg .vo{display:flex;align-items:center;gap:10px}
   .play{width:40px;height:40px;flex:none;border-radius:50%;background:var(--acc);color:#2a0f17;font-size:15px;display:grid;place-items:center}
@@ -151,12 +152,19 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
 
 <section id="settings" class="hide">
   <div class="card" id="invCard">
-    <h2>Inviter l'autre</h2>
-    <p>Envoie ce lien à ton/ta partenaire (par SMS, WhatsApp…). Il contient votre code secret : ne le partage avec personne d'autre.</p>
+    <h2>Lien d'invitation</h2>
+    <p id="invP">Envoie ce lien à ton/ta partenaire (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s'il en change. Il contient votre code secret : ne le partage avec personne d'autre.</p>
     <div class="row"><button class="pill" id="shareB">Partager le lien</button><button class="pill ghost" id="copyB">Copier</button></div>
   </div>
-  <div class="card">
-    <h2>Recevoir les notifications</h2>
+  <style>
+  details.guide>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 10px;min-height:44px}
+  details.guide>summary::-webkit-details-marker{display:none}
+  details.guide>summary h2{margin:0}
+  details.guide>summary span{color:var(--mut);font-size:14px;white-space:nowrap}
+  details.guide[open]>summary{margin-bottom:10px}
+  </style>
+  <details class="card guide" id="guideD" open>
+    <summary><h2>Recevoir les notifications</h2><span id="guideS"></span></summary>
     <ol>
       <li>Installe <b>ntfy</b> depuis le Play Store (ou F-Droid).</li>
       <li>Abonne-toi à ton sujet : touche <a class="chip lnk" id="subL" href="#">S'abonner dans ntfy</a><br>Si ça n'ouvre rien : dans ntfy, touche <b>+</b> et colle ce sujet (serveur ntfy.sh) :<br><code id="myTopic"></code> <button class="chip" id="cpTopic">copier</button></li>
@@ -167,7 +175,7 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
       <li>Désactive l'optimisation de batterie pour ntfy (ntfy te le propose) pour recevoir tout instantanément.</li>
     </ol>
     <div class="row"><button class="pill ghost" id="testB">Envoyer un test à moi-même</button></div>
-  </div>
+  </details>
   <div class="card">
     <h2>Mode nuit</h2>
     <div class="sw"><span>Entre 23 h et 7 h, mes demandes arrivent sans sonnerie</span><input type="checkbox" id="nightC"></div>
@@ -283,7 +291,7 @@ function startSetup(){
   $('suT').textContent='Tu as été invité·e 💌';
   $('suP').textContent=(inv.from||'Quelqu\'un')+' t\'a envoyé Psst. Vérifie vos prénoms puis valide.';
   $('myN').value=inv.to||'';$('paN').value=inv.from||'';
-  $('suGo').onclick=()=>finish(inv.k,'b');
+  $('suGo').onclick=()=>finish(inv.k,inv.r==='a'?'a':'b');
  } else $('suGo').onclick=()=>finish(rnd(14),'a');
  show('setup');
 }
@@ -353,10 +361,12 @@ function when(t){
 function renderFeed(){
  $('moreB').classList.toggle('hide',feed.length<=shown);
  if(!feed.length){$('feed').innerHTML='<div class="empty">Aucun message pour l\'instant. Lance-toi 💫</div>';return}
+ const seenT=Math.max(seenBy,0,...feed.filter(m=>m.topic===myIn()&&(m.tags||[]).includes('reply')).map(m=>m.time));
  $('feed').innerHTML=feed.slice().reverse().slice(0,shown).map(m=>{
   const mine=m.topic===paIn(),rep=(m.tags||[]).includes('reply');
   const who=m.title||'',vo=isVoice(m),te=(who.match(/^\S+\s+(.+)$/)||[])[1]||'';
-  const meta=`<small>${mine?'Toi':esc(who.replace(/\s.*$/,'')||cfg.pa)} · ${esc(when(m.time))}${rep?' · réponse':''}</small>`;
+  const st=mine?(m.time<=seenT?' · <span class="vu">Vu ✓✓</span>':' · Envoyé ✓'):'';
+  const meta=`<small>${mine?'Toi':esc(who.replace(/\s.*$/,'')||cfg.pa)} · ${esc(when(m.time))}${rep?' · réponse':''}${st}</small>`;
   if(vo){
    const alive=m.attachment&&m.attachment.url&&(!m.attachment.expires||m.attachment.expires>nowS());
    const lbl=esc((m.message||'Message vocal').replace(/^Message vocal/,'Vocal'));
@@ -365,18 +375,18 @@ function renderFeed(){
   return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${te?`<span class="em">${esc(te)}</span>`:''}${esc(m.message||'')}${meta}</div>`}).join('');
 }
 async function loadFeed(){
- const topics=myIn()+','+paIn()+','+cTopic()+','+bTopic();
+ const topics=myIn()+','+paIn()+','+cTopic()+','+bTopic()+','+vTopic();
  if(!feed.length){feed=ls.get('hist',[]);prune()}
  renderFeed();
  try{
   const r=await fetch(`${NTFY}/${topics}/json?poll=1&since=12h`);
-  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(!cRemote(m)&&!bRemote(m))addMsg(m,true)}catch(e){}});
+  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(!cRemote(m)&&!bRemote(m)&&!vRemote(m))addMsg(m,true)}catch(e){}});
  }catch(e){}
- renderFeed();showUnheard(wantPlay);wantPlay=false;cAfterSync();bAfterSync();
+ renderFeed();showUnheard(wantPlay);wantPlay=false;cAfterSync();bAfterSync();vMaybePublish();
  try{es&&es.close();es=new EventSource(`${NTFY}/${topics}/sse`);
   es.onopen=()=>$('live').innerHTML='<i class="dot on"></i>en direct';
   es.onerror=()=>{$('live').innerHTML='<i class="dot"></i>reconnexion…';if(es.readyState===2){clearTimeout(loadFeed.t);loadFeed.t=setTimeout(loadFeed,8000)}};
-  es.onmessage=e=>{try{const m=JSON.parse(e.data);const cr=cRemote(m);if(cr){if(cr==='new'&&cCanon(CS)!==cRemoteCanon)cPubSoon();return}const br=bRemote(m);if(br){if(br==='new'&&bCanon(BS)!==bRemoteCanon)bPubSoon();return}const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(m.message)}catch(x){}};
+  es.onmessage=e=>{try{const m=JSON.parse(e.data);const cr=cRemote(m);if(cr){if(cr==='new'&&cCanon(CS)!==cRemoteCanon)cPubSoon();return}const br=bRemote(m);if(br){if(br==='new'&&bCanon(BS)!==bRemoteCanon)bPubSoon();return}if(vRemote(m))return;const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;vMaybePublish();if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(m.message)}catch(x){}};
  }catch(e){}
 }
 
@@ -459,6 +469,23 @@ function incomingVoice(m){
 $('unheardB').addEventListener('click',()=>{const s=$('unheardB').dataset.src;if(s){const r=playVoice(s);if(r)r.catch(()=>toast('Lecture impossible'))}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#vocal'){history.replaceState(history.state,'',location.pathname);wantPlay=true;if(cfg&&!$('app').classList.contains('hide'))loadFeed()}});
 $('feed').addEventListener('click',e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'))}});
+
+/* ---------- accusés de lecture « Vu » ---------- */
+const vTopic=()=>'psst-'+cfg.code+'-vu';
+let seenBy=ls.get('seenBy',0),vSeen=new Set(),vTimer=0;
+function vRemote(m){
+ if(!m||m.event!=='message'||m.topic!==vTopic())return false;
+ if(vSeen.has(m.id))return 'dup';vSeen.add(m.id);
+ let o;try{o=JSON.parse(m.message)}catch(e){return 'dup'}
+ if(o&&o.v===1&&o.r!==cfg.role&&+o.t>seenBy){seenBy=+o.t;ls.set('seenBy',seenBy);renderFeed()}
+ return 'new'}
+function vMaybePublish(){
+ if(document.visibilityState!=='visible')return;
+ const mx=Math.max(0,...feed.filter(m=>m.topic===myIn()).map(m=>+m.time||0));
+ if(mx<=ls.get('seenPub',0))return;
+ clearTimeout(vTimer);vTimer=setTimeout(async()=>{
+  try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:vTopic(),title:'vu',message:JSON.stringify({v:1,r:cfg.role,t:mx}),priority:1,tags:['vu']})});if(r.ok&&mx>ls.get('seenPub',0))ls.set('seenPub',mx)}catch(e){}
+ },1200)}
 
 /* ---------- boutons communs ---------- */
 const bTopic=()=>'psst-'+cfg.code+'-boutons';
@@ -562,8 +589,8 @@ $('cartBtn').onclick=openCourses;
 $('cBack').onclick=()=>{if(history.state&&history.state.v==='courses')history.back();else closeSettings()};
 
 /* ---------- settings ---------- */
-function invite(){return location.origin+location.pathname+'#'+b64e({k:cfg.code,from:cfg.me,to:cfg.pa,give:cfg.set!=='ask'})}
-function openSettings(){$('invCard').classList.toggle('hide',cfg.role!=='a');$('myTopic').textContent=myIn();$('subL').href='ntfy://ntfy.sh/'+myIn();$('nightC').checked=!!cfg.night;$('myN2').value=cfg.me;$('paN2').value=cfg.pa;show('settings');
+function invite(){return location.origin+location.pathname+'#'+b64e({k:cfg.code,from:cfg.me,to:cfg.pa,r:cfg.role==='a'?'b':'a'})}
+function openSettings(){$('invP').firstChild.textContent='Envoie ce lien à '+cfg.pa+' (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s\'il en change. Il contient votre code secret : ne le partage avec personne d\'autre.';$('guideD').open=!ls.get('setupOk',false);guideSum();$('myTopic').textContent=myIn();$('subL').href='ntfy://ntfy.sh/'+myIn();$('nightC').checked=!!cfg.night;$('myN2').value=cfg.me;$('paN2').value=cfg.pa;show('settings');
  if(!(history.state&&history.state.v==='settings'))history.pushState({v:'settings'},'')}
 function closeSettings(){show('app');render()}
 window.addEventListener('popstate',()=>{if(!$('settings').classList.contains('hide')||!$('courses').classList.contains('hide'))closeSettings()});
@@ -628,7 +655,9 @@ sure('cReset',()=>{CS.r=Date.now();CS.items={};cSave();renderCourses();cPubSoon(
 sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;renderFeed();showUnheard(false);toast('Historique effacé')});
 sure('clrC',()=>{ls.set('count',{});renderStats();toast('Compteur remis à zéro')});
 $('moreB').onclick=()=>{shown+=30;renderFeed()};
-$('testB').onclick=async()=>{try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})});if(!r.ok)throw 0;toast('Test envoyé, regarde ton téléphone')}catch(e){toast('Échec du test : réseau ?')}};
+$('testB').onclick=async()=>{try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})});if(!r.ok)throw 0;ls.set('setupOk',true);toast('Test envoyé : si ton téléphone a sonné, tout est prêt ✅');setTimeout(()=>{$('guideD').open=false;guideSum()},1800)}catch(e){toast('Échec du test : réseau ?')}};
+function guideSum(){$('guideS').textContent=ls.get('setupOk',false)&&!$('guideD').open?'✅ Configuré · revoir':''}
+$('guideD').addEventListener('toggle',guideSum);
 
 function boot(){show('app');cLoad();bLoad();render();renderCourses();loadFeed()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&!$('app').classList.contains('hide'))loadFeed()});
