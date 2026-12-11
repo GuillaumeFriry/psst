@@ -87,6 +87,21 @@ header .grow{flex:1}
     <div class="st" id="stPa"><span class="se" id="stPaE">❔</span><span><small id="stPaN">…</small><b id="stPaL">Statut inconnu</b></span></div>
   </div>
   <style>
+  .now{background:var(--s1);border-radius:20px;padding:12px 14px;margin:-4px 0 14px;animation:pop .35s ease-out;cursor:pointer}
+  .now.them{background:#2b1d29;box-shadow:inset 0 0 0 1px #4a2b3c}
+  .now .nt{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;line-height:1.3}
+  .now .nt>span:not(.em){flex:1;min-width:0;overflow-wrap:anywhere}
+  .now .em{font-size:26px;line-height:1;flex:none}
+  .now .nx{flex:none;align-self:flex-start;color:var(--mut);font-size:15px;width:30px;height:30px;margin:-4px -6px 0 0;border-radius:50%}
+  .now small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+  .now .qr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
+  .now .qr button{min-height:44px;border-radius:14px;background:var(--s2);font-weight:600;font-size:14px;padding:0 4px}
+  .now .qr button:disabled{opacity:.5}
+  .now .ph.mini{width:52px;height:52px;flex:none;border-radius:12px}
+  .now .ph.mini img{width:52px;height:52px;max-height:none}
+  </style>
+  <div class="now hide" id="nowC"></div>
+  <style>
   .unheard{width:100%;display:flex;align-items:center;gap:12px;background:var(--acc);color:#2a0f17;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left;font-weight:700;font-size:16px;animation:pop .35s ease-out}
   .unheard .pb{width:44px;height:44px;flex:none;border-radius:50%;background:#2a0f17;color:var(--acc);display:grid;place-items:center;font-size:18px}
   .unheard small{display:block;font-weight:400;font-size:13px}
@@ -94,8 +109,13 @@ header .grow{flex:1}
   </style>
   <button class="unheard hide" id="unheardB" type="button"><span class="pb">▶</span><span id="unheardL">Écouter</span></button>
   <style>
-  .talk{margin:0 0 16px}
-  .talk-b{position:relative;width:100%;min-height:84px;border-radius:26px;background:var(--s1);display:flex;align-items:center;gap:14px;padding:12px 18px 12px 12px;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .2s}
+  .talk{margin:0 0 16px;display:flex;gap:8px}
+  .photoB{width:76px;flex:none;border-radius:26px;background:var(--s1);font-size:30px}
+  .talk:has(.talk-b.rec) .photoB{display:none}
+  .talk-b:not(.rec) .bars{display:none}
+  .talk-b.hint{animation:hint .8s 3}
+  @keyframes hint{50%{background:#3a1f2a}}
+  .talk-b{position:relative;flex:1;min-width:0;min-height:84px;border-radius:26px;background:var(--s1);display:flex;align-items:center;gap:14px;padding:12px 18px 12px 12px;text-align:left;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;transition:background .2s}
   .talk-b .mic{position:relative;width:60px;height:60px;flex:none;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:28px}
   .talk-b .mic::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--acc);opacity:0}
   .talk-b .tl{flex:1;font-weight:600;font-size:16px;line-height:1.25}
@@ -114,6 +134,8 @@ header .grow{flex:1}
       <span class="tl" id="talkL">Talkie<small>Maintiens pour parler, relâche pour envoyer</small></span>
       <span class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </button>
+    <button class="photoB" id="photoB" type="button" aria-label="Envoyer une photo">📷</button>
+    <input type="file" id="photoI" accept="image/*" hidden>
   </section>
   <div id="cats"></div>
 
@@ -131,6 +153,13 @@ header .grow{flex:1}
   .msg .vo{display:flex;align-items:center;gap:10px}
   .play{width:40px;height:40px;flex:none;border-radius:50%;background:var(--acc);color:#2a0f17;font-size:15px;display:grid;place-items:center}
   .msg.voice.me .play{background:var(--ink)}
+  .msg.photo{width:min(250px,82%);padding:6px 6px 8px}
+  .msg.photo .cap{padding:6px 8px 0}
+  .msg.photo small,.msg.photo .keep{padding:0 8px}
+  .ph{display:block;width:100%;padding:0;border-radius:14px;overflow:hidden;background:#000}
+  .ph img{display:block;width:100%;max-height:280px;object-fit:cover}
+  .keep{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+  .keep button{min-height:32px;padding:0 12px;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:600;font-size:13px}
   .empty{color:var(--mut);font-size:14px;text-align:center;padding:18px;background:var(--s1);border-radius:18px}
   .dot{width:8px;height:8px;border-radius:50%;background:var(--mut);display:inline-block;margin-right:6px}
   .dot.on{background:var(--ok)}
@@ -195,6 +224,11 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
   <div class="card">
     <h2>Mode nuit</h2>
     <div class="sw"><span>Entre 23 h et 7 h, mes demandes arrivent sans sonnerie</span><input type="checkbox" id="nightC"></div>
+  </div>
+  <div class="card">
+    <h2>Photos et vocaux</h2>
+    <p>Chez ntfy, ils disparaissent au bout de 3&nbsp;h. Tu peux les garder sur ce téléphone tant qu'ils sont dans l'historique (7&nbsp;jours). Pour garder une photo pour toujours, ouvre-la et touche «&nbsp;⬇️ Enregistrer&nbsp;».</p>
+    <div class="seg" id="keepS"><button type="button" data-k="ask">Demander</button><button type="button" data-k="always">Toujours</button><button type="button" data-k="never">Jamais</button></div>
   </div>
   <div class="card">
     <h2>Historique et compteur</h2>
@@ -276,6 +310,31 @@ dialog::backdrop{background:#000a}
   <p style="color:var(--mut);margin:6px 0 0;font-size:15px">Ton choix vaut pour les 10 prochaines minutes.</p>
   <div class="stopts"><button type="button" id="wSilent">🔕 Envoyer en silence</button><button type="button" id="wLoud">🔔 Envoyer quand même</button><button type="button" id="wNo">Annuler</button></div>
 </dialog>
+<style>
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--s2);padding:4px;border-radius:14px;margin-top:10px}
+.seg button{min-height:40px;border-radius:10px;font-weight:600;font-size:14px;color:var(--mut);padding:0 4px}
+.seg button[aria-pressed=true]{background:var(--acc);color:#2a0f17}
+#phPrev,#vImg{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:16px;background:#000}
+#viewD{width:min(96vw,640px);padding:12px}
+#vImg{max-height:74vh}
+.favb{text-align:center;padding:6px 0 2px}
+.favb .e{font-size:54px;line-height:1.1;display:block}
+.favb b{display:block;font-size:19px;margin-top:6px}
+.favb p{color:var(--mut);margin:8px 0 0}
+</style>
+<dialog id="photoD">
+  <img id="phPrev" alt="Aperçu de la photo">
+  <input class="in" id="phCap" maxlength="120" placeholder="Un petit mot ? (facultatif)" autocomplete="off" enterkeyhint="send" style="margin-top:12px">
+  <div class="row"><button type="button" class="pill ghost" id="phNo">Annuler</button><button type="button" class="pill" id="phGo">Envoyer 📷</button></div>
+</dialog>
+<dialog id="viewD">
+  <img id="vImg" alt="Photo">
+  <div class="row"><button type="button" class="pill ghost" id="vSave">⬇️ Enregistrer</button><button type="button" class="pill" id="vNo">Fermer</button></div>
+</dialog>
+<dialog id="favD">
+  <div class="favb"><span class="e" id="favE"></span><b id="favTx"></b><p id="favN"></p></div>
+  <div class="row"><button type="button" class="pill ghost" id="favNo">Annuler</button><button type="button" class="pill" id="favGo">Envoyer</button></div>
+</dialog>
 <div class="toast" id="toast"></div>
 </div>
 
@@ -336,6 +395,7 @@ function render(){
  $('hello').textContent=greet()+' '+cfg.me;
  $('sub').textContent=(cfg.set==='give'?'Un petit mot pour ':'Une envie pour ')+cfg.pa+' ?';
  $('cats').className=editing?'editing':'';btns=bList();
+ if(!editing){const top=topUsed(4);if(top.length)btns=top.map(k=>btns.find(b=>b.k===k)).concat(btns.filter(b=>!top.includes(b.k)))}
  $('cats').innerHTML=`<div class="grid">${btns.map((b,i)=>`<button class="tile" data-i="${i}"><span class="e">${esc(b.e)}</span><span class="t">${esc(b.t)}</span><span class="x" data-del="${i}" aria-label="Supprimer">✕</span></button>`).join('')}
   <button class="tile other" id="otherB"><span class="e">✨</span><span class="t">Autre…</span></button></div>`
   +(editing?'<p class="hint">Touche un bouton pour le modifier, ou ✕ pour le retirer. Les changements valent pour vous deux. Pour en créer un : « Autre… » puis « L\'ajouter comme bouton ». Touche ✓ en haut pour terminer.</p>':'');
@@ -352,19 +412,26 @@ function appURL(){return location.origin+location.pathname}
 function isNight(){const h=new Date().getHours();return cfg.night&&(h>=23||h<7)}
 function replyActions(){const body=t=>JSON.stringify({topic:myIn(),title:cfg.pa+' ✅',message:t,tags:['reply']});
  return REPLIES.map(([l,t])=>({action:'http',label:l,url:NTFY+'/',method:'POST',headers:{'Content-Type':'application/json'},body:body(t),clear:true}))}
+async function deliver(body){ // 'sent' | 'queued' | 'refused'
+ if(outbox.length){await flush();if(outbox.length){queueMsg(body);return 'queued'}} // garde l'ordre
+ try{const r=await post(body);try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m))}catch(x){}return 'sent'}
+ catch(e){if(e.status&&e.status<500&&e.status!==429)return 'refused';queueMsg(body);return 'queued'}
+}
+const QTXT='Pas de réseau : envoi automatique dès son retour ⏳';
 async function send(b,el,ev,silent){
  const key=b.e+b.t;if(cool[key]&&Date.now()-cool[key]<4000){toast('Déjà envoyé, patience 😉');return}
  cool[key]=Date.now();
  const quiet=isNight()||!!silent;
- const body={topic:paIn(),title:cfg.me+' '+b.e,message:b.t,priority:quiet?2:4,tags:['psst'],click:appURL(),actions:replyActions()};
- if(outbox.length){await flush();if(outbox.length){queueMsg(body);done();toast('Pas de réseau : envoi automatique dès son retour ⏳');return true}} // garde l'ordre
- function done(){bump(b.e);if(el){el.classList.add('sent');setTimeout(()=>el.classList.remove('sent'),3000)}if(ev)burst(ev.clientX,ev.clientY,'💗');if(navigator.vibrate)navigator.vibrate(30)}
- try{const r=await post(body);toast(quiet?'Envoyé en silence 🔕':'Envoyé 💌');done();
-  try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m))}catch(x){}
-  return true}
- catch(e){
-  if(e.status&&e.status<500&&e.status!==429){cool[key]=0;toast('Le serveur a refusé l\'envoi, réessaie plus tard');return false}
-  queueMsg(body);done();toast('Pas de réseau : envoi automatique dès son retour ⏳');return true}
+ const r=await deliver({topic:paIn(),title:cfg.me+' '+b.e,message:b.t,priority:quiet?2:4,tags:['psst'],click:appURL(),actions:replyActions()});
+ if(r==='refused'){cool[key]=0;toast('Le serveur a refusé l\'envoi, réessaie plus tard');return false}
+ bump(b.e);if(el){el.classList.add('sent');setTimeout(()=>el.classList.remove('sent'),3000)}if(ev)burst(ev.clientX,ev.clientY,'💗');if(navigator.vibrate)navigator.vibrate(30);
+ toast(r==='queued'?QTXT:quiet?'Envoyé en silence 🔕':'Envoyé 💌');return true
+}
+async function quickReply(t){
+ $('nowC').querySelectorAll('[data-r]').forEach(b=>b.disabled=true);
+ const r=await deliver({topic:paIn(),title:cfg.me+' ✅',message:t,priority:isNight()?2:3,tags:['reply'],click:appURL()});
+ toast(r==='refused'?'Le serveur a refusé l\'envoi, réessaie plus tard':r==='queued'?QTXT:'Réponse envoyée ✓');
+ if(r!=='refused'&&navigator.vibrate)navigator.vibrate(30);renderFeed()
 }
 
 /* ---------- feed (gardé 7 jours sur le téléphone) ---------- */
@@ -377,6 +444,7 @@ function addMsg(m,quiet){
  if(m.topic!==myIn()&&m.topic!==paIn())return;
  if(m.time<=ls.get('cleared',0))return;
  feed.push(m);prune();saveFeed();if(!quiet)renderFeed();
+ if(m.topic===myIn()&&keepMode()==='always'&&(isVoice(m)||isPhoto(m))&&mAlive(m))keepMedia(m).then(ok=>{if(ok)renderFeed()});
 }
 function when(t){
  const d=new Date(t*1000),n=new Date(),hm=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
@@ -384,21 +452,51 @@ function when(t){
  const diff=Math.round((day(n)-day(d))/86400000);
  return diff===0?hm:diff===1?'hier '+hm:d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+hm;
 }
+function isPhoto(m){return !isVoice(m)&&(!!(m.attachment&&/^image\//.test(m.attachment.type||''))||(m.tags||[]).includes('photo'))}
+function mKey(m){return m.attachment&&m.attachment.url||''}
+function mAlive(m){const k=mKey(m);return !m.pending&&!!k&&(kept.has(k)||!m.attachment.expires||m.attachment.expires>nowS())}
+function mSrc(m){return kept.get(mKey(m))||mKey(m)}
+function keepUI(m){const k=mKey(m);if(m.pending||!k||kept.has(k)||keepMode()!=='ask'||ls.get('noKeep',[]).includes(k)||!mAlive(m))return '';
+ return `<div class="keep">💾 Garder sur ce téléphone ?<button type="button" data-keep="${esc(k)}">Oui</button><button type="button" data-nokeep="${esc(k)}">Non</button></div>`}
+function feedItems(){
+ return feed.concat(outbox.map(q=>({id:q.lid,topic:paIn(),title:q.body.title,message:q.body.message,tags:q.body.tags,time:Math.floor(q.t/1000),pending:1})),
+  voiceQ.map(v=>v.kind==='photo'?{id:'lv'+v.t,topic:paIn(),title:cfg.me+' 📷',message:v.cap||'Photo',tags:['photo'],time:Math.floor(v.t/1000),pending:1,local:v.url}
+   :{id:'lv'+v.t,topic:paIn(),title:cfg.me+' 🎙️',message:'Message vocal ('+v.s+' s)',tags:['voice'],time:Math.floor(v.t/1000),pending:1})).sort((a,b)=>a.time-b.time)}
+function seenTime(){return Math.max(seenBy,0,...feed.filter(m=>m.topic===myIn()&&(m.tags||[]).includes('reply')).map(m=>m.time))}
+function ago(t){const s=nowS()-t;return s<60?'à l\'instant':s<3600?'il y a '+Math.floor(s/60)+' min':when(t)}
+function renderNow(items){ // la bulle du moment : le dernier échange, en haut
+ const c=$('nowC'),L=items[items.length-1];
+ if(!L||L.time<nowS()-6*3600||L.id===ls.get('nowX','')||(isVoice(L)&&L.topic===myIn()&&unheard().some(u=>u.id===L.id))){c.classList.add('hide');c.dataset.id='';return}
+ const mine=L.topic===paIn(),rep=(L.tags||[]).includes('reply'),vo=isVoice(L),ph=isPhoto(L);
+ const te=((L.title||'').match(/^\S+\s+(.+)$/)||[])[1]||'';
+ let body;
+ if(vo){const k=mKey(L);body=(mAlive(L)?`<button class="play" type="button" data-src="${esc(k)}" aria-label="Écouter">${playing===k?'❚❚':'▶'}</button>`:'<span class="em">🎙️</span>')+`<span>${esc((L.message||'Message vocal').replace(/^Message vocal/,'Vocal'))}</span>`}
+ else if(ph){const ok=L.pending||mAlive(L);body=(ok?`<button class="ph mini" type="button" data-ph="${esc(L.pending?'':mKey(L))}"><img src="${esc(L.pending?L.local:mSrc(L))}" alt="Photo"></button>`:'<span class="em">📷</span>')+`<span>${esc(L.message&&L.message!=='Photo'?L.message:'Photo')}</span>`}
+ else body=(te?`<span class="em">${esc(te)}</span>`:'')+`<span>${esc(L.message||'')}</span>`;
+ const st=mine?(L.pending?' · ⏳ En attente d\'envoi':L.time<=seenTime()?' · Vu ✓✓':' · Envoyé ✓'):'';
+ c.className='now '+(mine?'me':'them');c.dataset.id=L.id;
+ c.innerHTML=`<div class="nt">${body}<button class="nx" type="button" aria-label="Masquer">✕</button></div><small>${mine?'Toi':esc((L.title||'').replace(/\s.*$/,'')||cfg.pa)} · ${esc(ago(L.time))}${rep?' · réponse':''}${st}</small>`
+  +(!mine&&!rep?`<div class="qr">${REPLIES.map(([l],i)=>`<button type="button" data-r="${i}">${esc(l)}</button>`).join('')}</div>`:'');
+}
 function renderFeed(){
- const items=feed.concat(outbox.map(q=>({id:q.lid,topic:paIn(),title:q.body.title,message:q.body.message,time:Math.floor(q.t/1000),pending:1})),
-  voiceQ.map(v=>({id:'lv'+v.t,topic:paIn(),title:cfg.me+' 🎙️',message:'Message vocal ('+v.s+' s)',tags:['voice'],time:Math.floor(v.t/1000),pending:1}))).sort((a,b)=>a.time-b.time);
+ const items=feedItems();
  $('moreB').classList.toggle('hide',items.length<=shown);
+ renderNow(items);
  if(!items.length){$('feed').innerHTML='<div class="empty">Aucun message pour l\'instant. Lance-toi 💫</div>';return}
- const seenT=Math.max(seenBy,0,...feed.filter(m=>m.topic===myIn()&&(m.tags||[]).includes('reply')).map(m=>m.time));
+ const seenT=seenTime();
  $('feed').innerHTML=items.slice().reverse().slice(0,shown).map(m=>{
   const mine=m.topic===paIn(),rep=(m.tags||[]).includes('reply');
   const who=m.title||'',vo=isVoice(m),te=(who.match(/^\S+\s+(.+)$/)||[])[1]||'';
   const st=mine?(m.pending?' · <span class="pend">⏳ En attente d\'envoi</span>':m.time<=seenT?' · <span class="vu">Vu ✓✓</span>':' · Envoyé ✓'):'';
-  const meta=`<small>${mine?'Toi':esc(who.replace(/\s.*$/,'')||cfg.pa)} · ${esc(when(m.time))}${rep?' · réponse':''}${st}</small>`;
+  const meta=`<small>${mine?'Toi':esc(who.replace(/\s.*$/,'')||cfg.pa)} · ${esc(when(m.time))}${rep?' · réponse':''}${kept.has(mKey(m))?' · 💾':''}${st}</small>`;
   if(vo){
-   const alive=!m.pending&&m.attachment&&m.attachment.url&&(!m.attachment.expires||m.attachment.expires>nowS());
+   const alive=mAlive(m),k=mKey(m);
    const lbl=esc((m.message||'Message vocal').replace(/^Message vocal/,'Vocal'));
-   return `<div class="msg voice ${mine?'me':'them'}"><div class="vo">${alive?`<button class="play" data-src="${esc(m.attachment.url)}" aria-label="Écouter">${playing===m.attachment.url?'❚❚':'▶'}</button>`:''}<span>🎙️ ${alive||m.pending?lbl:'Vocal expiré'}</span></div>${meta}</div>`;
+   return `<div class="msg voice ${mine?'me':'them'}"><div class="vo">${alive?`<button class="play" data-src="${esc(k)}" aria-label="Écouter">${playing===k?'❚❚':'▶'}</button>`:''}<span>🎙️ ${alive||m.pending?lbl:'Vocal expiré'}</span></div>${keepUI(m)}${meta}</div>`;
+  }
+  if(isPhoto(m)){
+   const cap=m.message&&m.message!=='Photo'?m.message:'',ok=m.pending||mAlive(m);
+   return `<div class="msg photo ${mine?'me':'them'}">${ok?`<button class="ph" type="button" data-ph="${esc(m.pending?'':mKey(m))}"><img src="${esc(m.pending?m.local:mSrc(m))}" alt="Photo" loading="lazy"></button>`:'<div class="cap">📷 Photo expirée</div>'}${cap?`<div class="cap">${esc(cap)}</div>`:''}${keepUI(m)}${meta}</div>`;
   }
   return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${te?`<span class="em">${esc(te)}</span>`:''}${esc(m.message||'')}${meta}</div>`}).join('');
 }
@@ -469,12 +567,13 @@ async function sendVoice(blob,dur){
 async function postVoice(v){
  const r=await fetch(NTFY+'/'+paIn()+'?'+v.q,{method:'POST',body:new Blob([v.blob])});
  if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}
- try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m),true)}catch(e){}
+ let m=null;try{m=await r.json();if(m&&m.id){if(keepMode()==='always')keepMedia(m,v.blob);addMsg(Object.assign({event:'message'},m),true)}}catch(e){}
+ return m
 }
 function playVoice(src){
  if(!player){player=new Audio();player.onended=()=>{playing=null;renderFeed();const u=unheard();if(u.length)setTimeout(()=>{const p=playVoice(u[0].attachment.url);if(p)p.catch(()=>{})},600)}}
  if(playing===src){player.pause();playing=null;renderFeed();return}
- player.src=src;playing=src;renderFeed();
+ player.src=kept.get(src)||src;playing=src;renderFeed();
  return player.play().then(()=>markHeard(src)).catch(e=>{playing=null;renderFeed();throw e});
 }
 function heardList(){return ls.get('heard',[])}
@@ -504,12 +603,22 @@ function incomingVoice(m){
 }
 $('unheardB').addEventListener('click',()=>{const s=$('unheardB').dataset.src;if(s){const r=playVoice(s);if(r)r.catch(()=>toast('Lecture impossible'))}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#vocal'){history.replaceState(history.state,'',location.pathname);wantPlay=true;if(cfg&&!$('app').classList.contains('hide'))loadFeed()}});
-$('feed').addEventListener('click',e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'))}});
+$('feed').addEventListener('click',async e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'));return}
+ const ph=e.target.closest('[data-ph]');if(ph){if(ph.dataset.ph)openView(ph.dataset.ph);return}
+ const k=e.target.closest('[data-keep]');if(k){k.disabled=true;const m=feed.find(x=>mKey(x)===k.dataset.keep);toast(m&&await keepMedia(m)?'Gardé sur ce téléphone 💾':'Impossible de le garder (déjà expiré ?)');renderFeed();return}
+ const n=e.target.closest('[data-nokeep]');if(n){ls.set('noKeep',ls.get('noKeep',[]).concat(n.dataset.nokeep).slice(-150));renderFeed()}});
+$('nowC').addEventListener('click',e=>{
+ const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'));return}
+ const ph=e.target.closest('[data-ph]');if(ph){if(ph.dataset.ph)openView(ph.dataset.ph);return}
+ if(e.target.closest('.nx')){ls.set('nowX',$('nowC').dataset.id);renderFeed();return}
+ const q=e.target.closest('[data-r]');if(q){if(!q.disabled)quickReply(REPLIES[+q.dataset.r][1]);return}
+ document.querySelector('.feed').scrollIntoView({behavior:'smooth'})});
+setInterval(()=>{if(cfg&&!$('app').classList.contains('hide'))renderNow(feedItems())},60000);
 
 /* ---------- statut de disponibilité ---------- */
-const STS={free:['🟢','Disponible'],busy:['🟠','Occupé·e'],rest:['🌙','Au repos'],road:['🚗','En route'],love:['❤️','Envie de douceur']};
+const STS={free:['🟢','Disponible'],busy:['🟠','Occupé·e'],rest:['🌙','Au repos'],road:['🚗','En route']};
 const sTopic=()=>'psst-'+cfg.code+'-statut';
-let ST=ls.get('statut',{me:{s:'free',t:0},pa:{s:'',t:0}}),sSeen=new Set(),sMine=false,stAck=0,stSilent=false,voiceSilent=false,warnCb=null;
+let ST=ls.get('statut',{me:{s:'free',t:0},pa:{s:'',t:0}});['me','pa'].forEach(w=>{if(ST[w].s==='love')ST[w].s='free'});let sSeen=new Set(),sMine=false,stAck=0,stSilent=false,voiceSilent=false,warnCb=null;
 function paBusy(){return ST.pa.s==='busy'||ST.pa.s==='rest'}
 function stRender(){const m=STS[ST.me.s]||STS.free,p=STS[ST.pa.s];
  $('stMeE').textContent=m[0];$('stMeL').textContent=m[1];
@@ -519,6 +628,7 @@ function sRemote(m,quiet){
  if(!m||m.event!=='message'||m.topic!==sTopic())return false;
  if(sSeen.has(m.id))return 'dup';sSeen.add(m.id);
  let o;try{o=JSON.parse(m.message)}catch(e){return 'dup'}
+ if(o&&o.s==='love')o.s='free'; // ancien statut retiré
  if(!o||o.v!==1||!STS[o.s])return 'dup';
  const who=o.r===cfg.role?'me':'pa';
  if(+o.t>ST[who].t){const was=ST[who].s;ST[who]={s:o.s,t:+o.t};ls.set('statut',ST);stRender();
@@ -558,6 +668,83 @@ async function flush(){
   while(voiceQ.length){try{await postVoice(voiceQ[0]);voiceQ.shift();n++}catch(e){if(e.status&&e.status<500&&e.status!==429){voiceQ.shift();continue}break}}
  }finally{flushing=false;renderFeed();if(n)toast(n>1?n+' messages en attente envoyés ✓':'Message en attente envoyé ✓');if(outbox.length||voiceQ.length)schedFlush()}}
 window.addEventListener('online',()=>flush());
+
+/* ---------- photos ---------- */
+let phBlob=null;
+async function shrink(f){ // réduit la photo pour rester sous la limite de ntfy (2 Mo)
+ let img;try{img=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)})}
+ const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
+ for(const [mx,q] of [[1600,.82],[1280,.75],[1024,.7],[800,.62]]){
+  const k=Math.min(1,mx/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size<1.8e6)return b}
+ throw new Error('trop lourde')}
+$('photoB').onclick=()=>{$('photoI').value='';$('photoI').click()};
+$('photoI').onchange=async()=>{const f=$('photoI').files[0];$('photoI').value='';if(!f)return;
+ try{phBlob=await shrink(f)}catch(e){toast('Photo illisible, essaie avec une autre');return}
+ const old=$('phPrev').src;if(old.startsWith('blob:'))URL.revokeObjectURL(old);
+ $('phPrev').src=URL.createObjectURL(phBlob);$('phCap').value='';$('photoD').showModal()};
+$('phNo').onclick=()=>{phBlob=null;$('photoD').close()};
+$('phGo').onclick=()=>{const b=phBlob,cap=$('phCap').value.trim();if(!b)return;phBlob=null;$('photoD').close();gate(s=>sendPhoto(b,cap,s))};
+$('phCap').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('phGo').click()}});
+async function sendPhoto(blob,cap,silent){
+ const q=new URLSearchParams({click:appURL(),title:cfg.me+' 📷',message:cap||'Photo',priority:String(isNight()||silent?2:4),tags:'psst,photo',filename:'psst-photo-'+Date.now()+'.jpg',actions:JSON.stringify(replyActions())});
+ const v={q:q.toString(),blob,t:Date.now(),kind:'photo',cap,url:URL.createObjectURL(blob)};
+ toast('Envoi de la photo…');
+ try{await postVoice(v);toast('Photo envoyée 📷');bump('📷');if(navigator.vibrate)navigator.vibrate(30)}
+ catch(e){if(e.status&&e.status<500&&e.status!==429){toast('Le serveur a refusé la photo');return}
+  voiceQ.push(v);bump('📷');schedFlush();toast('Pas de réseau : la photo partira dès son retour ⏳ (garde Psst ouvert)')}
+ renderFeed()}
+let viewKey='';
+function openView(k){viewKey=k;$('vImg').src=kept.get(k)||k;$('viewD').showModal()}
+$('vNo').onclick=()=>$('viewD').close();
+$('vSave').onclick=async()=>{
+ try{const r=await fetch(kept.get(viewKey)||viewKey);if(!r.ok)throw 0;const b=await r.blob(),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='psst-photo-'+new Date().toISOString().slice(0,10)+'-'+rnd(4)+'.jpg';document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),5000);toast('Photo enregistrée dans Téléchargements ⬇️')}
+ catch(e){toast('Impossible d\'enregistrer (photo expirée ?)')}};
+
+/* ---------- garder photos et vocaux sur le téléphone (option) ---------- */
+const kept=new Map(),keeping=new Set();let dbP=null;
+function keepMode(){return ls.get('keepM','ask')}
+function mDB(op,...a){
+ dbP=dbP||new Promise((ok,ko)=>{const q=indexedDB.open('psst',1);q.onupgradeneeded=()=>q.result.createObjectStore('media');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
+ return dbP.then(db=>new Promise((ok,ko)=>{const q=db.transaction('media',/get/.test(op)?'readonly':'readwrite').objectStore('media')[op](...a);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}))}
+async function keepMedia(m,blob){
+ const k=mKey(m);if(!k)return false;if(kept.has(k))return true;if(keeping.has(k))return false;keeping.add(k);
+ try{if(!blob){const r=await fetch(k);if(!r.ok)throw new Error(r.status);blob=await r.blob()}
+  await mDB('put',blob,k);kept.set(k,URL.createObjectURL(blob));return true}
+ catch(e){return false}finally{keeping.delete(k)}}
+async function mediaLoad(){ // recharge ce qui a été gardé, oublie ce qui n'est plus dans l'historique
+ try{const live=new Set(feed.map(mKey).filter(Boolean));
+  for(const k of await mDB('getAllKeys')){if(!live.has(k)){await mDB('delete',k);const u=kept.get(k);if(u){URL.revokeObjectURL(u);kept.delete(k)}continue}
+   if(!kept.has(k)){const b=await mDB('get',k);if(b)kept.set(k,URL.createObjectURL(b))}}}catch(e){}
+ renderFeed();if(keepMode()==='always')keepSweep()}
+async function keepSweep(){let n=0;for(const m of feed.slice())if((isVoice(m)||isPhoto(m))&&mAlive(m)&&!kept.has(mKey(m))&&await keepMedia(m))n++;if(n)renderFeed()}
+function keepRender(){$('keepS').querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===keepMode()))}
+$('keepS').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(!b)return;ls.set('keepM',b.dataset.k);keepRender();renderFeed();
+ toast({ask:'Psst te demandera pour chaque photo ou vocal',always:'Photos et vocaux gardés automatiquement 💾',never:'Rien ne sera gardé sur ce téléphone'}[b.dataset.k]);if(b.dataset.k==='always')keepSweep()});
+keepRender();
+
+/* ---------- boutons les plus utilisés, favori, raccourcis ---------- */
+function useAdd(k){if(k)ls.set('use',ls.get('use',[]).concat(k).slice(-60))}
+function useCounts(){const c={};ls.get('use',[]).forEach((k,i)=>c[k]=(c[k]||0)+1+i/1000);return c} // à égalité, le plus récent gagne
+function topUsed(n){const c=useCounts(),have=new Set(bList().map(b=>b.k));return Object.keys(c).filter(k=>have.has(k)&&c[k]>=2).sort((a,b)=>c[b]-c[a]).slice(0,n)}
+function favBtn(){const c=useCounts();let best=null;for(const b of bList())if(c[b.k]&&(!best||c[b.k]>c[best.k]))best=b;return best}
+let favT=0,favB=null;
+async function favSend(silent){clearInterval(favT);const b=favB;favB=null;if($('favD').open)$('favD').close();if(b&&await send(b,null,null,silent))useAdd(b.k)}
+function goAct(g){
+ if(g==='courses')openCourses();
+ else if(g==='talkie'){$('talkB').scrollIntoView({block:'center'});$('talkB').classList.add('hint');setTimeout(()=>$('talkB').classList.remove('hint'),2600);toast('Maintiens 🎙️ pour parler')}
+ else if(g==='fav'){const b=favBtn();
+  if(!b){toast('Ton favori sera le bouton que tu utilises le plus : envoie d\'abord quelques demandes');return}
+  if(paBusy()&&Date.now()>stAck){gate(async s=>{if(await send(b,null,null,s))useAdd(b.k)});return}
+  favB=b;let n=3;$('favE').textContent=b.e;$('favTx').textContent=b.t;$('favN').textContent='Envoi dans '+n+'…';$('favD').showModal();
+  clearInterval(favT);favT=setInterval(()=>{n--;if(n>0)$('favN').textContent='Envoi dans '+n+'…';else favSend(paBusy()&&stSilent)},1000)}
+}
+$('favGo').onclick=()=>favSend(paBusy()&&stSilent);
+$('favNo').onclick=()=>{clearInterval(favT);favB=null;$('favD').close();toast('Annulé')};
+$('favD').addEventListener('close',()=>{clearInterval(favT);favB=null});
 
 /* ---------- accusés de lecture « Vu » ---------- */
 const vTopic=()=>'psst-'+cfg.code+'-vu';
@@ -728,7 +915,7 @@ $('otherF').addEventListener('submit',async e=>{
 $('cats').addEventListener('click',e=>{
  const d=e.target.closest('[data-del]');if(d&&editing){e.stopPropagation();const it=BS.items[btns[+d.dataset.del].k];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}return}
  if(e.target.closest('#otherB')){openOther();return}
- const t=e.target.closest('.tile[data-i]');if(t&&editing){openEdit(btns[+t.dataset.i].k);return}if(t){const bb=btns[+t.dataset.i];gate(s=>send(bb,t,e,s))}
+ const t=e.target.closest('.tile[data-i]');if(t&&editing){openEdit(btns[+t.dataset.i].k);return}if(t){const bb=btns[+t.dataset.i];gate(async s=>{if(await send(bb,t,e,s))useAdd(bb.k)})}
 });
 $('editBtn').onclick=()=>{editing=!editing;$('editBtn').textContent=editing?'✓':'✏️';render()};
 $('setBtn').onclick=openSettings;
@@ -743,17 +930,18 @@ sure('oDel',()=>{const it=editKey&&BS.items[editKey];if(it){it.d=true;it.t=Math.
 sure('resetB',()=>{const now=Date.now();let o=0;DEFC.forEach(([e,x])=>{const k=hid(x),it=BS.items[k];o+=10;if(!it||it.d)BS.items[k]={e,x,o:it?it.o:o,t:Math.max(now,it?it.t+1:0),d:false}});bChanged();toast('Boutons de départ remis pour vous deux')});
 sure('cClean',()=>{let n=0;for(const i of Object.values(CS.items))if(!i.d&&i.s==='done'){i.d=true;cTouch(i);n++}cSave();renderCourses();cPubSoon();toast(n?n+' article'+(n>1?'s':'')+' retiré'+(n>1?'s':''):'Aucun article fait')});
 sure('cReset',()=>{CS.r=Date.now();CS.items={};cSave();renderCourses();cPubSoon();toast('Liste remise à zéro 🧺')});
-sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;renderFeed();showUnheard(false);toast('Historique effacé')});
+sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;mediaLoad();renderFeed();showUnheard(false);toast('Historique effacé')});
 sure('clrC',()=>{ls.set('count',{});renderStats();toast('Compteur remis à zéro')});
 $('moreB').onclick=()=>{shown+=30;renderFeed()};
 $('testB').onclick=async()=>{try{const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})});if(!r.ok)throw 0;ls.set('setupOk',true);toast('Test envoyé : si ton téléphone a sonné, tout est prêt ✅');setTimeout(()=>{$('guideD').open=false;guideSum()},1800)}catch(e){toast('Échec du test : réseau ?')}};
 function guideSum(){$('guideS').textContent=ls.get('setupOk',false)&&!$('guideD').open?'✅ Configuré · revoir':''}
 $('guideD').addEventListener('toggle',guideSum);
 
-function boot(){show('app');cLoad();bLoad();render();stRender();renderCourses();loadFeed()}
+function boot(){show('app');cLoad();bLoad();render();stRender();renderCourses();loadFeed();mediaLoad()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&!$('app').classList.contains('hide'))loadFeed()});
+const GO=new URLSearchParams(location.search).get('go');
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
-if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot()}else startSetup();
+if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot();if(GO)setTimeout(()=>goAct(GO),300)}else startSetup();
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
