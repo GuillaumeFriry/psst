@@ -87,30 +87,35 @@ header .grow{flex:1}
     <div class="st" id="stPa"><span class="se" id="stPaE">❔</span><span><small id="stPaN">…</small><b id="stPaL">Statut inconnu</b></span></div>
   </div>
   <style>
-  .now{background:var(--s1);border-radius:20px;padding:12px 14px;margin:-4px 0 14px;animation:pop .35s ease-out;cursor:pointer}
-  .now.them{background:#2b1d29;box-shadow:inset 0 0 0 1px #4a2b3c}
+  .nowW{background:var(--s1);border-radius:20px;padding:12px 14px;margin:-4px 0 14px;animation:pop .35s ease-out}
+  .nowW.them{background:#2b1d29;box-shadow:inset 0 0 0 1px #4a2b3c}
+  .now{cursor:pointer}
+  .nowW .unheard{margin:0;padding:10px 12px;border-radius:16px;font-size:15px}
+  .nowW .unheard .pb{width:38px;height:38px}
+  .nowW .unheard:not(.hide)+.now:not(.hide){margin-top:10px}
+  .now .qr:first-child{margin-top:0}
   .now .nt{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:600;line-height:1.3}
   .now .nt>span:not(.em){flex:1;min-width:0;overflow-wrap:anywhere}
   .now .em{font-size:26px;line-height:1;flex:none}
   .now .nx{flex:none;align-self:flex-start;color:var(--mut);font-size:15px;width:30px;height:30px;margin:-4px -6px 0 0;border-radius:50%}
   .now small{display:block;color:var(--mut);font-size:12px;margin-top:4px}
   .now .qr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:10px}
-  .now .qr button{min-height:44px;border-radius:14px;background:var(--s2);font-weight:600;font-size:14px;padding:0 4px}
+  .now .qr button{min-height:44px;border-radius:14px;background:var(--s2);font-weight:600;font-size:min(14px,3.9vw);padding:0 4px;white-space:nowrap}
   .now .qr button:disabled{opacity:.5}
   .now .ph.mini{width:52px;height:52px;flex:none;border-radius:12px}
   .now .ph.mini img{width:52px;height:52px;max-height:none}
   </style>
-  <div class="now hide" id="nowC"></div>
+  <div class="nowW hide" id="nowW"><button class="unheard hide" id="unheardB" type="button"><span class="pb">▶</span><span id="unheardL">Écouter</span></button><div class="now hide" id="nowC"></div></div>
   <style>
   .unheard{width:100%;display:flex;align-items:center;gap:12px;background:var(--acc);color:#2a0f17;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left;font-weight:700;font-size:16px;animation:pop .35s ease-out}
   .unheard .pb{width:44px;height:44px;flex:none;border-radius:50%;background:#2a0f17;color:var(--acc);display:grid;place-items:center;font-size:18px}
   .unheard small{display:block;font-weight:400;font-size:13px}
   @keyframes pop{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}
   </style>
-  <button class="unheard hide" id="unheardB" type="button"><span class="pb">▶</span><span id="unheardL">Écouter</span></button>
   <style>
   .talk{margin:0 0 16px;display:flex;gap:8px}
-  .photoB{width:76px;flex:none;border-radius:26px;background:var(--s1);font-size:30px}
+  .photoB{width:84px;flex:none;border-radius:26px;background:var(--s1);display:grid;place-items:center}
+  .photoB .pic{width:60px;height:60px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:28px}
   .talk:has(.talk-b.rec) .photoB{display:none}
   .talk-b:not(.rec) .bars{display:none}
   .talk-b.hint{animation:hint .8s 3}
@@ -134,7 +139,7 @@ header .grow{flex:1}
       <span class="tl" id="talkL">Talkie<small>Maintiens pour parler, relâche pour envoyer</small></span>
       <span class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
     </button>
-    <button class="photoB" id="photoB" type="button" aria-label="Envoyer une photo">📷</button>
+    <button class="photoB" id="photoB" type="button" aria-label="Envoyer une photo"><span class="pic" aria-hidden="true">📷</span></button>
     <input type="file" id="photoI" accept="image/*" hidden>
   </section>
   <div id="cats"></div>
@@ -226,6 +231,10 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
     <div class="sw"><span>Entre 23 h et 7 h, mes demandes arrivent sans sonnerie</span><input type="checkbox" id="nightC"></div>
   </div>
   <div class="card">
+    <h2>Affichage</h2>
+    <div class="sw"><span>Boutons compacts : 3 par ligne, pour tout voir d'un coup d'œil</span><input type="checkbox" id="compactC"></div>
+  </div>
+  <div class="card">
     <h2>Photos et vocaux</h2>
     <p>Chez ntfy, ils disparaissent au bout de 3&nbsp;h. Tu peux les garder sur ce téléphone tant qu'ils sont dans l'historique (7&nbsp;jours). Pour garder une photo pour toujours, ouvre-la et touche «&nbsp;⬇️ Enregistrer&nbsp;».</p>
     <div class="seg" id="keepS"><button type="button" data-k="ask">Demander</button><button type="button" data-k="always">Toujours</button><button type="button" data-k="never">Jamais</button></div>
@@ -278,7 +287,7 @@ dialog::backdrop{background:#000a}
 .other{background:none;border:2px dashed var(--s2);grid-column:1/-1;min-height:72px;flex-direction:row;align-items:center;justify-content:center;gap:10px}
 .other .e{font-size:24px}.hint{color:var(--mut);font-size:14px;text-align:center}
 .emos{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:4px}
-.emos button{height:40px;border-radius:12px;font-size:22px;background:var(--s2)}
+.emos button{height:40px;border-radius:12px;font-size:min(22px,6.2vw);background:var(--s2);padding:0;display:flex;align-items:center;justify-content:center;line-height:1;overflow:hidden}
 .emos button[aria-pressed=true]{background:var(--acc)}
 .emos{max-height:188px;overflow-y:auto}
 .etabs{display:flex;gap:6px;overflow-x:auto;margin:2px 0 8px;padding-bottom:2px;scrollbar-width:none}
@@ -335,6 +344,29 @@ dialog::backdrop{background:#000a}
   <div class="favb"><span class="e" id="favE"></span><b id="favTx"></b><p id="favN"></p></div>
   <div class="row"><button type="button" class="pill ghost" id="favNo">Annuler</button><button type="button" class="pill" id="favGo">Envoyer</button></div>
 </dialog>
+<style>
+#cats.compact .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#cats.compact .tile{flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;min-height:86px;padding:10px 6px;border-radius:18px}
+#cats.compact .tile .e{font-size:26px}
+#cats.compact .tile .t{font-size:12.5px;line-height:1.2;overflow-wrap:anywhere}
+#cats.compact .tile.other{flex-direction:row;min-height:56px;gap:10px}
+#cats.compact .tile.other .e{font-size:22px}
+.news{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:10px;font-size:15px;line-height:1.4;color:var(--mut)}
+.news b{color:var(--ink)}
+#newsD .pill{flex:1}
+</style>
+<dialog id="newsD">
+  <h2 style="margin:0;font-size:21px">✨ Quoi de neuf dans Psst</h2>
+  <ul class="news">
+    <li><b>🟢 Ton statut</b>, en haut : dispo, occupé·e, au repos ou en route. L'autre le voit tout de suite.</li>
+    <li><b>💬 Le dernier message</b> s'affiche en haut, avec J'arrive · Merci · Pas dispo pour répondre en un geste.</li>
+    <li><b>📷 Les photos</b> : le bouton à côté du talkie.</li>
+    <li><b>⭐ Les raccourcis</b> : appui long sur l'icône Psst pour ton favori, le talkie ou les courses.</li>
+    <li><b>📶 Sans réseau</b>, tes messages partent tout seuls dès son retour.</li>
+    <li><b>🔲 Boutons compacts</b>, photos et vocaux à garder : dans ⚙️ Réglages.</li>
+  </ul>
+  <div class="row"><button type="button" class="pill" id="newsOk">C'est noté 👍</button></div>
+</dialog>
 <div class="toast" id="toast"></div>
 </div>
 
@@ -384,7 +416,7 @@ function startSetup(){
 function finish(code,role){
  const me=$('myN').value.trim(),pa=$('paN').value.trim();
  if(!me||!pa){toast('Il manque un prénom');return}
- cfg={code,role,me,pa,night:false,set:role==='a'?'give':'ask'};ls.set('cfg',cfg);
+ cfg={code,role,me,pa,night:false,set:role==='a'?'give':'ask'};ls.set('cfg',cfg);ls.set('news',NEWS);
  history.replaceState(null,'',location.pathname);
  boot();openSettings();toast(role==='a'?'Invite maintenant '+pa:'Plus qu\'à installer ntfy 👇')
 }
@@ -394,8 +426,9 @@ function greet(){return 'Hello'}
 function render(){
  $('hello').textContent=greet()+' '+cfg.me;
  $('sub').textContent=(cfg.set==='give'?'Un petit mot pour ':'Une envie pour ')+cfg.pa+' ?';
- $('cats').className=editing?'editing':'';btns=bList();
- if(!editing){const top=topUsed(4);if(top.length)btns=top.map(k=>btns.find(b=>b.k===k)).concat(btns.filter(b=>!top.includes(b.k)))}
+ $('cats').className=(editing?'editing ':'')+(ls.get('compact',false)?'compact':'');btns=bList();
+ if(!editing){const top=topUsed(6).filter(k=>!pinRank(btns.find(b=>b.k===k))).slice(0,4);if(top.length)btns=top.map(k=>btns.find(b=>b.k===k)).concat(btns.filter(b=>!top.includes(b.k)))}
+ btns=btns.filter(b=>!pinRank(b)).concat(btns.filter(b=>pinRank(b)).sort((x,y)=>pinRank(x)-pinRank(y))); // toujours en bas
  $('cats').innerHTML=`<div class="grid">${btns.map((b,i)=>`<button class="tile" data-i="${i}"><span class="e">${esc(b.e)}</span><span class="t">${esc(b.t)}</span><span class="x" data-del="${i}" aria-label="Supprimer">✕</span></button>`).join('')}
   <button class="tile other" id="otherB"><span class="e">✨</span><span class="t">Autre…</span></button></div>`
   +(editing?'<p class="hint">Touche un bouton pour le modifier, ou ✕ pour le retirer. Les changements valent pour vous deux. Pour en créer un : « Autre… » puis « L\'ajouter comme bouton ». Touche ✓ en haut pour terminer.</p>':'');
@@ -466,8 +499,10 @@ function seenTime(){return Math.max(seenBy,0,...feed.filter(m=>m.topic===myIn()&
 function ago(t){const s=nowS()-t;return s<60?'à l\'instant':s<3600?'il y a '+Math.floor(s/60)+' min':when(t)}
 function renderNow(items){ // la bulle du moment : le dernier échange, en haut
  const c=$('nowC'),L=items[items.length-1];
- if(!L||L.time<nowS()-6*3600||L.id===ls.get('nowX','')||(isVoice(L)&&L.topic===myIn()&&unheard().some(u=>u.id===L.id))){c.classList.add('hide');c.dataset.id='';return}
+ if(!L||L.time<nowS()-6*3600||L.id===ls.get('nowX','')){c.classList.add('hide');c.dataset.id='';nowWrap();return}
  const mine=L.topic===paIn(),rep=(L.tags||[]).includes('reply'),vo=isVoice(L),ph=isPhoto(L);
+ if(vo&&!mine&&unheard().some(u=>u.id===L.id)){ // le vocal est déjà annoncé juste au-dessus : seulement les réponses
+  c.className='now them';c.dataset.id=L.id;c.innerHTML=`<div class="qr">${REPLIES.map(([l],i)=>`<button type="button" data-r="${i}">${esc(l)}</button>`).join('')}</div>`;nowWrap();return}
  const te=((L.title||'').match(/^\S+\s+(.+)$/)||[])[1]||'';
  let body;
  if(vo){const k=mKey(L);body=(mAlive(L)?`<button class="play" type="button" data-src="${esc(k)}" aria-label="Écouter">${playing===k?'❚❚':'▶'}</button>`:'<span class="em">🎙️</span>')+`<span>${esc((L.message||'Message vocal').replace(/^Message vocal/,'Vocal'))}</span>`}
@@ -477,7 +512,10 @@ function renderNow(items){ // la bulle du moment : le dernier échange, en haut
  c.className='now '+(mine?'me':'them');c.dataset.id=L.id;
  c.innerHTML=`<div class="nt">${body}<button class="nx" type="button" aria-label="Masquer">✕</button></div><small>${mine?'Toi':esc((L.title||'').replace(/\s.*$/,'')||cfg.pa)} · ${esc(ago(L.time))}${rep?' · réponse':''}${st}</small>`
   +(!mine&&!rep?`<div class="qr">${REPLIES.map(([l],i)=>`<button type="button" data-r="${i}">${esc(l)}</button>`).join('')}</div>`:'');
+ nowWrap();
 }
+function nowWrap(){const u=!$('unheardB').classList.contains('hide'),c=$('nowC'),n=!c.classList.contains('hide');
+ $('nowW').classList.toggle('hide',!u&&!n);$('nowW').classList.toggle('them',u||(n&&c.classList.contains('them')))}
 function renderFeed(){
  const items=feedItems();
  $('moreB').classList.toggle('hide',items.length<=shown);
@@ -581,10 +619,10 @@ function markHeard(src){const h=heardList();if(!h.includes(src)){h.push(src);ls.
 function unheard(){const h=heardList();return feed.filter(m=>m.topic===myIn()&&isVoice(m)&&m.attachment&&m.attachment.url&&(!m.attachment.expires||m.attachment.expires>nowS())&&!h.includes(m.attachment.url))}
 function showUnheard(auto){
  const u=unheard(),b=$('unheardB');
- if(!u.length){b.classList.add('hide');return}
+ if(!u.length){b.classList.add('hide');nowWrap();return}
  const m=u[0],d=(m.message||'').match(/\((\d+) s\)/);
  $('unheardL').innerHTML=esc(u.length>1?u.length+' nouveaux vocaux de '+cfg.pa:'Nouveau vocal de '+cfg.pa)+'<small>'+esc((d?d[1]+' s · ':'')+when(m.time))+' · touche pour écouter</small>';
- b.dataset.src=m.attachment.url;b.classList.remove('hide');
+ b.dataset.src=m.attachment.url;b.classList.remove('hide');nowWrap();
  if(auto&&playing!==m.attachment.url){const p=playVoice(m.attachment.url);if(p)p.catch(()=>{})}
 }
 let wantPlay=location.hash==='#vocal';
@@ -716,8 +754,8 @@ async function keepMedia(m,blob){
   await mDB('put',blob,k);kept.set(k,URL.createObjectURL(blob));return true}
  catch(e){return false}finally{keeping.delete(k)}}
 async function mediaLoad(){ // recharge ce qui a été gardé, oublie ce qui n'est plus dans l'historique
- try{const live=new Set(feed.map(mKey).filter(Boolean));
-  for(const k of await mDB('getAllKeys')){if(!live.has(k)){await mDB('delete',k);const u=kept.get(k);if(u){URL.revokeObjectURL(u);kept.delete(k)}continue}
+ try{const keys=await mDB('getAllKeys'),live=new Set(feed.map(mKey).filter(Boolean)); // liste faite après coup : ce qui vient d'arriver compte
+  for(const k of keys){if(!live.has(k)){await mDB('delete',k);const u=kept.get(k);if(u){URL.revokeObjectURL(u);kept.delete(k)}continue}
    if(!kept.has(k)){const b=await mDB('get',k);if(b)kept.set(k,URL.createObjectURL(b))}}}catch(e){}
  renderFeed();if(keepMode()==='always')keepSweep()}
 async function keepSweep(){let n=0;for(const m of feed.slice())if((isVoice(m)||isPhoto(m))&&mAlive(m)&&!kept.has(mKey(m))&&await keepMedia(m))n++;if(n)renderFeed()}
@@ -746,6 +784,12 @@ $('favGo').onclick=()=>favSend(paBusy()&&stSilent);
 $('favNo').onclick=()=>{clearInterval(favT);favB=null;$('favD').close();toast('Annulé')};
 $('favD').addEventListener('close',()=>{clearInterval(favT);favB=null});
 
+/* ---------- quoi de neuf (une fois après une mise à jour) ---------- */
+const NEWS=1;
+function newsMaybe(){if(ls.get('news',0)>=NEWS)return;setTimeout(()=>{if(!document.querySelector('dialog[open]')&&!$('app').classList.contains('hide'))$('newsD').showModal()},700)}
+$('newsOk').onclick=()=>$('newsD').close();
+$('newsD').addEventListener('close',()=>ls.set('news',NEWS));
+
 /* ---------- accusés de lecture « Vu » ---------- */
 const vTopic=()=>'psst-'+cfg.code+'-vu';
 let seenBy=ls.get('seenBy',0),vSeen=new Set(),vTimer=0;
@@ -766,6 +810,8 @@ function vMaybePublish(){
 /* ---------- boutons communs ---------- */
 const bTopic=()=>'psst-'+cfg.code+'-boutons';
 let BS={items:{}},bRemoteCanon=null,bSeen=new Set(),bTimer=0,bPubs=[];
+function pinRank(b){ // « Appelle-moi » puis « Je t'ai envoyé un message » restent tout en bas
+ const t=(b.t||'').toLowerCase();return b.k===hid(DEFC[10][1])||/^appelle[- ]moi/.test(t)?1:b.k===hid(DEFC[11][1])||/^je t['’]ai envoyé un message/.test(t)?2:0}
 function hid(s){let h=2166136261;for(const c of String(s).toLowerCase().trim())h=Math.imul(h^c.codePointAt(0),16777619);return 'b'+(h>>>0).toString(36)}
 function bLoad(){const s=ls.get('sbtns',null);if(s&&s.items){BS=s;return}
  BS={items:{}};let o=0;const old=new Set([...DEF.ask,...DEF.give].map(([e,t])=>t));
@@ -866,7 +912,7 @@ $('cBack').onclick=()=>{if(history.state&&history.state.v==='courses')history.ba
 
 /* ---------- settings ---------- */
 function invite(){return location.origin+location.pathname+'#'+b64e({k:cfg.code,from:cfg.me,to:cfg.pa,r:cfg.role==='a'?'b':'a'})}
-function openSettings(){$('invP').firstChild.textContent='Envoie ce lien à '+cfg.pa+' (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s\'il en change. Il contient votre code secret : ne le partage avec personne d\'autre.';$('guideD').open=!ls.get('setupOk',false);guideSum();$('myTopic').textContent=myIn();$('subL').href='ntfy://ntfy.sh/'+myIn();$('nightC').checked=!!cfg.night;$('myN2').value=cfg.me;$('paN2').value=cfg.pa;show('settings');
+function openSettings(){$('invP').firstChild.textContent='Envoie ce lien à '+cfg.pa+' (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s\'il en change. Il contient votre code secret : ne le partage avec personne d\'autre.';$('guideD').open=!ls.get('setupOk',false);guideSum();$('myTopic').textContent=myIn();$('subL').href='ntfy://ntfy.sh/'+myIn();$('nightC').checked=!!cfg.night;$('compactC').checked=!!ls.get('compact',false);$('myN2').value=cfg.me;$('paN2').value=cfg.pa;show('settings');
  if(!(history.state&&history.state.v==='settings'))history.pushState({v:'settings'},'')}
 function closeSettings(){show('app');render()}
 window.addEventListener('popstate',()=>{if(!$('settings').classList.contains('hide')||!$('courses').classList.contains('hide'))closeSettings()});
@@ -924,6 +970,7 @@ $('shareB').onclick=async()=>{const u=invite();if(navigator.share){try{await nav
 $('copyB').onclick=()=>copy(invite(),'Lien copié');
 $('cpTopic').onclick=()=>copy(myIn(),'Sujet copié');
 $('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg)};
+$('compactC').onchange=e=>{ls.set('compact',e.target.checked);render();toast(e.target.checked?'Boutons compacts 🔲':'Grands boutons')};
 $('saveN').onclick=()=>{const a=$('myN2').value.trim(),b=$('paN2').value.trim();if(a&&b){cfg.me=a;cfg.pa=b;ls.set('cfg',cfg);stRender();toast('Enregistré')}};
 function sure(id,action,ask='Sûr ? Touche encore'){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent=ask;b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
 sure('oDel',()=>{const it=editKey&&BS.items[editKey];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton supprimé pour vous deux')},'Sûr ?');
@@ -941,7 +988,7 @@ function boot(){show('app');cLoad();bLoad();render();stRender();renderCourses();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&!$('app').classList.contains('hide'))loadFeed()});
 const GO=new URLSearchParams(location.search).get('go');
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
-if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot();if(GO)setTimeout(()=>goAct(GO),300)}else startSetup();
+if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot();if(GO)setTimeout(()=>goAct(GO),300);else newsMaybe()}else startSetup();
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
