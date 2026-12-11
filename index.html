@@ -72,6 +72,21 @@ header .grow{flex:1}
 </style>
 <main id="app" class="hide">
   <style>
+  .status{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:-6px 0 14px}
+  .st{background:var(--s1);border-radius:16px;padding:8px 12px;text-align:left;min-height:56px;display:flex;align-items:center;gap:10px;font-size:14px}
+  .st .se{font-size:24px;flex:none;line-height:1}
+  .st small{display:block;color:var(--mut);font-size:12px;line-height:1.3}
+  .st b{display:block;font-weight:600;line-height:1.25}
+  #stMe{border:1px dashed #4a4152}
+  .stopts{display:grid;gap:8px;margin-top:12px}
+  .stopts button{min-height:52px;border-radius:16px;background:var(--s2);text-align:left;padding:0 16px;font-size:16px;font-weight:600}
+  .stopts button[aria-pressed=true]{background:var(--acc);color:#2a0f17}
+  </style>
+  <div class="status">
+    <button class="st" id="stMe" type="button" aria-label="Changer ton statut"><span class="se" id="stMeE">🟢</span><span><small>Ton statut ▾</small><b id="stMeL">Disponible</b></span></button>
+    <div class="st" id="stPa"><span class="se" id="stPaE">❔</span><span><small id="stPaN">…</small><b id="stPaL">Statut inconnu</b></span></div>
+  </div>
+  <style>
   .unheard{width:100%;display:flex;align-items:center;gap:12px;background:var(--acc);color:#2a0f17;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left;font-weight:700;font-size:16px;animation:pop .35s ease-out}
   .unheard .pb{width:44px;height:44px;flex:none;border-radius:50%;background:#2a0f17;color:var(--acc);display:grid;place-items:center;font-size:18px}
   .unheard small{display:block;font-weight:400;font-size:13px}
@@ -111,6 +126,7 @@ header .grow{flex:1}
   .msg.reply{background:#1f3029}
   .msg small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
   .msg small .vu{color:var(--ok);font-weight:600}
+  .msg small .pend{color:var(--warn);font-weight:600}
   .msg .em{font-size:24px;line-height:1;margin-right:8px;vertical-align:-4px}
   .msg .vo{display:flex;align-items:center;gap:10px}
   .play{width:40px;height:40px;flex:none;border-radius:50%;background:var(--acc);color:#2a0f17;font-size:15px;display:grid;place-items:center}
@@ -219,7 +235,7 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
 <style>
 dialog{border:0;border-radius:24px;background:var(--s1);color:var(--ink);width:min(92vw,420px);padding:20px}
 dialog::backdrop{background:#000a}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;transition:transform .3s;z-index:9;white-space:nowrap;pointer-events:none;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;transition:transform .3s;z-index:9;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35}
 .toast.on{transform:translate(-50%,0)}
 .burst{position:fixed;pointer-events:none;font-size:22px;animation:up 1s ease-out forwards;z-index:8}
 @keyframes up{to{transform:translateY(-120px) scale(1.4);opacity:0}}
@@ -248,6 +264,17 @@ dialog::backdrop{background:#000a}
     <label class="chk" id="oKL"><input type="checkbox" id="oK"> <span>L'ajouter comme bouton, pour nous deux</span></label>
     <div class="row" style="flex-wrap:nowrap"><button type="button" class="pill ghost hide" id="oDel" aria-label="Supprimer ce bouton" style="flex:none;min-width:56px;padding:0 14px">🗑️</button><button type="button" class="pill ghost" id="oNo">Annuler</button><button type="submit" class="pill" id="oGo">Envoyer 💌</button></div>
   </form>
+</dialog>
+<dialog id="statusD">
+  <h2 style="margin:0;font-size:20px">Ton statut</h2>
+  <p id="stHint" style="color:var(--mut);margin:6px 0 0;font-size:15px"></p>
+  <div class="stopts" id="stOpts"></div>
+  <div class="row"><button type="button" class="pill ghost" id="stNo">Fermer</button></div>
+</dialog>
+<dialog id="warnD">
+  <h2 style="margin:0;font-size:20px" id="warnH"></h2>
+  <p style="color:var(--mut);margin:6px 0 0;font-size:15px">Ton choix vaut pour les 10 prochaines minutes.</p>
+  <div class="stopts"><button type="button" id="wSilent">🔕 Envoyer en silence</button><button type="button" id="wLoud">🔔 Envoyer quand même</button><button type="button" id="wNo">Annuler</button></div>
 </dialog>
 <div class="toast" id="toast"></div>
 </div>
@@ -319,26 +346,25 @@ function renderStats(){
  const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,3);
  $('stats').innerHTML=top.map(([k,n])=>`<span class="chip">${esc(k)} <b>${n}</b> ce mois-ci</span>`).join('');
 }
-function bump(e){const m=ym(),c=ls.get('count',{});c[m]=c[m]||{};c[m][e]=(c[m][e]||0)+1;ls.set('count',c);renderStats()}
+function bump(e){const m=ym(),c=ls.get('count',{});c[m]=c[m]||{};c[m][e]=(c[m][e]||0)+1;const n=k=>{const p=k.split('-');return p[0]*12+ +p[1]};Object.keys(c).sort((x,y)=>n(x)-n(y)).slice(0,-12).forEach(k=>delete c[k]);ls.set('count',c);renderStats()}
 
 function appURL(){return location.origin+location.pathname}
 function isNight(){const h=new Date().getHours();return cfg.night&&(h>=23||h<7)}
 function replyActions(){const body=t=>JSON.stringify({topic:myIn(),title:cfg.pa+' ✅',message:t,tags:['reply']});
  return REPLIES.map(([l,t])=>({action:'http',label:l,url:NTFY+'/',method:'POST',headers:{'Content-Type':'application/json'},body:body(t),clear:true}))}
-async function send(b,el,ev){
+async function send(b,el,ev,silent){
  const key=b.e+b.t;if(cool[key]&&Date.now()-cool[key]<4000){toast('Déjà envoyé, patience 😉');return}
  cool[key]=Date.now();
- const night=isNight();
- const body={topic:paIn(),title:cfg.me+' '+b.e,message:b.t,priority:night?2:4,tags:['psst'],click:appURL(),actions:replyActions()};
- try{
-  const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify(body)});
-  if(!r.ok)throw new Error(r.status);
-  toast(night?'Envoyé en silence 🌙':'Envoyé 💌');
-  bump(b.e);
-  if(el){el.classList.add('sent');setTimeout(()=>el.classList.remove('sent'),3000)}
-  if(ev)burst(ev.clientX,ev.clientY,'💗');
-  if(navigator.vibrate)navigator.vibrate(30);return true;
- }catch(e){cool[key]=0;toast('Pas de réseau ? Réessaie');return false}
+ const quiet=isNight()||!!silent;
+ const body={topic:paIn(),title:cfg.me+' '+b.e,message:b.t,priority:quiet?2:4,tags:['psst'],click:appURL(),actions:replyActions()};
+ if(outbox.length){await flush();if(outbox.length){queueMsg(body);done();toast('Pas de réseau : envoi automatique dès son retour ⏳');return true}} // garde l'ordre
+ function done(){bump(b.e);if(el){el.classList.add('sent');setTimeout(()=>el.classList.remove('sent'),3000)}if(ev)burst(ev.clientX,ev.clientY,'💗');if(navigator.vibrate)navigator.vibrate(30)}
+ try{const r=await post(body);toast(quiet?'Envoyé en silence 🔕':'Envoyé 💌');done();
+  try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m))}catch(x){}
+  return true}
+ catch(e){
+  if(e.status&&e.status<500&&e.status!==429){cool[key]=0;toast('Le serveur a refusé l\'envoi, réessaie plus tard');return false}
+  queueMsg(body);done();toast('Pas de réseau : envoi automatique dès son retour ⏳');return true}
 }
 
 /* ---------- feed (gardé 7 jours sur le téléphone) ---------- */
@@ -359,34 +385,36 @@ function when(t){
  return diff===0?hm:diff===1?'hier '+hm:d.toLocaleDateString('fr-FR',{weekday:'short'})+' '+hm;
 }
 function renderFeed(){
- $('moreB').classList.toggle('hide',feed.length<=shown);
- if(!feed.length){$('feed').innerHTML='<div class="empty">Aucun message pour l\'instant. Lance-toi 💫</div>';return}
+ const items=feed.concat(outbox.map(q=>({id:q.lid,topic:paIn(),title:q.body.title,message:q.body.message,time:Math.floor(q.t/1000),pending:1})),
+  voiceQ.map(v=>({id:'lv'+v.t,topic:paIn(),title:cfg.me+' 🎙️',message:'Message vocal ('+v.s+' s)',tags:['voice'],time:Math.floor(v.t/1000),pending:1}))).sort((a,b)=>a.time-b.time);
+ $('moreB').classList.toggle('hide',items.length<=shown);
+ if(!items.length){$('feed').innerHTML='<div class="empty">Aucun message pour l\'instant. Lance-toi 💫</div>';return}
  const seenT=Math.max(seenBy,0,...feed.filter(m=>m.topic===myIn()&&(m.tags||[]).includes('reply')).map(m=>m.time));
- $('feed').innerHTML=feed.slice().reverse().slice(0,shown).map(m=>{
+ $('feed').innerHTML=items.slice().reverse().slice(0,shown).map(m=>{
   const mine=m.topic===paIn(),rep=(m.tags||[]).includes('reply');
   const who=m.title||'',vo=isVoice(m),te=(who.match(/^\S+\s+(.+)$/)||[])[1]||'';
-  const st=mine?(m.time<=seenT?' · <span class="vu">Vu ✓✓</span>':' · Envoyé ✓'):'';
+  const st=mine?(m.pending?' · <span class="pend">⏳ En attente d\'envoi</span>':m.time<=seenT?' · <span class="vu">Vu ✓✓</span>':' · Envoyé ✓'):'';
   const meta=`<small>${mine?'Toi':esc(who.replace(/\s.*$/,'')||cfg.pa)} · ${esc(when(m.time))}${rep?' · réponse':''}${st}</small>`;
   if(vo){
-   const alive=m.attachment&&m.attachment.url&&(!m.attachment.expires||m.attachment.expires>nowS());
+   const alive=!m.pending&&m.attachment&&m.attachment.url&&(!m.attachment.expires||m.attachment.expires>nowS());
    const lbl=esc((m.message||'Message vocal').replace(/^Message vocal/,'Vocal'));
-   return `<div class="msg voice ${mine?'me':'them'}"><div class="vo">${alive?`<button class="play" data-src="${esc(m.attachment.url)}" aria-label="Écouter">${playing===m.attachment.url?'❚❚':'▶'}</button>`:''}<span>🎙️ ${alive?lbl:'Vocal expiré'}</span></div>${meta}</div>`;
+   return `<div class="msg voice ${mine?'me':'them'}"><div class="vo">${alive?`<button class="play" data-src="${esc(m.attachment.url)}" aria-label="Écouter">${playing===m.attachment.url?'❚❚':'▶'}</button>`:''}<span>🎙️ ${alive||m.pending?lbl:'Vocal expiré'}</span></div>${meta}</div>`;
   }
   return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${te?`<span class="em">${esc(te)}</span>`:''}${esc(m.message||'')}${meta}</div>`}).join('');
 }
 async function loadFeed(){
- const topics=myIn()+','+paIn()+','+cTopic()+','+bTopic()+','+vTopic();
+ const topics=myIn()+','+paIn()+','+cTopic()+','+bTopic()+','+vTopic()+','+sTopic();sMine=false;flush();
  if(!feed.length){feed=ls.get('hist',[]);prune()}
  renderFeed();
  try{
   const r=await fetch(`${NTFY}/${topics}/json?poll=1&since=12h`);
-  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(!cRemote(m)&&!bRemote(m)&&!vRemote(m))addMsg(m,true)}catch(e){}});
+  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(!cRemote(m)&&!bRemote(m)&&!vRemote(m)&&!sRemote(m,true))addMsg(m,true)}catch(e){}});
  }catch(e){}
- renderFeed();showUnheard(wantPlay);wantPlay=false;cAfterSync();bAfterSync();vMaybePublish();
+ renderFeed();showUnheard(wantPlay);wantPlay=false;cAfterSync();bAfterSync();vMaybePublish();sAfterSync();
  try{es&&es.close();es=new EventSource(`${NTFY}/${topics}/sse`);
-  es.onopen=()=>$('live').innerHTML='<i class="dot on"></i>en direct';
+  es.onopen=()=>{$('live').innerHTML='<i class="dot on"></i>en direct';flush()};
   es.onerror=()=>{$('live').innerHTML='<i class="dot"></i>reconnexion…';if(es.readyState===2){clearTimeout(loadFeed.t);loadFeed.t=setTimeout(loadFeed,8000)}};
-  es.onmessage=e=>{try{const m=JSON.parse(e.data);const cr=cRemote(m);if(cr){if(cr==='new'&&cCanon(CS)!==cRemoteCanon)cPubSoon();return}const br=bRemote(m);if(br){if(br==='new'&&bCanon(BS)!==bRemoteCanon)bPubSoon();return}if(vRemote(m))return;const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;vMaybePublish();if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(m.message)}catch(x){}};
+  es.onmessage=e=>{try{const m=JSON.parse(e.data);const cr=cRemote(m);if(cr){if(cr==='new'&&cCanon(CS)!==cRemoteCanon)cPubSoon();return}const br=bRemote(m);if(br){if(br==='new'&&bCanon(BS)!==bRemoteCanon)bPubSoon();return}if(vRemote(m)||sRemote(m))return;const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;vMaybePublish();if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(m.message)}catch(x){}};
  }catch(e){}
 }
 
@@ -429,13 +457,19 @@ function stopTalk(){holding=false;if(rec&&rec.state!=='inactive')rec.stop()}
 async function sendVoice(blob,dur){
  if(blob.size>1.9e6){toast('Vocal trop long');return}
  const s=Math.max(1,Math.round(dur)),ext=/ogg/.test(blob.type)?'ogg':/mp4/.test(blob.type)?'m4a':'webm';
- const q=new URLSearchParams({click:appURL()+'#vocal',title:cfg.me+' 🎙️',message:'Message vocal ('+s+' s)',priority:String(isNight()?2:4),tags:'psst,voice',filename:'psst-vocal-'+Date.now()+'.'+ext,actions:JSON.stringify(replyActions())});
+ const q=new URLSearchParams({click:appURL()+'#vocal',title:cfg.me+' 🎙️',message:'Message vocal ('+s+' s)',priority:String(isNight()||voiceSilent?2:4),tags:'psst,voice',filename:'psst-vocal-'+Date.now()+'.'+ext,actions:JSON.stringify(replyActions())});
+ const v={q:q.toString(),blob,t:Date.now(),s};
  $('talkL').innerHTML='Envoi…<small>&nbsp;</small>';
- try{const r=await fetch(NTFY+'/'+paIn()+'?'+q,{method:'POST',body:new Blob([blob])});if(!r.ok)throw new Error(r.status);
-  beep('end');toast('Vocal envoyé 📻');bump('🎙️');
-  try{const m=await r.json();if(m&&m.id){addMsg(Object.assign({event:'message'},m))}}catch(e){}
- }catch(e){toast('Échec de l\'envoi du vocal, réessaie')}
+ try{await postVoice(v);beep('end');toast('Vocal envoyé 📻');bump('🎙️');renderFeed()}
+ catch(e){
+  if(e.status&&e.status<500&&e.status!==429)toast('Le serveur a refusé le vocal');
+  else{voiceQ.push(v);bump('🎙️');renderFeed();schedFlush();toast('Pas de réseau : le vocal partira dès son retour ⏳ (garde Psst ouvert)')}}
  talkUI('idle');
+}
+async function postVoice(v){
+ const r=await fetch(NTFY+'/'+paIn()+'?'+v.q,{method:'POST',body:new Blob([v.blob])});
+ if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}
+ try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m),true)}catch(e){}
 }
 function playVoice(src){
  if(!player){player=new Audio();player.onended=()=>{playing=null;renderFeed();const u=unheard();if(u.length)setTimeout(()=>{const p=playVoice(u[0].attachment.url);if(p)p.catch(()=>{})},600)}}
@@ -460,7 +494,9 @@ function incomingVoice(m){
  showUnheard(false);beep('in');setTimeout(()=>{const p=playVoice(m.attachment.url);if(p)p.catch(()=>toast('🎙️ Nouveau vocal de '+cfg.pa+' : touche ▶'))},300);
 }
 {const b=$('talkB');
- b.addEventListener('pointerdown',e=>{e.preventDefault();if(rec||starting)return;holding=true;tDown=Date.now();try{b.setPointerCapture(e.pointerId)}catch(x){}startTalk()});
+ b.addEventListener('pointerdown',e=>{e.preventDefault();if(rec||starting)return;
+  const w=paBusy();if(w&&Date.now()>stAck){gate(()=>toast('C\'est noté : maintiens 🎙️ pour parler'));return}
+  voiceSilent=w&&stSilent;holding=true;tDown=Date.now();try{b.setPointerCapture(e.pointerId)}catch(x){}startTalk()});
  b.addEventListener('pointermove',e=>{if(!rec)return;const r=b.getBoundingClientRect(),out=e.clientX<r.left-30||e.clientX>r.right+30||e.clientY<r.top-60||e.clientY>r.bottom+60;if(out!==cancelled){cancelled=out;talkUI(out?'cancel':'rec');showTime()}});
  b.addEventListener('pointerup',()=>{holding=false;if(rec)stopTalk()});
  b.addEventListener('pointercancel',()=>{holding=false;if(rec){cancelled=true;stopTalk()}});
@@ -469,6 +505,59 @@ function incomingVoice(m){
 $('unheardB').addEventListener('click',()=>{const s=$('unheardB').dataset.src;if(s){const r=playVoice(s);if(r)r.catch(()=>toast('Lecture impossible'))}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#vocal'){history.replaceState(history.state,'',location.pathname);wantPlay=true;if(cfg&&!$('app').classList.contains('hide'))loadFeed()}});
 $('feed').addEventListener('click',e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'))}});
+
+/* ---------- statut de disponibilité ---------- */
+const STS={free:['🟢','Disponible'],busy:['🟠','Occupé·e'],rest:['🌙','Au repos'],road:['🚗','En route'],love:['❤️','Envie de douceur']};
+const sTopic=()=>'psst-'+cfg.code+'-statut';
+let ST=ls.get('statut',{me:{s:'free',t:0},pa:{s:'',t:0}}),sSeen=new Set(),sMine=false,stAck=0,stSilent=false,voiceSilent=false,warnCb=null;
+function paBusy(){return ST.pa.s==='busy'||ST.pa.s==='rest'}
+function stRender(){const m=STS[ST.me.s]||STS.free,p=STS[ST.pa.s];
+ $('stMeE').textContent=m[0];$('stMeL').textContent=m[1];
+ $('stPaE').textContent=p?p[0]:'❔';$('stPaL').textContent=p?p[1]:'Statut inconnu';
+ $('stPaN').textContent=cfg.pa+(p&&ST.pa.t?' · '+when(Math.floor(ST.pa.t/1000)):'')}
+function sRemote(m,quiet){
+ if(!m||m.event!=='message'||m.topic!==sTopic())return false;
+ if(sSeen.has(m.id))return 'dup';sSeen.add(m.id);
+ let o;try{o=JSON.parse(m.message)}catch(e){return 'dup'}
+ if(!o||o.v!==1||!STS[o.s])return 'dup';
+ const who=o.r===cfg.role?'me':'pa';
+ if(+o.t>ST[who].t){const was=ST[who].s;ST[who]={s:o.s,t:+o.t};ls.set('statut',ST);stRender();
+  if(who==='pa'&&!quiet&&was!==o.s)toast(cfg.pa+' : '+STS[o.s][0]+' '+STS[o.s][1])}
+ if(who==='me'&&+o.t>=ST.me.t)sMine=true; // mon statut actuel est bien en ligne
+ return 'new'}
+let sT=0;
+async function sPublish(){clearTimeout(sT);
+ try{await post({topic:sTopic(),title:'statut',message:JSON.stringify({v:1,r:cfg.role,s:ST.me.s,t:ST.me.t}),priority:1,tags:['statut']});sMine=true}
+ catch(e){sT=setTimeout(sPublish,15000)}}
+function sAfterSync(){if(!sMine&&ST.me.t)sPublish()}
+function openStatus(){$('stHint').textContent=cfg.pa+' le voit tout de suite.';
+ $('stOpts').innerHTML=Object.entries(STS).map(([k,[e,l]])=>`<button type="button" data-s="${k}" aria-pressed="${ST.me.s===k}">${e}&nbsp; ${l}</button>`).join('');
+ $('statusD').showModal()}
+$('stOpts').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const k=b.dataset.s;
+ ST.me={s:k,t:Date.now()};ls.set('statut',ST);stRender();sPublish();$('statusD').close();toast(cfg.pa+' voit maintenant : '+STS[k][0]+' '+STS[k][1])});
+$('stMe').onclick=openStatus;$('stNo').onclick=()=>$('statusD').close();
+function gate(cb){
+ if(!paBusy())return cb(false);
+ if(Date.now()<=stAck)return cb(stSilent);
+ const p=STS[ST.pa.s];$('warnH').textContent=cfg.pa+' est '+p[0]+' '+p[1].toLowerCase()+(ST.pa.t?' (depuis '+when(Math.floor(ST.pa.t/1000))+')':'');warnCb=cb;$('warnD').showModal()}
+function warnPick(silent){stAck=Date.now()+600000;stSilent=silent;$('warnD').close();const c=warnCb;warnCb=null;if(c)c(silent)}
+$('wSilent').onclick=()=>warnPick(true);$('wLoud').onclick=()=>warnPick(false);$('wNo').onclick=()=>{warnCb=null;$('warnD').close()};
+
+/* ---------- envoi fiable : file d'attente ---------- */
+let outbox=ls.get('outbox',[]),voiceQ=[],flushing=false,flushT=0;
+async function post(body){const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify(body)});if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}return r}
+function queueMsg(body){outbox.push({lid:'local-'+rnd(6),body,t:Date.now()});ls.set('outbox',outbox);renderFeed();schedFlush()}
+function schedFlush(){clearTimeout(flushT);flushT=setTimeout(flush,15000)}
+async function flush(){
+ if(flushing||(!outbox.length&&!voiceQ.length))return;flushing=true;let n=0;
+ try{
+  while(outbox.length){const q=outbox[0];
+   if(Date.now()-q.t>2*3600e3){outbox.shift();ls.set('outbox',outbox);toast('Un message en attente depuis plus de 2 h a été abandonné');continue}
+   try{const r=await post(q.body);outbox.shift();ls.set('outbox',outbox);n++;try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m),true)}catch(x){}}
+   catch(e){if(e.status&&e.status<500&&e.status!==429){outbox.shift();ls.set('outbox',outbox);continue}break}}
+  while(voiceQ.length){try{await postVoice(voiceQ[0]);voiceQ.shift();n++}catch(e){if(e.status&&e.status<500&&e.status!==429){voiceQ.shift();continue}break}}
+ }finally{flushing=false;renderFeed();if(n)toast(n>1?n+' messages en attente envoyés ✓':'Message en attente envoyé ✓');if(outbox.length||voiceQ.length)schedFlush()}}
+window.addEventListener('online',()=>flush());
 
 /* ---------- accusés de lecture « Vu » ---------- */
 const vTopic=()=>'psst-'+cfg.code+'-vu';
@@ -584,7 +673,7 @@ $('cList').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
  cTouch(i);cSave();renderCourses();cPubSoon()});
 $('cGo').onclick=async()=>{let n=0;for(const i of Object.values(CS.items))if(!i.d&&i.t>CS.r&&i.s==='todo'){i.s='mine';i.w=cfg.me;cTouch(i);n++}
  cSave();renderCourses();cPubSoon();
- await send({e:'🛒',t:'Je pars faire les courses ! Ajoute vite ce qu\'il te faut.'},null,null)};
+ gate(s=>send({e:'🛒',t:'Je pars faire les courses ! Ajoute vite ce qu\'il te faut.'},null,null,s))};
 $('cartBtn').onclick=openCourses;
 $('cBack').onclick=()=>{if(history.state&&history.state.v==='courses')history.back();else closeSettings()};
 
@@ -627,17 +716,19 @@ $('otherF').addEventListener('submit',async e=>{
  if(editKey&&Object.keys(BS.items).some(q=>q!==editKey&&!BS.items[q].d&&BS.items[q].x.toLowerCase()===t.toLowerCase())){toast('Ce bouton existe déjà 🙂');return}
  if(editKey){const it=BS.items[editKey];if(it){it.e=emo;it.x=t.slice(0,60);it.d=false;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton modifié pour vous deux ✏️');return}
  const b={e:emo,t},keep=$('oK').checked;
+ gate(async s=>{
  $('oGo').disabled=true;
- const ok=await send(b,null,null);
+ const ok=await send(b,null,null,s);
  $('oGo').disabled=false;
  if(!ok)return; // la fenêtre reste ouverte, le texte n'est pas perdu
  $('otherD').close();
  if(keep){if(bFull(t)&&!bList().some(x=>x.t.toLowerCase()===t.toLowerCase())){toast('Trop de boutons : supprime-en un avec ✏️ d\'abord');return}bAdd(emo,t);toast('Envoyé et ajouté pour vous deux ✨')}
+ });
 });
 $('cats').addEventListener('click',e=>{
  const d=e.target.closest('[data-del]');if(d&&editing){e.stopPropagation();const it=BS.items[btns[+d.dataset.del].k];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}return}
  if(e.target.closest('#otherB')){openOther();return}
- const t=e.target.closest('.tile[data-i]');if(t&&editing){openEdit(btns[+t.dataset.i].k);return}if(t)send(btns[+t.dataset.i],t,e);
+ const t=e.target.closest('.tile[data-i]');if(t&&editing){openEdit(btns[+t.dataset.i].k);return}if(t){const bb=btns[+t.dataset.i];gate(s=>send(bb,t,e,s))}
 });
 $('editBtn').onclick=()=>{editing=!editing;$('editBtn').textContent=editing?'✓':'✏️';render()};
 $('setBtn').onclick=openSettings;
@@ -646,7 +737,7 @@ $('shareB').onclick=async()=>{const u=invite();if(navigator.share){try{await nav
 $('copyB').onclick=()=>copy(invite(),'Lien copié');
 $('cpTopic').onclick=()=>copy(myIn(),'Sujet copié');
 $('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg)};
-$('saveN').onclick=()=>{const a=$('myN2').value.trim(),b=$('paN2').value.trim();if(a&&b){cfg.me=a;cfg.pa=b;ls.set('cfg',cfg);toast('Enregistré')}};
+$('saveN').onclick=()=>{const a=$('myN2').value.trim(),b=$('paN2').value.trim();if(a&&b){cfg.me=a;cfg.pa=b;ls.set('cfg',cfg);stRender();toast('Enregistré')}};
 function sure(id,action,ask='Sûr ? Touche encore'){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent=ask;b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
 sure('oDel',()=>{const it=editKey&&BS.items[editKey];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton supprimé pour vous deux')},'Sûr ?');
 sure('resetB',()=>{const now=Date.now();let o=0;DEFC.forEach(([e,x])=>{const k=hid(x),it=BS.items[k];o+=10;if(!it||it.d)BS.items[k]={e,x,o:it?it.o:o,t:Math.max(now,it?it.t+1:0),d:false}});bChanged();toast('Boutons de départ remis pour vous deux')});
@@ -659,10 +750,11 @@ $('testB').onclick=async()=>{try{const r=await fetch(NTFY+'/',{method:'POST',bod
 function guideSum(){$('guideS').textContent=ls.get('setupOk',false)&&!$('guideD').open?'✅ Configuré · revoir':''}
 $('guideD').addEventListener('toggle',guideSum);
 
-function boot(){show('app');cLoad();bLoad();render();renderCourses();loadFeed()}
+function boot(){show('app');cLoad();bLoad();render();stRender();renderCourses();loadFeed()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&!$('app').classList.contains('hide'))loadFeed()});
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
 if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot()}else startSetup();
+if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
