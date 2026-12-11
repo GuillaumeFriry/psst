@@ -145,8 +145,6 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
     <p id="suP">Deux prénoms et c'est parti. Les messages passent par ntfy, gratuitement.<br><b>Tu as reçu un lien d'invitation ?</b> Ouvre plutôt ce lien.</p>
     <label for="myN">Ton prénom</label><input class="in" id="myN" maxlength="24" value="Guillaume">
     <label for="paN">Son prénom</label><input class="in" id="paN" maxlength="24" value="Nathalie">
-    <label for="roleS">Réponses rapides proposées à l'autre dans ses notifications</label>
-    <select class="in" id="roleS"><option value="ask">J'arrive · 5 min · Pas dispo</option><option value="give" selected>Merci · J'arrive · 🥰</option></select>
     <div class="row"><button class="pill" id="suGo">C'est parti</button></div>
   </div>
 </section>
@@ -260,7 +258,7 @@ const EMOS={'❤️ Tendresse':['❤️','💕','💖','💘','💞','💓','�
  '😊 Humeur':['😊','😄','😂','🤣','😉','😏','😋','😴','🥱','🥶','🥵','🤒','🤕','😢','😭','😤','😡','🤯','😱','🥳','😎','🤔','🙄','😇','🙏','👍','👌','💪'],
  '🎉 Sorties':['🎬','📺','🎮','🎵','🎉','🎁','🎂','🚗','🚲','🚶','🏃','🧘','🏊','⛰️','🌳','🏖️','☀️','🌙','⭐','🌧️','❄️','✈️','🧳','📸'],
  '✨ Divers':['💬','📞','📩','⏰','⏳','📅','✅','❓','❗','🆘','💤','🔔','🎙️','📍','💊','🩹','🐱','🐶','👶','💰','🧾','📚','✏️','🔍']};
-const REPLIES={ask:[['J\'arrive 🏃','J\'arrive !'],['5 min ⏳','Dans 5 minutes'],['Pas dispo 🙈','Pas dispo, désolé·e']],give:[['Merci ❤️','Merci ❤️'],['J\'arrive 🏃','J\'arrive !'],['🥰','🥰']]};
+const REPLIES=[['J\'arrive 🏃','J\'arrive !'],['Merci ❤️','Merci ❤️'],['Pas dispo 🙈','Pas dispo, désolé·e']];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem('psst.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('psst.'+k,JSON.stringify(v))}catch(e){}}};
@@ -284,7 +282,7 @@ function startSetup(){
  if(inv&&inv.k){
   $('suT').textContent='Tu as été invité·e 💌';
   $('suP').textContent=(inv.from||'Quelqu\'un')+' t\'a envoyé Psst. Vérifie vos prénoms puis valide.';
-  $('myN').value=inv.to||'';$('paN').value=inv.from||'';$('roleS').value=inv.give?'ask':'give';
+  $('myN').value=inv.to||'';$('paN').value=inv.from||'';
   $('suGo').onclick=()=>finish(inv.k,'b');
  } else $('suGo').onclick=()=>finish(rnd(14),'a');
  show('setup');
@@ -292,7 +290,7 @@ function startSetup(){
 function finish(code,role){
  const me=$('myN').value.trim(),pa=$('paN').value.trim();
  if(!me||!pa){toast('Il manque un prénom');return}
- cfg={code,role,me,pa,night:false,set:$('roleS').value};ls.set('cfg',cfg);
+ cfg={code,role,me,pa,night:false,set:role==='a'?'give':'ask'};ls.set('cfg',cfg);
  history.replaceState(null,'',location.pathname);
  boot();openSettings();toast(role==='a'?'Invite maintenant '+pa:'Plus qu\'à installer ntfy 👇')
 }
@@ -318,7 +316,7 @@ function bump(e){const m=ym(),c=ls.get('count',{});c[m]=c[m]||{};c[m][e]=(c[m][e
 function appURL(){return location.origin+location.pathname}
 function isNight(){const h=new Date().getHours();return cfg.night&&(h>=23||h<7)}
 function replyActions(){const body=t=>JSON.stringify({topic:myIn(),title:cfg.pa+' ✅',message:t,tags:['reply']});
- return (REPLIES[cfg.set]||REPLIES.ask).map(([l,t])=>({action:'http',label:l,url:NTFY+'/',method:'POST',headers:{'Content-Type':'application/json'},body:body(t),clear:true}))}
+ return REPLIES.map(([l,t])=>({action:'http',label:l,url:NTFY+'/',method:'POST',headers:{'Content-Type':'application/json'},body:body(t),clear:true}))}
 async function send(b,el,ev){
  const key=b.e+b.t;if(cool[key]&&Date.now()-cool[key]<4000){toast('Déjà envoyé, patience 😉');return}
  cool[key]=Date.now();
