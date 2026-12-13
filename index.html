@@ -402,7 +402,10 @@ const DEF={
  ask:[['☕','C\'est l\'heure du café…'],['🍵','Un thé, s\'il te plaît.'],['😋','J\'ai faim.'],['🪵','Va chercher du bois !'],['🤗','Je veux un câlin.'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']],
  give:[['☕','Ton café arrive…'],['🍵','Ton thé est prêt.'],['😋','J\'ai faim !'],['🪵','Le bois est rentré !'],['🤗','Câlin en route !'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']]
 };
-const DEFC=[['☕','C\'est l\'heure du café…'],['☕','Ton café arrive…'],['🍵','Un thé, s\'il te plaît.'],['🍵','Ton thé est prêt.'],['😋','J\'ai faim !'],['🪵','Va chercher du bois !'],['🪵','Le bois est rentré !'],['🤗','Je veux un câlin.'],['🤗','Câlin en route !'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']];
+const DEFC=[['🛏️','Repos dodo ?'],['☕','C\'est l\'heure du café…'],['🍵','Un thé, s\'il te plaît.'],['🍵','Le thé est prêt.'],['🪵','Le bois est rentré !'],['🤗','Je veux un câlin.'],['💭','Je pense à toi.'],
+ ['🌱','On va faire un tour ?'],['🧺','Opération linge en cours !'],['💬','Tu viens me voir ?'],['🛒','Courses ?'],['🔥','Tu gères le feu ?'],['🧹','Un coup de ménage ?'],['🛋️','Une t\'ite détente ?'],
+ ['🐱','Miaou : Qui me donne à manger ???'],['🚪','Suis à l\'atelier'],['⛰️','En pratique'],['🍽️','C\'est prêt !'],['🔍','On fait le point sur nos projets ?'],['🌙','Fais de beaux rêves'],
+ ['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']]; // boutons de départ (ceux de Guillaume et Nathalie, déc. 2026)
 const EMOS={'❤️ Tendresse':['❤️','💕','💖','💘','💞','💓','💝','💌','💋','😘','😚','🥰','😍','🫶','🤗','💑','💏','🌹','💐','🥺','😻','🤍','💜','💛'],
  '🍽️ Manger':['☕','🍵','🧉','🥤','🍷','🥂','🍺','🍹','🍽️','🍕','🍔','🍟','🌮','🍝','🍜','🍣','🥗','🥐','🥖','🧀','🍳','🥞','🍰','🧁','🍫','🍪','🍩','🍦','🍓','🍎','🍿','🍬'],
  '🏠 Maison':['🏠','🛋️','🛏️','🛁','🚿','🧺','🧹','🧽','🗑️','🔥','🪵','🕯️','💡','🔧','🔨','🪴','🌱','🧸','📦','🛒','🔑','🚪','🧴','🧻'],
@@ -410,22 +413,55 @@ const EMOS={'❤️ Tendresse':['❤️','💕','💖','💘','💞','💓','�
  '🎉 Sorties':['🎬','📺','🎮','🎵','🎉','🎁','🎂','🚗','🚲','🚶','🏃','🧘','🏊','⛰️','🌳','🏖️','☀️','🌙','⭐','🌧️','❄️','✈️','🧳','📸'],
  '✨ Divers':['💬','📞','📩','⏰','⏳','📅','✅','❓','❗','🆘','💤','🔔','🎙️','📍','💊','🩹','🐱','🐶','👶','💰','🧾','📚','✏️','🔍']};
 const REPLIES=[['🏃 J\'arrive','J\'arrive 🏃'],['❤️ Merci','Merci ❤️'],['🙈 Pas dispo','Pas dispo, désolé·e 🙈']]; // réponses par défaut
-const R5=['⏱️ Dans 5 min','Dans 5 minutes ⏱️'],RNO=['🙈 Pas dispo','Pas dispo, désolé·e 🙈'],RGIVE=[['❤️ Merci','Merci ❤️'],['😍 Super','Super 😍'],['👍 OK','OK 👍']];
-const RSETS={ // réponses proposées selon la demande (texte du bouton de départ)
+const R5=['⏱️ Dans 5 min','Dans 5 minutes ⏱️'],RNO=['🙈 Pas dispo','Pas dispo, désolé·e 🙈'],RMERCI=['❤️ Merci','Merci ❤️'],RAMOUR=['🥰 T\'es un amour','T\'es un amour 🥰'];
+const RASK=[['👍 OK','OK 👍'],R5,RNO],RGIVE=[RMERCI,['😍 Super','Super 😍'],['👍 OK','OK 👍']];
+const RLOVE=[['❤️ Moi aussi','Moi aussi ❤️'],['😘 Bisous','Bisous 😘'],['🥰 Trop mignon','Trop mignon 🥰']];
+const RLATER=['⏱️ Plus tard','Plus tard ⏱️'],RNOW=['🙈 Pas maintenant','Pas maintenant 🙈'],R10=['⏱️ Dans 10 min','Dans 10 minutes ⏱️'],RBISOU=['😘 Bisou','Bisou 😘'];
+const ROUI=[['👍 Oui !','Oui ! 👍'],RLATER,RNOW],RREADY=[['🏃 J\'arrive','J\'arrive 🏃'],RMERCI,R5],RTHX=[['🥰 Avec plaisir','Avec plaisir 🥰'],['😘 Bisous','Bisous 😘'],['👍 De rien','De rien 👍']],RGREET=[RMERCI,['🥰 Toi aussi','Toi aussi 🥰'],['😘 Bisous','Bisous 😘']];
+const RSETS={ // réponses proposées selon le texte du bouton
  'C\'est l\'heure du café…':[['☕ Ça arrive','Ça arrive ☕'],R5,RNO],
+ 'Ton café arrive…':[RMERCI,['😍 Super','Super 😍'],RAMOUR],
  'Un thé, s\'il te plaît.':[['🍵 Ça arrive','Ça arrive 🍵'],R5,RNO],
- 'J\'ai faim !':[['🍳 Je m\'en occupe','Je m\'en occupe 🍳'],R5,RNO],
+ 'Ton thé est prêt.':RREADY,'Le thé est prêt.':RREADY,'C\'est prêt !':RREADY,
+ 'J\'ai faim !':[['🍳 Je cuisine','Je m\'occupe du repas 🍳'],['🍪 Un en-cas','Prends un petit en-cas en attendant 🍪'],['⏱️ Bientôt','On mange bientôt ⏱️']],
  'Va chercher du bois !':[['🪵 J\'y vais','J\'y vais 🪵'],R5,RNO],
+ 'Le bois est rentré !':[RMERCI,['💪 Bravo','Bravo 💪'],RAMOUR],
  'Je veux un câlin.':[['🤗 J\'arrive','J\'arrive 🤗'],['😘 Bisou en attendant','Un bisou en attendant 😘'],R5],
- 'Ton café arrive…':RGIVE,'Ton thé est prêt.':RGIVE,'Le bois est rentré !':RGIVE,'Câlin en route !':RGIVE,
- 'Je pense à toi.':[['❤️ Moi aussi','Moi aussi ❤️'],['😘 Bisous','Bisous 😘'],['🥰 Trop mignon','Trop mignon 🥰']],
+ 'Câlin en route !':[['🥰 Je t\'attends','Je t\'attends 🥰'],RMERCI,RBISOU],
+ 'Repos dodo ?':[['😴 Bonne idée','Bonne idée 😴'],R10,['🙈 Pas encore','Pas encore 🙈']],
+ 'On va faire un tour ?':[['👟 On y va','On y va 👟'],R10,RNOW],
+ 'Opération linge en cours !':[['💪 Bon courage','Bon courage 💪'],['🙋 Je viens aider','Je viens t\'aider 🙋'],RMERCI],
+ 'Tu viens me voir ?':[['🏃 J\'arrive','J\'arrive 🏃'],R5,RNOW],
+ 'Courses ?':[['🛒 On y va','On y va 🛒'],['📝 Je fais la liste','Je fais la liste 📝'],RLATER],
+ 'Tu gères le feu ?':[['🔥 J\'y vais','J\'y vais 🔥'],R5,RNO],
+ 'Un coup de ménage ?':[['🧹 On s\'y met','On s\'y met 🧹'],RLATER,RNOW],
+ 'Une t\'ite détente ?':[['🛋️ Avec plaisir','Avec plaisir 🛋️'],R10,RNOW],
+ 'Miaou : Qui me donne à manger ???':[['🐱 Je m\'en occupe','Je m\'en occupe 🐱'],['✅ Déjà fait','Déjà fait ✅'],['👉 À toi','À toi de jouer 👉']],
+ 'Suis à l\'atelier':[['👍 OK','OK 👍'],['🏃 Je passe','Je passe te voir 🏃'],RBISOU],
+ 'En pratique':[['👍 OK','OK 👍'],['🙏 Bonne pratique','Bonne pratique 🙏'],RBISOU],
+ 'On fait le point sur nos projets ?':[['👍 Oui','Oui, allons-y 👍'],['📅 Plutôt demain','Plutôt demain ? 📅'],RLATER],
+ 'Fais de beaux rêves':[['🥰 Toi aussi','Toi aussi 🥰'],['😘 Bisous','Bisous 😘'],['❤️ Bonne nuit','Bonne nuit ❤️']],
+ 'Je pense à toi.':RLOVE,
  'Appelle-moi.':[['📞 Je t\'appelle','Je t\'appelle 📞'],['⏱️ Dans 10 min','Dans 10 minutes ⏱️'],['💬 Je t\'écris','Je t\'écris 💬']],
  'Je t\'ai envoyé un message.':[['👀 Je regarde','Je regarde 👀'],['👍 Bien reçu','Bien reçu 👍'],['⏱️ Plus tard','Je regarde plus tard ⏱️']]};
-const RPHOTO=[['😍 Super','Super 😍'],['❤️ Merci','Merci ❤️'],['👍 Vu','Vu 👍']];
-const RSHOP=[['📝 J\'ajoute','J\'ajoute des choses à la liste 📝'],['👍 Rien pour moi','Rien pour moi 👍'],['❤️ Merci','Merci ❤️']];
-function rsetFor(b){ // un bouton de départ garde ses réponses même renommé (même identifiant)
- for(const [,t] of DEFC)if(RSETS[t]&&(b.k===hid(t)||b.t===t))return RSETS[t];
- if(/^Je pars faire les courses/.test(b.t||''))return RSHOP;
+const RPHOTO=[['😍 Super','Super 😍'],RMERCI,['👍 Vu','Vu 👍']];
+const RVOICE=[['👍 Bien reçu','Bien reçu 👍'],['🏃 J\'arrive','J\'arrive 🏃'],RMERCI];
+const RSHOP=[['📝 J\'ajoute','J\'ajoute des choses à la liste 📝'],['👍 Rien pour moi','Rien pour moi 👍'],RMERCI];
+const nTxt=s=>String(s||'').toLowerCase().replace(/[’`´]/g,'\'').replace(/[^\p{L}\p{N}']+/gu,' ').trim();
+const RBY=new Map(Object.entries(RSETS).map(([t,v])=>[nTxt(t),v]));
+const has=(t,l)=>new RegExp('(?:^|[ \'])(?:'+l+')(?=$|[ \'])').test(t);
+function rsetFor(b){ // les réponses suivent le texte du bouton (renommé, il change de réponses) ; sinon, on devine le genre de message
+ const t=nTxt(b.t);if(RBY.has(t))return RBY.get(t);
+ if(/^je pars faire les courses/.test(t))return RSHOP;
+ if(has(t,'r?appelle moi'))return RSETS['Appelle-moi.'];
+ if(/^merci( |$)/.test(t))return RTHX;
+ if(has(t,'je t\'aime|t\'aime|bisous?|câlins?|calins?|tu me manques|pense à toi|pense a toi'))return RLOVE;
+ if(has(t,'bonne nuit|bonne journée|bonne journee|bonne soirée|bonne soiree|bon courage|bonne chance|bon appétit|bon appetit|bon week end|bonne sieste'))return RGREET;
+ if(has(t,'prête?s?|à table|a table|servie?s?'))return RREADY;
+ if(has(t,'arrive|arrivent|en route|c\'est fait|rentrée?|je rentre|je suis là|je suis la'))return RGIVE;
+ if(/^on /.test(t)||has(t,'ça te dit|ca te dit|ça te tente|ca te tente|tu viens'))return ROUI;
+ if(/^(va|vas|viens|apporte|ramène|ramene|fais|passe|achète|achete|prends|pense|n'oublie|oublie) /.test(t)||/^tu (me |m')/.test(t)||
+  has(t,'s\'il te plaît|s\'il te plait|stp|tu peux|tu pourrais|peux tu|pourrais tu|tu veux bien|je veux|j\'ai besoin|j\'ai envie'))return RASK;
  return REPLIES}
 function actRp(m){ // les réponses choisies par l'expéditeur, lues dans les boutons de sa notification
  const l=(m.actions||[]).map(a=>{try{const o=JSON.parse(a.body||'');return a.action==='http'&&o&&o.message?[a.label,o.message]:null}catch(e){return null}}).filter(Boolean);
@@ -677,7 +713,7 @@ function stopTalk(){holding=false;if(rec&&rec.state!=='inactive')rec.stop()}
 async function sendVoice(blob,dur){
  if(blob.size>1.9e6){toast('Vocal trop long');return}
  const s=Math.max(1,Math.round(dur));
- const q=new URLSearchParams({click:appURL()+'#vocal',title:cfg.me+' 🎙️',message:'Message vocal ('+s+' s)',priority:String(isNight()||voiceSilent?2:4),tags:'psst,voice,enc',filename:'psst-vocal-'+Date.now()+'.bin',actions:JSON.stringify(replyActions())});
+ const q=new URLSearchParams({click:appURL()+'#vocal',title:cfg.me+' 🎙️',message:'Message vocal ('+s+' s)',priority:String(isNight()||voiceSilent?2:4),tags:'psst,voice,enc',filename:'psst-vocal-'+Date.now()+'.bin',actions:JSON.stringify(replyActions(RVOICE))});
  const v={q:q.toString(),blob,t:Date.now(),s};
  try{v.enc=await seal(blob)}catch(e){toast('Chiffrement impossible sur ce téléphone');talkUI('idle');return}
  $('talkL').innerHTML='Envoi…<small>&nbsp;</small>';
@@ -913,7 +949,7 @@ function vMaybePublish(){
 const bTopic=()=>'psst-'+cfg.code+'-boutons';
 let BS={items:{}},bRemoteCanon=null,bSeen=new Set(),bTimer=0,bPubs=[];
 function pinRank(b){ // « Appelle-moi » puis « Je t'ai envoyé un message » restent tout en bas
- const t=(b.t||'').toLowerCase();return b.k===hid(DEFC[10][1])||/^appelle[- ]moi/.test(t)?1:b.k===hid(DEFC[11][1])||/^je t['’]ai envoyé un message/.test(t)?2:0}
+ const t=(b.t||'').toLowerCase();return b.k===hid('Appelle-moi.')||/^appelle[- ]moi/.test(t)?1:b.k===hid('Je t\'ai envoyé un message.')||/^je t['’]ai envoyé un message/.test(t)?2:0}
 function hid(s){let h=2166136261;for(const c of String(s).toLowerCase().trim())h=Math.imul(h^c.codePointAt(0),16777619);return 'b'+(h>>>0).toString(36)}
 function bLoad(){const s=ls.get('sbtns',null);if(s&&s.items){BS=s;return}
  BS={items:{}};let o=0;const old=new Set([...DEF.ask,...DEF.give].map(([e,t])=>t));
@@ -932,7 +968,11 @@ function bCanon(s){return JSON.stringify(Object.keys(s.items).filter(k=>!s.items
 function bMerge(o){let ch=false;
  for(const a of Array.isArray(o.i)?o.i:[]){if(!Array.isArray(a))continue;const k=String(a[0]),t=+a[4]||0,x=String(a[2]||'').slice(0,60);if(!k||!x)continue;
   const L=BS.items[k];if(!L||t>L.t){BS.items[k]={e:String(a[1]||'💬').slice(0,16),x,o:+a[3]||0,t,d:!!a[5]};ch=true}}
- bPrune();return ch}
+ if(bDedup())ch=true;bPrune();return ch}
+function bDedup(){ // un bouton de départ jamais touché (t=1) disparaît si l'autre téléphone a déjà ce texte (bouton renommé, par exemple)
+ let ch=false;const ent=Object.entries(BS.items);
+ for(const [k,i] of ent)if(i.t===1&&ent.some(([q,j])=>q!==k&&j.t>1&&nTxt(j.x)===nTxt(i.x))){delete BS.items[k];ch=true}
+ return ch}
 function bPrune(){while(JSON.stringify(BS.items).length>3300){const old=Object.entries(BS.items).filter(([k,i])=>i.d).sort((a,b)=>a[1].t-b[1].t)[0];if(!old)break;delete BS.items[old[0]]}}
 function bFull(x){const tmp=JSON.stringify(Object.values(BS.items).filter(i=>!i.d))+x;return tmp.length>3000||bList().length>=36}
 function bRemote(m){
@@ -1076,7 +1116,7 @@ $('bigC').onchange=e=>{ls.set('big',e.target.checked);render();toast(e.target.ch
 $('saveN').onclick=()=>{const a=$('myN2').value.trim(),b=$('paN2').value.trim();if(a&&b){cfg.me=a;cfg.pa=b;ls.set('cfg',cfg);stRender();toast('Prénoms enregistrés')}};
 function sure(id,action,ask='Sûr ? Touche encore'){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent=ask;b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
 sure('oDel',()=>{const it=editKey&&BS.items[editKey];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton supprimé pour vous deux')},'Sûr ?');
-sure('resetB',()=>{const now=Date.now();let o=0;DEFC.forEach(([e,x])=>{const k=hid(x),it=BS.items[k];o+=10;if(!it||it.d)BS.items[k]={e,x,o:it?it.o:o,t:Math.max(now,it?it.t+1:0),d:false}});bChanged();toast('Boutons de départ remis pour vous deux')});
+sure('resetB',()=>{const now=Date.now();let o=0;DEFC.forEach(([e,x])=>{const k=hid(x),it=BS.items[k];o+=10;if(bList().some(b=>nTxt(b.t)===nTxt(x)))return;if(!it||it.d)BS.items[k]={e,x,o:it?it.o:o,t:Math.max(now,it?it.t+1:0),d:false}});bChanged();toast('Boutons de départ remis pour vous deux')});
 sure('cClean',()=>{let n=0;for(const i of Object.values(CS.items))if(!i.d&&i.s==='done'){i.d=true;cTouch(i);n++}cSave();renderCourses();cPubSoon();toast(n?n+' article'+(n>1?'s':'')+' retiré'+(n>1?'s':''):'Aucun article fait')});
 sure('cReset',()=>{CS.r=Date.now();CS.items={};cSave();renderCourses();cPubSoon();toast('Liste remise à zéro 🧺')});
 sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;mediaLoad();renderFeed();showUnheard(false);toast('Historique effacé')});
