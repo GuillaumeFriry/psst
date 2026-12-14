@@ -380,7 +380,7 @@ dialog::backdrop{background:#000a}
     <li data-v="2"><b>🔳 Des boutons plus petits</b>, 3 par ligne. Tu préfères les grands ? ⚙️ Réglages.</li>
     <li data-v="3"><b>⏳ Les statuts s'arrêtent tout seuls</b> : au repos jusqu'à 8 h, occupé·e 3 h, en route 1 h.</li>
     <li data-v="3"><b>↩️ Un bouton touché par erreur ?</b> « Annuler » pendant 3 secondes : le message disparaît aussi chez l'autre.</li>
-    <li data-v="3"><b>🔒 Photos et vocaux chiffrés</b> : seuls vos deux téléphones peuvent les ouvrir.</li>
+    <li data-v="3"><b>🔒 Photos et vocaux chiffrés</b> avec votre code secret : un fichier récupéré seul reste illisible. Les petits mots, statuts et courses passent, eux, en clair par ntfy, comme un SMS.</li>
   </ul>
   <div class="row"><button type="button" class="pill" id="newsOk">C'est noté 👍</button></div>
 </dialog>
@@ -594,7 +594,8 @@ function mKey(m){return m.attachment&&m.attachment.url||''}
 function mAlive(m){const k=mKey(m);return !m.pending&&!!k&&(kept.has(k)||!m.attachment.expires||m.attachment.expires>nowS())}
 function mSrc(m){const k=mKey(m);return kept.get(k)||dec.get(k)||(isEnc(m)?'':k)}
 function isEnc(m){return (m.tags||[]).includes('enc')}
-/* photos et vocaux chiffrés avec la clé du lien d'invitation : ntfy ne voit qu'un fichier illisible */
+/* photos et vocaux chiffrés avec une clé tirée du code secret : un fichier récupéré seul est illisible.
+   Ce n'est pas du bout-en-bout : le code figure dans les noms de sujets que ntfy voit passer. */
 const dec=new Map(),decing=new Map(),decFail=new Set();let mkP=null;
 function mediaKey(){return mkP=mkP||crypto.subtle.digest('SHA-256',new TextEncoder().encode('psst-media:'+cfg.code)).then(h=>crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt']))}
 async function seal(blob){const iv=crypto.getRandomValues(new Uint8Array(12)),mt=new TextEncoder().encode(blob.type||'application/octet-stream'),d=new Uint8Array(await blob.arrayBuffer()),p=new Uint8Array(1+mt.length+d.length);
