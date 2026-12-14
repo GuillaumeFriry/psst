@@ -248,10 +248,9 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
     <div class="row"><button class="pill ghost" id="clrH">Vider l'historique</button></div>
   </div>
   <div class="card">
-    <h2>Prénoms et boutons</h2>
-    <label for="myN2">Ton prénom</label><input class="in" id="myN2" maxlength="24">
-    <label for="paN2">Son prénom</label><input class="in" id="paN2" maxlength="24">
-    <div class="row"><button class="pill" id="saveN">Enregistrer</button><button class="pill ghost" id="resetB">Remettre les boutons de départ</button></div>
+    <h2>Boutons</h2>
+    <p>Pour retrouver un bouton de départ supprimé. Ceux que vous avez ajoutés restent.</p>
+    <div class="row"><button class="pill ghost" id="resetB">Remettre les boutons de départ</button></div>
   </div>
   <div class="row"><button class="pill ghost" id="backB">← Retour</button></div>
 </section>
@@ -1067,7 +1066,7 @@ $('cBack').onclick=()=>{if(history.state&&history.state.v==='courses')history.ba
 
 /* ---------- settings ---------- */
 function invite(){return location.origin+location.pathname+'#'+b64e({k:cfg.code,from:cfg.me,to:cfg.pa,r:cfg.role==='a'?'b':'a'})}
-function openSettings(){$('invP').firstChild.textContent='Envoie ce lien à '+cfg.pa+' (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s\'il en change. Il contient votre code secret : ne le partage avec personne d\'autre.';$('guideD').open=!ls.get('setupOk',false);guideSum();$('myTopic').textContent=myIn();$('subL').href='ntfy://ntfy.sh/'+myIn();$('nightC').checked=!!cfg.night;$('bigC').checked=!!ls.get('big',false);$('myN2').value=cfg.me;$('paN2').value=cfg.pa;show('settings');
+function openSettings(){$('invP').firstChild.textContent='Envoie ce lien à '+cfg.pa+' (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s\'il en change. Il contient votre code secret : ne le partage avec personne d\'autre.';$('guideD').open=!ls.get('setupOk',false);guideSum();$('myTopic').textContent=myIn();$('subL').href='ntfy://ntfy.sh/'+myIn();$('nightC').checked=!!cfg.night;$('bigC').checked=!!ls.get('big',false);show('settings');
  if(!(history.state&&history.state.v==='settings'))history.pushState({v:'settings'},'')}
 function closeSettings(){show('app');render()}
 window.addEventListener('popstate',()=>{if(!$('settings').classList.contains('hide')||!$('courses').classList.contains('hide'))closeSettings()});
@@ -1126,7 +1125,6 @@ $('copyB').onclick=()=>copy(invite(),'Lien copié');
 $('cpTopic').onclick=()=>copy(myIn(),'Sujet copié');
 $('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg);toast(e.target.checked?'Mode nuit activé 🌙':'Mode nuit désactivé')};
 $('bigC').onchange=e=>{ls.set('big',e.target.checked);render();toast(e.target.checked?'Grands boutons':'Boutons compacts, 3 par ligne')};
-$('saveN').onclick=()=>{const a=$('myN2').value.trim(),b=$('paN2').value.trim();if(a&&b){cfg.me=a;cfg.pa=b;ls.set('cfg',cfg);stRender();toast('Prénoms enregistrés')}};
 function sure(id,action,ask='Sûr ? Touche encore'){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent=ask;b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
 sure('oDel',()=>{const it=editKey&&BS.items[editKey];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton supprimé pour vous deux')},'Sûr ?');
 sure('resetB',()=>{const now=Date.now();let o=0;DEFC.forEach(([e,x])=>{const k=hid(x),it=BS.items[k];o+=10;if(bList().some(b=>nTxt(b.t)===nTxt(x)))return;if(!it||it.d)BS.items[k]={e,x,o:it?it.o:o,t:Math.max(now,it?it.t+1:0),d:false}});bChanged();toast('Boutons de départ remis pour vous deux')});
