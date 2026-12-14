@@ -249,8 +249,8 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
   </div>
   <div class="card">
     <h2>Boutons</h2>
-    <p>Pour retrouver un bouton de départ supprimé. Ceux que vous avez ajoutés restent.</p>
-    <div class="row"><button class="pill ghost" id="resetB">Remettre les boutons de départ</button></div>
+    <p>Fait revenir, chez vous deux, les boutons de départ supprimés par erreur. Rien d'autre ne change.</p>
+    <div class="row"><button class="pill ghost" id="resetB">Récupérer les boutons supprimés</button></div>
   </div>
   <div class="row"><button class="pill ghost" id="backB">← Retour</button></div>
 </section>
@@ -1127,7 +1127,8 @@ $('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg);toast(e.ta
 $('bigC').onchange=e=>{ls.set('big',e.target.checked);render();toast(e.target.checked?'Grands boutons':'Boutons compacts, 3 par ligne')};
 function sure(id,action,ask='Sûr ? Touche encore'){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent=ask;b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
 sure('oDel',()=>{const it=editKey&&BS.items[editKey];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton supprimé pour vous deux')},'Sûr ?');
-sure('resetB',()=>{const now=Date.now();let o=0;DEFC.forEach(([e,x])=>{const k=hid(x),it=BS.items[k];o+=10;if(bList().some(b=>nTxt(b.t)===nTxt(x)))return;if(!it||it.d)BS.items[k]={e,x,o:it?it.o:o,t:Math.max(now,it?it.t+1:0),d:false}});bChanged();toast('Boutons de départ remis pour vous deux')});
+sure('resetB',()=>{const now=Date.now();let o=0,n=0;DEFC.forEach(([e,x])=>{const k=hid(x),it=BS.items[k];o+=10;if(bList().some(b=>nTxt(b.t)===nTxt(x)))return;if(!it||it.d){BS.items[k]={e,x,o:it?it.o:o,t:Math.max(now,it?it.t+1:0),d:false};n++}});
+ if(!n){toast('Aucun bouton supprimé à récupérer');return}bChanged();toast(n>1?n+' boutons récupérés pour vous deux':'1 bouton récupéré pour vous deux')});
 sure('cClean',()=>{let n=0;for(const i of Object.values(CS.items))if(!i.d&&i.s==='done'){i.d=true;cTouch(i);n++}cSave();renderCourses();cPubSoon();toast(n?n+' article'+(n>1?'s':'')+' retiré'+(n>1?'s':''):'Aucun article fait')});
 sure('cReset',()=>{CS.r=Date.now();CS.items={};cSave();renderCourses();cPubSoon();toast('Liste remise à zéro 🧺')});
 sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;mediaLoad();renderFeed();showUnheard(false);toast('Historique effacé')});
