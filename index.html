@@ -721,11 +721,12 @@ async function sendVoice(blob,dur){
  try{await postVoice(v);beep('end');toast('Vocal envoyé 📻');renderFeed()}
  catch(e){
   if(e.status&&e.status<500&&e.status!==429)toast('Le serveur a refusé le vocal, réessaie plus tard');
-  else{voiceQ.push(v);renderFeed();schedFlush();toast('Pas de réseau : le vocal partira dès son retour ⏳ (garde Psst ouvert)')}}
+  else{voiceQ.push(v);qSave(v);renderFeed();schedFlush();toast('Pas de réseau : le vocal partira dès son retour ⏳')}}
  talkUI('idle');
 }
 async function postVoice(v){
- const r=await fetch(NTFY+'/'+paIn()+'?'+v.q,{method:'POST',body:v.enc||new Blob([v.blob])});
+ if(!v.enc)v.enc=await seal(v.blob); // file d'attente rechargée après fermeture : on rechiffre
+ const r=await fetch(NTFY+'/'+paIn()+'?'+v.q,{method:'POST',body:v.enc});
  if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}
  let m=null;try{m=await r.json();if(m&&m.id){const k=mKey(m);if(k&&!dec.has(k))dec.set(k,URL.createObjectURL(v.blob));if(keepMode()==='always')keepMedia(m,v.blob);addMsg(Object.assign({event:'message'},m),true)}}catch(e){}
  return m
@@ -836,7 +837,9 @@ async function flush(){
    if(Date.now()-q.t>2*3600e3){outbox.shift();ls.set('outbox',outbox);toast('Un message en attente depuis plus de 2 h a été abandonné');continue}
    try{const r=await post(q.body);outbox.shift();ls.set('outbox',outbox);n++;try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m),true)}catch(x){}}
    catch(e){if(e.status&&e.status<500&&e.status!==429){outbox.shift();ls.set('outbox',outbox);continue}break}}
-  while(voiceQ.length){try{await postVoice(voiceQ[0]);voiceQ.shift();n++}catch(e){if(e.status&&e.status<500&&e.status!==429){voiceQ.shift();continue}break}}
+  while(voiceQ.length){const v=voiceQ[0];
+   if(Date.now()-v.t>2*3600e3){voiceQ.shift();qDel(v);toast(v.kind==='photo'?'Une photo en attente depuis plus de 2 h a été abandonnée':'Un vocal en attente depuis plus de 2 h a été abandonné');continue}
+   try{await postVoice(v);voiceQ.shift();qDel(v);n++}catch(e){if(e.status&&e.status<500&&e.status!==429){voiceQ.shift();qDel(v);continue}break}}
  }finally{flushing=false;renderFeed();if(n)toast(n>1?n+' messages en attente envoyés ✓':'Message en attente envoyé ✓');if(outbox.length||voiceQ.length)schedFlush()}}
 window.addEventListener('online',()=>flush());
 
@@ -865,7 +868,7 @@ async function sendPhoto(blob,cap,silent){
  toast('Envoi de la photo…');
  try{await postVoice(v);toast('Photo envoyée 📷');if(navigator.vibrate)navigator.vibrate(30)}
  catch(e){if(e.status&&e.status<500&&e.status!==429){toast('Le serveur a refusé la photo, réessaie plus tard');return}
-  voiceQ.push(v);schedFlush();toast('Pas de réseau : la photo partira dès son retour ⏳ (garde Psst ouvert)')}
+  voiceQ.push(v);qSave(v);schedFlush();toast('Pas de réseau : la photo partira dès son retour ⏳')}
  renderFeed()}
 let viewKey='';
 function openView(k){viewKey=k;const m=feed.find(x=>mKey(x)===k);
@@ -883,6 +886,14 @@ function keepMode(){return ls.get('keepM','ask')}
 function mDB(op,...a){
  dbP=dbP||new Promise((ok,ko)=>{const q=indexedDB.open('psst',1);q.onupgradeneeded=()=>q.result.createObjectStore('media');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
  return dbP.then(db=>new Promise((ok,ko)=>{const q=db.transaction('media',/get/.test(op)?'readonly':'readwrite').objectStore('media')[op](...a);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}))}
+/* photos et vocaux en attente : gardés sur le téléphone jusqu'à leur envoi, même si on ferme Psst */
+const QP='q:';
+function qSave(v){mDB('put',{q:v.q,t:v.t,s:v.s,kind:v.kind||'',cap:v.cap||'',blob:v.blob},QP+v.t).catch(()=>{})}
+function qDel(v){mDB('delete',QP+v.t).catch(()=>{})}
+async function qLoad(){try{let n=0;
+ for(const k of await mDB('getAllKeys')){if(!String(k).startsWith(QP))continue;const o=await mDB('get',k);if(!o||!o.blob||voiceQ.some(v=>v.t===o.t))continue;
+  voiceQ.push(o.kind==='photo'?{q:o.q,t:o.t,kind:'photo',cap:o.cap,blob:o.blob,url:URL.createObjectURL(o.blob)}:{q:o.q,t:o.t,s:o.s,blob:o.blob});n++}
+ if(n){voiceQ.sort((a,b)=>a.t-b.t);renderFeed();flush()}}catch(e){}}
 async function keepMedia(m,blob){
  const k=mKey(m);if(!k)return false;if(kept.has(k))return true;if(keeping.has(k))return false;keeping.add(k);
  try{if(!blob)blob=await fetchPlain(m);
@@ -890,7 +901,8 @@ async function keepMedia(m,blob){
  catch(e){return false}finally{keeping.delete(k)}}
 async function mediaLoad(){ // recharge ce qui a été gardé, oublie ce qui n'est plus dans l'historique
  try{const keys=await mDB('getAllKeys'),live=new Set(feed.map(mKey).filter(Boolean)); // liste faite après coup : ce qui vient d'arriver compte
-  for(const k of keys){if(!live.has(k)){await mDB('delete',k);const u=kept.get(k);if(u){URL.revokeObjectURL(u);kept.delete(k)}continue}
+  for(const k of keys){if(String(k).startsWith(QP))continue; // en attente d'envoi
+   if(!live.has(k)){await mDB('delete',k);const u=kept.get(k);if(u){URL.revokeObjectURL(u);kept.delete(k)}continue}
    if(!kept.has(k)){const b=await mDB('get',k);if(b)kept.set(k,URL.createObjectURL(b))}}}catch(e){}
  renderFeed();if(keepMode()==='always')keepSweep()}
 async function keepSweep(){let n=0;for(const m of feed.slice())if((isVoice(m)||isPhoto(m))&&mAlive(m)&&!kept.has(mKey(m))&&await keepMedia(m))n++;if(n)renderFeed()}
@@ -1127,7 +1139,7 @@ function guideSum(){$('guideS').textContent=ls.get('setupOk',false)&&!$('guideD'
 $('guideD').addEventListener('toggle',guideSum);
 
 function boot(){try{localStorage.removeItem('psst.count')}catch(e){}try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
- show('app');cLoad();bLoad();render();stRender();renderCourses();loadFeed();mediaLoad()}
+ show('app');cLoad();bLoad();render();stRender();renderCourses();loadFeed();mediaLoad();qLoad()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&!$('app').classList.contains('hide'))loadFeed()});
 const GO=new URLSearchParams(location.search).get('go');
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
