@@ -64,6 +64,18 @@
      "type": "image/png"
     }
    ]
+  },
+  {
+   "name": "Trucs à faire",
+   "short_name": "À faire",
+   "url": "./?go=taches",
+   "icons": [
+    {
+     "src": "sc-taches.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
   }
  ]
 }
