@@ -57,15 +57,26 @@ export default {
       return say(404, 'inconnu');
     }
 
-    let r;
-    try {
-      r = await fetch(NTFY + path + url.search, {
-        method: req.method,
-        body,
-        headers: body instanceof ArrayBuffer ? { 'Content-Type': 'application/octet-stream' } : {},
-      });
-    } catch (e) {
-      return say(502, 'ntfy injoignable');
+    // ntfy.sh répond parfois mal aux serveurs de Cloudflare (limite atteinte, connexion qui traîne) :
+    // on réessaie jusqu'à 3 fois, 5 secondes au plus chacune.
+    let r = null;
+    for (let i = 0; i < 3 && !r; i++) {
+      const ac = new AbortController();
+      const timer = setTimeout(() => ac.abort(), 5000);
+      try {
+        const x = await fetch(NTFY + path + url.search, {
+          method: req.method,
+          body,
+          headers: body instanceof ArrayBuffer ? { 'Content-Type': 'application/octet-stream' } : {},
+          signal: ac.signal,
+        });
+        if ((x.status === 429 || x.status >= 500) && i < 2) await x.body?.cancel();
+        else r = x;
+      } catch (e) {
+        if (i === 2) return say(504, 'ntfy ne répond pas');
+      } finally {
+        clearTimeout(timer);
+      }
     }
     return new Response(r.body, {
       status: r.status,
