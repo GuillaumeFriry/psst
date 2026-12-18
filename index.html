@@ -522,17 +522,19 @@ function isNight(){const h=new Date().getHours();return cfg.night&&(h>=23||h<7)}
 function replyActions(set){const body=t=>JSON.stringify({topic:myIn(),title:cfg.pa+' ✅',message:t,tags:['reply'],click:appURL()});
  return (set||REPLIES).map(([l,t])=>({action:'http',label:l,url:NTFY+'/',method:'POST',headers:{'Content-Type':'application/json'},body:body(t),clear:true}))}
 async function deliver(body){ // 'sent' | 'queued' | 'refused'
- if(outbox.length){await flush();if(outbox.length){queueMsg(body);return 'queued'}} // garde l'ordre
+ if(outbox.length){await flush(true);if(outbox.length){queueMsg(body);return 'queued'}} // garde l'ordre
  try{const r=await post(body);try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m))}catch(x){}return 'sent'}
  catch(e){if(e.status&&e.status<500&&e.status!==429)return 'refused';queueMsg(body);return 'queued'}
 }
 /* état de la liaison avec ntfy : 'ok', 'off' (injoignable : pas de réseau, ou ntfy bloqué) ou 'limit' (ntfy freine : trop d'envois depuis cette connexion) */
 let netS='ok',sseOk=false;
-async function nf(u,o){let r;try{r=await fetch(u,o)}catch(e){netMark('off');throw e}netMark(r.status===429?'limit':r.ok?'ok':netS);return r}
+async function nf(u,o,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||20000);let r; // le relais peut réessayer jusqu'à 15 s
+ try{r=await fetch(u,Object.assign({signal:ac.signal},o))}catch(e){netMark(ac.signal.aborted?'slow':'off');throw e}finally{clearTimeout(tm)}
+ netMark(r.status===429?'limit':r.status>=500?'slow':r.ok?'ok':netS);return r}
 function netMark(s){if(s!==netS){netS=s;liveRender()}}
-function liveRender(){$('live').innerHTML=netS==='limit'?'<i class="dot"></i>ntfy saturé':sseOk?'<i class="dot on"></i>en direct':netS==='off'?'<i class="dot"></i>pas de réseau':'<i class="dot"></i>reconnexion…'}
-const later=ms=>netS==='limit'?120000:ms; // ntfy freine : on espace les essais pour le laisser souffler
-const qTxt=what=>netS==='limit'?'ntfy freine les envois pour le moment : '+what+' plus tard ⏳':'Pas de réseau : '+what+' dès son retour ⏳';
+function liveRender(){$('live').innerHTML=netS==='limit'?'<i class="dot"></i>ntfy saturé':netS==='slow'?'<i class="dot"></i>ntfy ne répond pas':sseOk?'<i class="dot on"></i>en direct':netS==='off'?'<i class="dot"></i>pas de réseau':'<i class="dot"></i>reconnexion…'}
+const later=ms=>netS==='limit'?120000:netS==='slow'?60000:ms; // ntfy freine : on espace les essais pour le laisser souffler
+const qTxt=what=>netS==='limit'?'ntfy freine les envois pour le moment : '+what+' plus tard ⏳':netS==='slow'?'ntfy ne répond pas : '+what+' plus tard ⏳':'Pas de réseau : '+what+' dès son retour ⏳';
 async function send(b,el,ev,silent){
  const key=b.e+b.t;if(cool[key]&&Date.now()-cool[key]<4000){toast('Déjà envoyé, patience 😉');return}
  cool[key]=Date.now();
@@ -584,7 +586,7 @@ function prune(){const lim=Math.max(nowS()-KEEP,ls.get('cleared',0));feed=feed.f
 function saveFeed(){ls.set('hist',feed.map(m=>({id:m.id,topic:m.topic,title:m.title,message:m.message,tags:m.tags,time:m.time,rp:m.rp,sid:m.sid,attachment:m.attachment?{url:m.attachment.url,type:m.attachment.type,expires:m.attachment.expires}:undefined})))}
 function addMsg(m,quiet){
  if(m.event!=='message'||!m.id||feed.some(f=>f.id===m.id)||goneHas(m))return;
- if(m.sequence_id)m.sid=m.sequence_id;
+ if(m.sequence_id){if(feed.some(f=>f.sid===m.sequence_id&&f.topic===m.topic))return;m.sid=m.sequence_id} // un envoi doublé par une relance du relais n'apparaît qu'une fois
  if(m.topic!==myIn()&&m.topic!==paIn())return;
  if(m.time<=ls.get('cleared',0))return;
  if(!m.rp){const rp=actRp(m);if(rp)m.rp=rp}
@@ -678,10 +680,10 @@ async function loadFeed(){
  }catch(e){}
  renderFeed();showUnheard(wantPlay);wantPlay=false;
  if(ok){cAfterSync();bAfterSync();vMaybePublish();sAfterSync()} // on ne compare qu'avec ce que l'autre téléphone a vraiment publié
- else{clearTimeout(loadFeed.t);loadFeed.t=setTimeout(()=>{if(document.visibilityState==='visible')loadFeed()},later(20000))} // pas de réseau : on réessaiera
+ else{clearTimeout(loadFeed.t);loadFeed.t=setTimeout(()=>{if(document.visibilityState==='visible')loadFeed()},20000)} // pas de réseau : on réessaiera
  try{es&&es.close();es=new EventSource(`${NTFY}/${topics}/sse`);
   es.onopen=()=>{sseOk=true;if(netS==='off')netS='ok';liveRender();flush()};
-  es.onerror=()=>{sseOk=false;if(navigator.onLine===false)netS='off';liveRender();if(es.readyState===2){clearTimeout(loadFeed.t);loadFeed.t=setTimeout(loadFeed,later(8000))}};
+  es.onerror=()=>{sseOk=false;if(navigator.onLine===false)netS='off';liveRender();if(es.readyState===2){clearTimeout(loadFeed.t);loadFeed.t=setTimeout(loadFeed,8000)}} // la réception va directement chez ntfy : pas de raison d'attendre plus;
   es.addEventListener('message_delete',e=>{try{dRemote(JSON.parse(e.data))}catch(x){}});
   es.onmessage=e=>{try{const m=JSON.parse(e.data);if(dRemote(m))return;const cr=cRemote(m);if(cr){if(cr==='new'&&cCanon(CS)!==cRemoteCanon&&react('c'))cPubSoon();return}const br=bRemote(m);if(br){if(br==='new'&&bCanon(BS)!==bRemoteCanon&&react('b'))bPubSoon();return}if(vRemote(m)||sRemote(m))return;const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;vMaybePublish();if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(cfg.pa+' : '+m.message)}catch(x){}};
  }catch(e){}
@@ -738,7 +740,7 @@ async function sendVoice(blob,dur){
 }
 async function postVoice(v){
  if(!v.enc)v.enc=await seal(v.blob); // file d'attente rechargée après fermeture : on rechiffre
- const r=await nf(PUB+'/'+paIn()+'?'+v.q,{method:'POST',body:v.enc});
+ const r=await nf(PUB+'/'+paIn()+'?'+v.q,{method:'POST',body:v.enc},60000);
  if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}
  let m=null;try{m=await r.json();if(m&&m.id){const k=mKey(m);if(k&&!dec.has(k))dec.set(k,URL.createObjectURL(v.blob));if(keepMode()==='always')keepMedia(m,v.blob);addMsg(Object.assign({event:'message'},m),true)}}catch(e){}
  return m
@@ -840,10 +842,11 @@ $('wSilent').onclick=()=>warnPick(true);$('wLoud').onclick=()=>warnPick(false);$
 /* ---------- envoi fiable : file d'attente ---------- */
 let outbox=ls.get('outbox',[]),voiceQ=[],flushing=false,flushT=0;
 async function post(body){const r=await nf(PUB+'/',{method:'POST',body:JSON.stringify(body)});if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}return r}
-function queueMsg(body){outbox.push({lid:'local-'+rnd(6),body,t:Date.now()});ls.set('outbox',outbox);renderFeed();schedFlush()}
+let holdUntil=0; // après un échec, on laisse souffler ntfy avant de renvoyer (sauf si le réseau revient)
+function queueMsg(body){outbox.push({lid:'local-'+rnd(6),body,t:Date.now()});holdUntil=Date.now()+later(15000)-500;ls.set('outbox',outbox);renderFeed();schedFlush()}
 function schedFlush(){clearTimeout(flushT);flushT=setTimeout(flush,later(15000))}
-async function flush(){
- if(flushing||(!outbox.length&&!voiceQ.length))return;flushing=true;let n=0;
+async function flush(now){ // now : l'utilisateur vient d'envoyer, on tente tout de suite
+ if(flushing||(!outbox.length&&!voiceQ.length)||(!now&&Date.now()<holdUntil))return;flushing=true;let n=0;
  try{
   while(outbox.length){const q=outbox[0];
    if(Date.now()-q.t>2*3600e3){outbox.shift();ls.set('outbox',outbox);toast('Un message en attente depuis plus de 2 h a été abandonné');continue}
@@ -852,8 +855,8 @@ async function flush(){
   while(voiceQ.length){const v=voiceQ[0];
    if(Date.now()-v.t>2*3600e3){voiceQ.shift();qDel(v);toast(v.kind==='photo'?'Une photo en attente depuis plus de 2 h a été abandonnée':'Un vocal en attente depuis plus de 2 h a été abandonné');continue}
    try{await postVoice(v);voiceQ.shift();qDel(v);n++}catch(e){if(e.status&&e.status<500&&e.status!==429){voiceQ.shift();qDel(v);continue}break}}
- }finally{flushing=false;renderFeed();if(n)toast(n>1?n+' messages en attente envoyés ✓':'Message en attente envoyé ✓');if(outbox.length||voiceQ.length)schedFlush()}}
-window.addEventListener('online',()=>{if(cfg&&document.visibilityState==='visible'&&$('setup').classList.contains('hide'))loadFeed();else flush();if(cPend)cPubSoon()});
+ }finally{flushing=false;renderFeed();if(n)toast(n>1?n+' messages en attente envoyés ✓':'Message en attente envoyé ✓');if(outbox.length||voiceQ.length){holdUntil=Date.now()+later(15000)-500;schedFlush()}}}
+window.addEventListener('online',()=>{holdUntil=0;if(cfg&&document.visibilityState==='visible'&&$('setup').classList.contains('hide'))loadFeed();else flush();if(cPend)cPubSoon()});
 
 /* ---------- photos ---------- */
 let phBlob=null;
@@ -1150,16 +1153,14 @@ sure('cClean',()=>{let n=0;for(const i of Object.values(CS.items))if(!i.d&&i.s==
 sure('cReset',()=>{CS.r=Date.now();CS.items={};cSave();renderCourses();cPubSoon();toast('Liste remise à zéro 🧺')});
 sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;mediaLoad();renderFeed();showUnheard(false);toast('Historique effacé')});
 $('moreB').onclick=()=>{shown+=30;renderFeed()};
-async function acct(){try{const r=await fetch(PUB+'/v1/account',{cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}}
 function testSay(t){$('testR').textContent=t;$('testR').classList.remove('hide')}
 $('testB').onclick=async()=>{testSay('Test en cours…');let r;
- try{r=await fetch(PUB+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})})}
- catch(e){netMark('off');testSay('❌ Ce téléphone n\'arrive pas à envoyer. Soit il n\'a pas de réseau, soit le relais de Psst est bloqué (bloqueur de pub, « DNS privé » dans les réglages Android, filtre de la box). Essaie en passant du Wi-Fi à la 4G, ou l\'inverse.');return}
- const a=await acct(),st=a&&a.stats,left=st?st.messages_remaining:null,reset=st&&st.reset_at?' Ça repart vers '+hm(st.reset_at*1000)+'.':'';
- if(r.status===429){netMark('limit');testSay('⏳ ntfy refuse les envois pour le moment : '+(left===0?'la limite gratuite de '+((a.limits&&a.limits.messages)||250)+' messages par jour est atteinte.'+reset:'trop d\'envois d\'un coup, ça repart dans quelques minutes.')+' Psst réessaiera tout seul.');return}
- if(!r.ok){testSay('❌ ntfy a refusé le test (erreur '+r.status+'). Réessaie plus tard.');return}
- netMark('ok');ls.set('setupOk',true);
- testSay('✅ Les envois fonctionnent'+(left!=null?' (encore '+left+' possibles aujourd\'hui)':'')+'. Si ce téléphone a sonné, tout est prêt.');
+ try{r=await nf(PUB+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})})}
+ catch(e){testSay(netS==='slow'?'⏳ ntfy ne répond pas pour le moment. Psst réessaiera tout seul ; refais le test dans quelques minutes.':'❌ Ce téléphone n\'arrive pas à envoyer. Soit il n\'a pas de réseau, soit le relais de Psst est bloqué (bloqueur de pub, « DNS privé » dans les réglages Android, filtre de la box). Essaie en passant du Wi-Fi à la 4G, ou l\'inverse.');return}
+ if(r.status===429){testSay('⏳ ntfy refuse les envois pour le moment (limite atteinte). Psst réessaiera tout seul ; refais le test un peu plus tard.');return}
+ if(!r.ok){testSay('❌ Le test a été refusé (erreur '+r.status+'). Réessaie plus tard.');return}
+ ls.set('setupOk',true);
+ testSay('✅ Les envois fonctionnent. Si ce téléphone a sonné, tout est prêt.');
  toast('Test envoyé : si ton téléphone a sonné, tout est prêt ✅');setTimeout(()=>{$('guideD').open=false;guideSum()},2500)};
 function guideSum(){$('guideS').textContent=ls.get('setupOk',false)&&!$('guideD').open?'✅ Configuré · revoir':''}
 $('guideD').addEventListener('toggle',guideSum);
