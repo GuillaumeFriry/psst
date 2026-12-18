@@ -7,12 +7,12 @@
 //
 // Le relais n'accepte que :
 //   - les requêtes venant de la page Psst (en-tête Origin),
-//   - les sujets au format de Psst (psst-<code>-a, -b, -vu, -statut, -boutons, -courses, -retrait),
+//   - les sujets au format de Psst (psst-<code>-a, -b, -vu, -statut, -boutons, -courses, -taches, -retrait),
 //   - des envois de 2,2 Mo au plus.
 
 const ORIGINS = ['https://guillaumefriry.github.io'];
 const NTFY = 'https://ntfy.sh';
-const TOPIC = /^psst-[A-Za-z0-9]{6,40}-(a|b|vu|statut|boutons|courses|retrait)$/;
+const TOPIC = /^psst-[A-Za-z0-9]{6,40}-(a|b|vu|statut|boutons|courses|taches|retrait)$/;
 const MAX = 2.2e6;
 
 export default {
