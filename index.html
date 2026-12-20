@@ -105,6 +105,12 @@ header .grow{flex:1}
   .now .ph.mini{width:52px;height:52px;flex:none;border-radius:12px}
   .now .ph.mini img{width:52px;height:52px;max-height:none}
   </style>
+  <style>
+  .pushc{background:var(--acc);color:#2a0f17;border-radius:22px;padding:14px 14px 14px 16px;margin:0 0 16px;display:flex;align-items:center;gap:12px;animation:pop .35s ease-out}
+  .pushc>div{flex:1;min-width:0}.pushc b{display:block;font-size:16px;line-height:1.25}.pushc small{display:block;font-size:13px;line-height:1.35;margin-top:3px}
+  .pushc button{flex:none;min-height:44px;padding:0 16px;border-radius:14px;background:#2a0f17;color:var(--acc);font-weight:700;font-size:15px}
+  </style>
+  <div class="pushc hide" id="pushC" role="status"><div><b id="pushT">🔔 Active les notifications</b><small id="pushP"></small></div><button type="button" id="pushB">Activer</button></div>
   <div class="nowW hide" id="nowW"><button class="unheard hide" id="unheardB" type="button"><span class="pb">▶</span><span id="unheardL">Écouter</span></button><div class="now hide" id="nowC"></div></div>
   <style>
   .unheard{width:100%;display:flex;align-items:center;gap:12px;background:var(--acc);color:#2a0f17;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left;font-weight:700;font-size:16px;animation:pop .35s ease-out}
@@ -198,7 +204,7 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
 <section id="setup" class="hide">
   <div class="card">
     <h2 id="suT">Bienvenue sur Psst 💌</h2>
-    <p id="suP">Deux prénoms et c'est parti. Les messages passent par ntfy, gratuitement.<br><b>Tu as reçu un lien d'invitation ?</b> Ouvre plutôt ce lien.</p>
+    <p id="suP">Deux prénoms et c'est parti. Les messages passent par votre petit serveur Psst, gratuitement.<br><b>Tu as reçu un lien d'invitation ?</b> Ouvre plutôt ce lien.</p>
     <label for="myN">Ton prénom</label><input class="in" id="myN" maxlength="24" value="Guillaume">
     <label for="paN">Son prénom</label><input class="in" id="paN" maxlength="24" value="Nathalie">
     <div class="row"><button class="pill" id="suGo">C'est parti</button></div>
@@ -217,19 +223,21 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
   details.guide>summary h2{margin:0}
   details.guide>summary span{color:var(--mut);font-size:14px;white-space:nowrap}
   details.guide[open]>summary{margin-bottom:10px}
+  .pst{color:var(--ink)!important;line-height:1.45}
+  ol .chip{vertical-align:baseline}
   </style>
   <details class="card guide" id="guideD" open>
     <summary><h2>Recevoir les notifications</h2><span id="guideS"></span></summary>
+    <p class="pst" id="pushSt"></p>
     <ol>
-      <li>Installe <b>ntfy</b> depuis le Play Store (ou F-Droid).</li>
-      <li>Abonne-toi à ton sujet : touche <a class="chip lnk" id="subL" href="#">S'abonner dans ntfy</a><br>Si ça n'ouvre rien : dans ntfy, touche <b>+</b> et colle ce sujet (serveur ntfy.sh) :<br><code id="myTopic"></code> <button class="chip" id="cpTopic">copier</button></li>
-      <li>Dans Réglages Android › Applis › ntfy › Notifications, ouvre la catégorie <b>«&nbsp;Priorité haute&nbsp;»</b> (ou «&nbsp;élevée&nbsp;») : active le son et <b>«&nbsp;Ignorer Ne pas déranger&nbsp;»</b>.</li>
-      <li>Pour être tranquille, utilise <b>«&nbsp;Ne pas déranger&nbsp;»</b> plutôt que le mode <b>vibreur/silencieux</b> : Psst passe le Ne pas déranger, mais Android coupe le son de toutes les notifications en mode silencieux.</li>
-      <li>La première fois que tu touches 🎙️, autorise le <b>micro</b>. Les vocaux et les photos restent sur le serveur gratuit environ 3&nbsp;h. Pour les garder plus longtemps, regarde « Photos et vocaux » plus bas.</li>
-      <li>Son de Psst : <a class="chip lnk" href="bulles.ogg" download="psst-bulles.ogg">Télécharger « Bulles » 🫧</a><br>puis Réglages Android › Applis › ntfy › Notifications › «&nbsp;Priorité haute&nbsp;» › <b>Son</b> → «&nbsp;+&nbsp;» ou «&nbsp;Mes sons&nbsp;» → choisis <b>psst-bulles</b>.</li>
-      <li>Désactive l'optimisation de batterie pour ntfy (ntfy te le propose) pour recevoir tout instantanément.</li>
+      <li>Touche <button type="button" class="chip" id="pushB2">Activer les notifications</button> et accepte.</li>
+      <li>Envoie-toi un test : <button type="button" class="chip" id="testB">Envoyer un test</button> Ce téléphone doit sonner.</li>
+      <li>Pour régler le son : appui long sur une notification Psst, puis ⚙️ (ou Réglages Android › Applis › Psst › Notifications). Tu peux aussi y autoriser Psst à sonner en <b>«&nbsp;Ne pas déranger&nbsp;»</b>.</li>
+      <li>Son de Psst : <a class="chip lnk" href="bulles.ogg" download="psst-bulles.ogg">Télécharger « Bulles » 🫧</a><br>puis, dans ces mêmes réglages, <b>Son</b> → «&nbsp;+&nbsp;» ou «&nbsp;Mes sons&nbsp;» → choisis <b>psst-bulles</b>.</li>
+      <li>Si les notifications arrivent en retard : Réglages Android › Applis › <b>Chrome</b> › Batterie › <b>«&nbsp;Sans restriction&nbsp;»</b>.</li>
+      <li>La première fois que tu touches 🎙️, autorise le <b>micro</b>.</li>
+      <li>Quand vous avez activé les notifications tous les deux, l'appli <b>ntfy</b> ne sert plus : vous pouvez la désinstaller.</li>
     </ol>
-    <div class="row"><button class="pill ghost" id="testB">Envoyer un test à moi-même</button></div>
     <p class="hint hide" id="testR" aria-live="polite"></p>
   </details>
   <div class="card">
@@ -242,7 +250,7 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
   </div>
   <div class="card">
     <h2>Photos et vocaux</h2>
-    <p>Chez ntfy, ils disparaissent au bout de 3&nbsp;h. Tu peux les garder sur ce téléphone tant qu'ils sont dans l'historique (7&nbsp;jours). Pour garder une photo pour toujours, ouvre-la et touche «&nbsp;⬇️ Enregistrer&nbsp;».</p>
+    <p>Ils restent 8&nbsp;jours sur le serveur de Psst. Tu peux aussi les garder sur ce téléphone, pour les revoir sans réseau, tant qu'ils sont dans l'historique (7&nbsp;jours). Pour garder une photo pour toujours, ouvre-la et touche «&nbsp;⬇️ Enregistrer&nbsp;».</p>
     <div class="seg" id="keepS"><button type="button" data-k="ask">Demander</button><button type="button" data-k="always">Toujours</button><button type="button" data-k="never">Jamais</button></div>
   </div>
   <div class="card">
@@ -394,7 +402,9 @@ dialog::backdrop{background:#000a}
     <li data-v="2"><b>🔳 Des boutons plus petits</b>, 3 par ligne. Tu préfères les grands ? ⚙️ Réglages.</li>
     <li data-v="3"><b>⏳ Les statuts s'arrêtent tout seuls</b> : au repos jusqu'à 8 h, occupé·e 3 h, en route 1 h.</li>
     <li data-v="3"><b>↩️ Un bouton touché par erreur ?</b> « Annuler » pendant 3 secondes : le message disparaît aussi chez l'autre.</li>
-    <li data-v="3"><b>🔒 Photos et vocaux chiffrés</b> avec votre code secret : un fichier récupéré seul reste illisible. Les petits mots, statuts et courses passent, eux, en clair par ntfy, comme un SMS.</li>
+    <li data-v="3"><b>🔒 Photos et vocaux chiffrés</b> avec votre code secret : un fichier récupéré seul reste illisible. Les petits mots, statuts et listes passent, eux, en clair par le serveur, comme un SMS.</li>
+    <li data-v="5"><b>🔔 Psst sonne tout seul</b> : plus besoin de l'appli ntfy. Touche «&nbsp;Activer&nbsp;» dans le bandeau rose et accepte. Quand vous l'avez fait tous les deux, vous pouvez désinstaller ntfy.</li>
+    <li data-v="5"><b>📷 Photos et vocaux</b> restent maintenant 8 jours, au lieu de 3 heures.</li>
     <li data-v="4"><b>📋 Trucs à faire</b> : une liste commune, comme les courses. C'est le bouton 📋 en haut.</li>
   </ul>
   <div class="row"><button type="button" class="pill" id="newsOk">C'est noté 👍</button></div>
@@ -412,8 +422,7 @@ dialog::backdrop{background:#000a}
 
 <script>
 {
-const NTFY='https://ntfy.sh'; // réception : directement chez ntfy
-const PUB='https://psst-relais.guillaume-friry.workers.dev'; // envois : par notre relais (ntfy.sh refuse depuis le 16/12/2026 les envois venant directement d'une page web) — voir relais/worker.js
+const API='https://psst-relais.guillaume-friry.workers.dev'; // le serveur de Psst (Cloudflare : Worker + base D1) garde tout et fait sonner les téléphones — voir relais/worker.js
 const DEF={
  ask:[['☕','C\'est l\'heure du café…'],['🍵','Un thé, s\'il te plaît.'],['😋','J\'ai faim.'],['🪵','Va chercher du bois !'],['🤗','Je veux un câlin.'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']],
  give:[['☕','Ton café arrive…'],['🍵','Ton thé est prêt.'],['😋','J\'ai faim !'],['🪵','Le bois est rentré !'],['🤗','Câlin en route !'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']]
@@ -486,7 +495,7 @@ function repliesOf(m){return m.rp||actRp(m)||REPLIES}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ls={get(k,d){try{const v=localStorage.getItem('psst.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('psst.'+k,JSON.stringify(v))}catch(e){}}};
-let cfg=ls.get('cfg',null), btns=[], editing=false, es=null, feed=[], cool={};
+let cfg=ls.get('cfg',null), btns=[], editing=false, feed=[], cool={};
 
 const b64e=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 const b64d=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/')))));
@@ -514,8 +523,9 @@ function finish(code,role){
  const me=$('myN').value.trim(),pa=$('paN').value.trim();
  if(!me||!pa){toast('Il manque un prénom');return}
  cfg={code,role,me,pa,night:false,set:role==='a'?'give':'ask'};ls.set('cfg',cfg);ls.set('news',NEWS);
+ cur=0;epoch='';stateOk=false;ls.set('cur',0);ls.set('epoch',''); // nouveau couple : on relit tout depuis le début
  history.replaceState(null,'',location.pathname);
- boot();openSettings();toast(role==='a'?'Invite maintenant '+pa:'Plus qu\'à installer ntfy 👇')
+ boot();openSettings();pushSetup(true);toast(role==='a'?'Invite maintenant '+pa:'Plus qu\'à activer les notifications 👇')
 }
 
 /* ---------- main ---------- */
@@ -534,21 +544,21 @@ function render(){
 function appURL(){return location.origin+location.pathname}
 function isNight(){const h=new Date().getHours();return cfg.night&&(h>=23||h<7)}
 function replyActions(set){const body=t=>JSON.stringify({topic:myIn(),title:cfg.pa+' ✅',message:t,tags:['reply'],click:appURL()});
- return (set||REPLIES).map(([l,t])=>({action:'http',label:l,url:NTFY+'/',method:'POST',headers:{'Content-Type':'application/json'},body:body(t),clear:true}))}
+ return (set||REPLIES).map(([l,t])=>({action:'http',label:l,url:API+'/v2/pub',method:'POST',headers:{'Content-Type':'application/json'},body:body(t),clear:true}))}
 async function deliver(body){ // 'sent' | 'queued' | 'refused'
  if(outbox.length){await flush(true);if(outbox.length){queueMsg(body);return 'queued'}} // garde l'ordre
  try{const r=await post(body);try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m))}catch(x){}return 'sent'}
  catch(e){if(e.status&&e.status<500&&e.status!==429)return 'refused';queueMsg(body);return 'queued'}
 }
-/* état de la liaison avec ntfy : 'ok', 'off' (injoignable : pas de réseau, ou ntfy bloqué) ou 'limit' (ntfy freine : trop d'envois depuis cette connexion) */
-let netS='ok',sseOk=false;
+/* état de la liaison avec le serveur : 'ok', 'off' (injoignable : pas de réseau), 'slow' (ne répond pas) ou 'limit' (quota gratuit du jour atteint) */
+let netS='ok';
 async function nf(u,o,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||20000);let r; // le relais peut réessayer jusqu'à 15 s
  try{r=await fetch(u,Object.assign({signal:ac.signal},o))}catch(e){netMark(ac.signal.aborted?'slow':'off');throw e}finally{clearTimeout(tm)}
  netMark(r.status===429?'limit':r.status>=500?'slow':r.ok?'ok':netS);return r}
 function netMark(s){if(s!==netS){netS=s;liveRender()}}
-function liveRender(){$('live').innerHTML=netS==='limit'?'<i class="dot"></i>ntfy saturé':netS==='slow'?'<i class="dot"></i>ntfy ne répond pas':sseOk?'<i class="dot on"></i>en direct':netS==='off'?'<i class="dot"></i>pas de réseau':'<i class="dot"></i>reconnexion…'}
-const later=ms=>netS==='limit'?120000:netS==='slow'?60000:ms; // ntfy freine : on espace les essais pour le laisser souffler
-const qTxt=what=>netS==='limit'?'ntfy freine les envois pour le moment : '+what+' plus tard ⏳':netS==='slow'?'ntfy ne répond pas : '+what+' plus tard ⏳':'Pas de réseau : '+what+' dès son retour ⏳';
+function liveRender(){$('live').innerHTML=netS==='off'?'<i class="dot"></i>pas de réseau':netS==='limit'?'<i class="dot"></i>serveur saturé':netS==='slow'?'<i class="dot"></i>serveur injoignable':Date.now()-syncOk<45000?'<i class="dot on"></i>en direct':'<i class="dot"></i>connexion…'}
+const later=ms=>netS==='limit'?120000:netS==='slow'?60000:ms; // le serveur peine : on espace les essais
+const qTxt=what=>netS==='limit'?'Le serveur de Psst est saturé pour aujourd\'hui : '+what+' plus tard ⏳':netS==='slow'?'Le serveur de Psst ne répond pas : '+what+' plus tard ⏳':'Pas de réseau : '+what+' dès son retour ⏳';
 async function send(b,el,ev,silent){
  const key=b.e+b.t;if(cool[key]&&Date.now()-cool[key]<4000){toast('Déjà envoyé, patience 😉');return}
  cool[key]=Date.now();
@@ -576,10 +586,9 @@ async function unsend(x){
  const i=outbox.findIndex(q=>q.body.sequence_id===x.sid);
  if(i>=0){outbox.splice(i,1);ls.set('outbox',outbox);renderFeed();toast('Message annulé ↩️');return} // il n'était pas encore parti
  let ok=true;
- try{const r=await nf(PUB+'/'+paIn()+'/'+x.sid+'/delete');if(!r.ok)ok=false}catch(e){ok=false} // retire la notification chez l'autre
- try{await post({topic:delTopic(),title:'retrait',message:JSON.stringify({v:1,sid:x.sid}),priority:1,tags:['retrait']})}catch(e){ok=false} // et de son historique Psst
+ try{const r=await nf(API+'/v2/del',{method:'POST',body:JSON.stringify({topic:paIn(),sid:x.sid})});if(!r.ok)ok=false}catch(e){ok=false} // retire le message chez l'autre : notification et historique
  toast(ok?'Message retiré ↩️':'Pas de réseau : impossible de le retirer chez '+cfg.pa)}
-function dRemote(m){ // un message retiré par l'autre
+function dRemote(m){ // un message retiré par l'autre (ou, avant décembre 2026, annoncé sur le sujet « retrait »)
  if(!m)return false;
  if(m.event==='message_delete'){goneAdd(m.sequence_id);dropSid(m.sequence_id);return true}
  if(m.event!=='message'||m.topic!==delTopic())return false;
@@ -619,7 +628,7 @@ function mAlive(m){const k=mKey(m);return !m.pending&&!!k&&(kept.has(k)||!m.atta
 function mSrc(m){const k=mKey(m);return kept.get(k)||dec.get(k)||(isEnc(m)?'':k)}
 function isEnc(m){return (m.tags||[]).includes('enc')}
 /* photos et vocaux chiffrés avec une clé tirée du code secret : un fichier récupéré seul est illisible.
-   Ce n'est pas du bout-en-bout : le code figure dans les noms de sujets que ntfy voit passer. */
+   Ce n'est pas du bout-en-bout : le code figure dans les noms de sujets que le serveur voit passer. */
 const dec=new Map(),decing=new Map(),decFail=new Set();let mkP=null;
 function mediaKey(){return mkP=mkP||crypto.subtle.digest('SHA-256',new TextEncoder().encode('psst-media:'+cfg.code)).then(h=>crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt']))}
 async function seal(blob){const iv=crypto.getRandomValues(new Uint8Array(12)),mt=new TextEncoder().encode(blob.type||'application/octet-stream'),d=new Uint8Array(await blob.arrayBuffer()),p=new Uint8Array(1+mt.length+d.length);
@@ -683,24 +692,43 @@ function renderFeed(){
   return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${te?`<span class="em">${esc(te)}</span>`:''}${esc(m.message||'')}${meta}</div>`}).join('');
 }
 const REACT={};function react(k){const now=Date.now();REACT[k]=(REACT[k]||[]).filter(x=>now-x<600000);if(REACT[k].length>=4)return false;REACT[k].push(now);return true} // garde-fou contre un ping-pong entre les deux téléphones
-async function loadFeed(){
- const topics=myIn()+','+paIn()+','+LC.topic()+','+LT.topic()+','+bTopic()+','+vTopic()+','+sTopic()+','+delTopic();sMine=false;flush();
+/* ---------- réception : le serveur garde tout, on lui demande ce qui est nouveau ---------- */
+let cur=ls.get('cur',0),epoch=ls.get('epoch',''),syncing=null,syncT=0,syncOk=0,syncFail=0,lastAct=Date.now(),pushInfo={a:false,b:false},stateOk=false;
+function onRemote(m,live){ // live : arrivé pendant que l'appli est ouverte (et non au rattrapage)
+ if(dRemote(m))return;
+ for(const L of LISTS){const r=L.remote(m);if(r){if(live&&r==='new'&&L.differs()&&react(L.o.key))L.pubSoon();return}}
+ const br=bRemote(m);if(br){if(live&&br==='new'&&bCanon(BS)!==bRemoteCanon&&react('b'))bPubSoon();return}
+ if(vRemote(m)||sRemote(m,!live))return;
+ const fresh=!feed.some(f=>f.id===m.id);addMsg(m,!live);
+ if(!live||!fresh||m.topic!==myIn())return;
+ vMaybePublish();if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(cfg.pa+' : '+m.message)}
+function sync(live){ // une seule demande à la fois ; vrai si le serveur a répondu
+ if(syncing)return syncing;
+ return syncing=(async()=>{
+  try{for(let i=0;i<20;i++){
+    const r=await nf(API+'/v2/sync?room=psst-'+cfg.code+'&since='+cur+(stateOk?'':'&state=1'));if(!r.ok)throw r.status;
+    const o=await r.json();
+    if(o.epoch&&o.epoch!==epoch){const reset=!!epoch;epoch=o.epoch;ls.set('epoch',epoch);if(reset&&cur){cur=0;ls.set('cur',0);continue}} // base neuve sur le serveur : on reprend depuis le début
+    if(o.push)pushInfo=o.push;
+    for(const m of o.events||[])try{onRemote(m,live)}catch(e){}
+    stateOk=true;if(o.cursor>cur){cur=o.cursor;ls.set('cur',cur)}
+    if(!o.more)break}
+   syncOk=Date.now();syncFail=0;liveRender();pushRender();return true}
+  catch(e){syncFail++;liveRender();return false}
+  finally{syncing=null}})()}
+function syncLoop(ms){clearTimeout(syncT);syncT=setTimeout(async()=>{ // à l'écoute tant que l'appli est à l'écran : toutes les 4 s, 15 s si on n'y touche plus
+ if(!cfg||document.visibilityState!=='visible')return;
+ const ok=await sync(true);if(ok)renderFeed();
+ syncLoop(ok?(+ls.get('poll',0)||(Date.now()-lastAct<300000?4000:15000)):Math.min(30000,4000*2**syncFail))},ms)}
+['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{const idle=Date.now()-lastAct>300000;lastAct=Date.now();if((idle||syncFail)&&cfg&&!syncing)syncLoop(300)},{capture:true,passive:true})); // on touche l'appli après une pause ou une panne : on revérifie tout de suite
+async function loadFeed(){ // à l'ouverture et au retour dans l'appli : on rattrape, puis on reste à l'écoute
+ if(!stateOk)sMine=false;flush();
  if(!feed.length){feed=ls.get('hist',[]);prune()}
  renderFeed();
- let ok=false;
- try{
-  const r=await nf(`${NTFY}/${topics}/json?poll=1&since=12h`);if(!r.ok)throw r.status;ok=true;
-  const txt=await r.text();txt.split('\n').filter(Boolean).forEach(l=>{try{const m=JSON.parse(l);if(!dRemote(m)&&!LC.remote(m)&&!LT.remote(m)&&!bRemote(m)&&!vRemote(m)&&!sRemote(m,true))addMsg(m,true)}catch(e){}});
- }catch(e){}
+ const ok=await sync(false);
  renderFeed();showUnheard(wantPlay);wantPlay=false;
- if(ok){LISTS.forEach(L=>L.afterSync());bAfterSync();vMaybePublish();sAfterSync()} // on ne compare qu'avec ce que l'autre téléphone a vraiment publié
- else{clearTimeout(loadFeed.t);loadFeed.t=setTimeout(()=>{if(document.visibilityState==='visible')loadFeed()},20000)} // pas de réseau : on réessaiera
- try{es&&es.close();es=new EventSource(`${NTFY}/${topics}/sse`);
-  es.onopen=()=>{sseOk=true;if(netS==='off')netS='ok';liveRender();flush()};
-  es.onerror=()=>{sseOk=false;if(navigator.onLine===false)netS='off';liveRender();if(es.readyState===2){clearTimeout(loadFeed.t);loadFeed.t=setTimeout(loadFeed,8000)}} // la réception va directement chez ntfy : pas de raison d'attendre plus;
-  es.addEventListener('message_delete',e=>{try{dRemote(JSON.parse(e.data))}catch(x){}});
-  es.onmessage=e=>{try{const m=JSON.parse(e.data);if(dRemote(m))return;for(const L of LISTS){const r=L.remote(m);if(r){if(r==='new'&&L.differs()&&react(L.o.key))L.pubSoon();return}}const br=bRemote(m);if(br){if(br==='new'&&bCanon(BS)!==bRemoteCanon&&react('b'))bPubSoon();return}if(vRemote(m)||sRemote(m))return;const fresh=!feed.some(f=>f.id===m.id);addMsg(m);if(!fresh||m.topic!==myIn())return;vMaybePublish();if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(cfg.pa+' : '+m.message)}catch(x){}};
- }catch(e){}
+ if(ok){LISTS.forEach(L=>L.afterSync());bAfterSync();vMaybePublish();sAfterSync()} // on ne compare qu'avec ce que le serveur a vraiment
+ syncLoop(ok?+ls.get('poll',0)||4000:Math.min(30000,4000*2**syncFail))
 }
 
 /* ---------- talkie ---------- */
@@ -754,7 +782,7 @@ async function sendVoice(blob,dur){
 }
 async function postVoice(v){
  if(!v.enc)v.enc=await seal(v.blob); // file d'attente rechargée après fermeture : on rechiffre
- const r=await nf(PUB+'/'+paIn()+'?'+v.q,{method:'POST',body:v.enc},60000);
+ const r=await nf(API+'/v2/file?topic='+paIn()+'&'+v.q,{method:'POST',body:v.enc},60000);
  if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}
  let m=null;try{m=await r.json();if(m&&m.id){const k=mKey(m);if(k&&!dec.has(k))dec.set(k,URL.createObjectURL(v.blob));if(keepMode()==='always')keepMedia(m,v.blob);addMsg(Object.assign({event:'message'},m),true)}}catch(e){}
  return m
@@ -855,8 +883,8 @@ $('wSilent').onclick=()=>warnPick(true);$('wLoud').onclick=()=>warnPick(false);$
 
 /* ---------- envoi fiable : file d'attente ---------- */
 let outbox=ls.get('outbox',[]),voiceQ=[],flushing=false,flushT=0;
-async function post(body){const r=await nf(PUB+'/',{method:'POST',body:JSON.stringify(body)});if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}return r}
-let holdUntil=0; // après un échec, on laisse souffler ntfy avant de renvoyer (sauf si le réseau revient)
+async function post(body){const r=await nf(API+'/v2/pub',{method:'POST',body:JSON.stringify(body)});if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}return r}
+let holdUntil=0; // après un échec, on laisse souffler le serveur avant de renvoyer (sauf si le réseau revient)
 function queueMsg(body){outbox.push({lid:'local-'+rnd(6),body,t:Date.now()});holdUntil=Date.now()+later(15000)-500;ls.set('outbox',outbox);renderFeed();schedFlush()}
 function schedFlush(){clearTimeout(flushT);flushT=setTimeout(flush,later(15000))}
 async function flush(now){ // now : l'utilisateur vient d'envoyer, on tente tout de suite
@@ -874,7 +902,7 @@ window.addEventListener('online',()=>{holdUntil=0;if(cfg&&document.visibilitySta
 
 /* ---------- photos ---------- */
 let phBlob=null;
-async function shrink(f){ // réduit la photo pour rester sous la limite de ntfy (2 Mo)
+async function shrink(f){ // réduit la photo pour rester sous la limite du serveur (2 Mo)
  let img;try{img=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)})}
  const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
  for(const [mx,q] of [[1600,.82],[1280,.75],[1024,.7],[800,.62]]){
@@ -911,7 +939,7 @@ $('vSave').onclick=async()=>{
 
 /* ---------- garder photos et vocaux sur le téléphone (option) ---------- */
 const kept=new Map(),keeping=new Set();let dbP=null;
-function keepMode(){return ls.get('keepM','ask')}
+function keepMode(){return ls.get('keepM','never')} // depuis que le serveur garde tout 8 jours, on ne demande plus à chaque fois
 function mDB(op,...a){
  dbP=dbP||new Promise((ok,ko)=>{const q=indexedDB.open('psst',1);q.onupgradeneeded=()=>q.result.createObjectStore('media');q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)});
  return dbP.then(db=>new Promise((ok,ko)=>{const q=db.transaction('media',/get/.test(op)?'readonly':'readwrite').objectStore('media')[op](...a);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}))}
@@ -962,7 +990,7 @@ $('favNo').onclick=()=>{clearInterval(favT);favB=null;$('favD').close();toast('A
 $('favD').addEventListener('close',()=>{clearInterval(favT);favB=null});
 
 /* ---------- quoi de neuf (une fois après une mise à jour) ---------- */
-const NEWS=4;
+const NEWS=5;
 function newsMaybe(){const seen=ls.get('news',0);if(seen>=NEWS)return;$('newsD').querySelectorAll('li').forEach(li=>li.hidden=+(li.dataset.v||1)<=seen||(!!li.dataset.old&&!seen));setTimeout(()=>{if(!document.querySelector('dialog[open]')&&!$('app').classList.contains('hide'))$('newsD').showModal()},700)}
 $('newsOk').onclick=()=>$('newsD').close();
 $('rwNo').onclick=()=>$('replyD').close();
@@ -985,7 +1013,7 @@ function vMaybePublish(){
  const mx=Math.max(0,...feed.filter(m=>m.topic===myIn()).map(m=>+m.time||0));
  if(mx<=ls.get('seenPub',0))return;
  clearTimeout(vTimer);vTimer=setTimeout(async()=>{
-  try{const r=await nf(PUB+'/',{method:'POST',body:JSON.stringify({topic:vTopic(),title:'vu',message:JSON.stringify({v:1,r:cfg.role,t:mx}),priority:1,tags:['vu']})});if(r.ok&&mx>ls.get('seenPub',0))ls.set('seenPub',mx)}catch(e){}
+  try{const r=await nf(API+'/v2/pub',{method:'POST',body:JSON.stringify({topic:vTopic(),title:'vu',message:JSON.stringify({v:1,r:cfg.role,t:mx}),priority:1,tags:['vu']})});if(r.ok&&mx>ls.get('seenPub',0))ls.set('seenPub',mx)}catch(e){}
  },1200)}
 
 /* ---------- boutons communs ---------- */
@@ -1032,11 +1060,11 @@ function bPubSoon(){if(bTimer)return;bTimer=setTimeout(()=>{bTimer=0;const now=D
 async function bPublish(){
  bPrune();bSave();
  const msg=JSON.stringify({v:1,i:Object.entries(BS.items).map(([k,i])=>[k,i.e,i.x,i.o,i.t,i.d?1:0])});
- try{const r=await nf(PUB+'/',{method:'POST',body:JSON.stringify({topic:bTopic(),title:'boutons',message:msg,priority:1,tags:['boutons']})});if(!r.ok)throw 0;bRemoteCanon=bCanon(BS)}
+ try{const r=await nf(API+'/v2/pub',{method:'POST',body:JSON.stringify({topic:bTopic(),title:'boutons',message:msg,priority:1,tags:['boutons']})});if(!r.ok)throw 0;bRemoteCanon=bCanon(BS)}
  catch(e){clearTimeout(bPublish.rt);bPublish.rt=setTimeout(bPubSoon,later(15000))}}
 
 /* ---------- listes communes : courses et trucs à faire (même fonctionnement) ---------- */
-function mkList(o){ // o.p : préfixe des éléments de la page (c, t) ; o.key : nom de la liste (sujet ntfy et stockage)
+function mkList(o){ // o.p : préfixe des éléments de la page (c, t) ; o.key : nom de la liste (sujet et stockage)
  const L={o,S:{items:{},r:0},remoteCanon:null,seen:new Set(),timer:0,pubs:[],pend:false,warned:false};
  const el=id=>$(o.p+id),topic=()=>'psst-'+cfg.code+'-'+o.key,live=i=>!i.d&&i.t>L.S.r;
  L.topic=topic;
@@ -1065,7 +1093,7 @@ function mkList(o){ // o.p : préfixe des éléments de la page (c, t) ; o.key :
  L.publish=async()=>{
   L.prune();L.save();
   const msg=JSON.stringify({v:1,r:L.S.r,i:Object.entries(L.S.items).map(([k,i])=>[k,i.x,i.s,i.b,i.w||'',i.t,i.d?1:0])});
-  try{const r=await nf(PUB+'/',{method:'POST',body:JSON.stringify({topic:topic(),title:o.key,message:msg,priority:1,tags:[o.key]})});if(!r.ok)throw r.status;L.remoteCanon=L.canon(L.S);
+  try{const r=await nf(API+'/v2/pub',{method:'POST',body:JSON.stringify({topic:topic(),title:o.key,message:msg,priority:1,tags:[o.key]})});if(!r.ok)throw r.status;L.remoteCanon=L.canon(L.S);
    if(L.pend){L.pend=false;L.warned=false;L.render()}}
   catch(e){if(!L.pend){L.pend=true;L.render()}
    if(!L.warned&&!$(o.scr).classList.contains('hide')){L.warned=true;toast(qTxt('la liste se synchronisera'))}
@@ -1115,7 +1143,7 @@ $('cGo').onclick=async()=>{for(const i of Object.values(LC.S.items))if(!i.d&&i.t
 
 /* ---------- settings ---------- */
 function invite(){return location.origin+location.pathname+'#'+b64e({k:cfg.code,from:cfg.me,to:cfg.pa,r:cfg.role==='a'?'b':'a'})}
-function openSettings(){$('invP').firstChild.textContent='Envoie ce lien à '+cfg.pa+' (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s\'il en change. Il contient votre code secret : ne le partage avec personne d\'autre.';$('guideD').open=!ls.get('setupOk',false);guideSum();$('myTopic').textContent=myIn();$('subL').href='ntfy://ntfy.sh/'+myIn();$('nightC').checked=!!cfg.night;$('bigC').checked=!!ls.get('big',false);show('settings');
+function openSettings(){$('invP').firstChild.textContent='Envoie ce lien à '+cfg.pa+' (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s\'il en change. Il contient votre code secret : ne le partage avec personne d\'autre.';$('guideD').open=pushSt!=='on';pushRender();$('nightC').checked=!!cfg.night;$('bigC').checked=!!ls.get('big',false);show('settings');
  if(!(history.state&&history.state.v==='settings'))history.pushState({v:'settings'},'')}
 function closeSettings(){show('app');render()}
 window.addEventListener('popstate',()=>{if(!$('settings').classList.contains('hide')||!$('courses').classList.contains('hide')||!$('taches').classList.contains('hide'))closeSettings()});
@@ -1171,7 +1199,6 @@ $('setBtn').onclick=openSettings;
 $('backB').onclick=()=>{if(history.state&&history.state.v==='settings')history.back();else closeSettings()};
 $('shareB').onclick=async()=>{const u=invite();if(navigator.share){try{await navigator.share({title:'Psst 💌',text:cfg.me+' t\'invite sur Psst',url:u})}catch(e){}}else copy(u,'Lien copié')};
 $('copyB').onclick=()=>copy(invite(),'Lien copié');
-$('cpTopic').onclick=()=>copy(myIn(),'Sujet copié');
 $('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg);toast(e.target.checked?'Mode nuit activé 🌙':'Mode nuit désactivé')};
 $('bigC').onchange=e=>{ls.set('big',e.target.checked);render();toast(e.target.checked?'Grands boutons':'Boutons compacts, 3 par ligne')};
 function sure(id,action,ask='Sûr ? Touche encore'){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent=ask;b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
@@ -1182,20 +1209,70 @@ LISTS.forEach(L=>L.bindSure());
 sure('clrH',()=>{ls.set('cleared',nowS());feed=[];saveFeed();shown=30;mediaLoad();renderFeed();showUnheard(false);toast('Historique effacé')});
 $('moreB').onclick=()=>{shown+=30;renderFeed()};
 function testSay(t){$('testR').textContent=t;$('testR').classList.remove('hide')}
-$('testB').onclick=async()=>{testSay('Test en cours…');let r;
- try{r=await nf(PUB+'/',{method:'POST',body:JSON.stringify({topic:myIn(),title:'Psst 🔔',message:'Test réussi ! Tout fonctionne.',priority:4})})}
- catch(e){testSay(netS==='slow'?'⏳ ntfy ne répond pas pour le moment. Psst réessaiera tout seul ; refais le test dans quelques minutes.':'❌ Ce téléphone n\'arrive pas à envoyer. Soit il n\'a pas de réseau, soit le relais de Psst est bloqué (bloqueur de pub, « DNS privé » dans les réglages Android, filtre de la box). Essaie en passant du Wi-Fi à la 4G, ou l\'inverse.');return}
- if(r.status===429){testSay('⏳ ntfy refuse les envois pour le moment (limite atteinte). Psst réessaiera tout seul ; refais le test un peu plus tard.');return}
- if(!r.ok){testSay('❌ Le test a été refusé (erreur '+r.status+'). Réessaie plus tard.');return}
+$('testB').onclick=async()=>{
+ if(pushSt!=='on'&&!await pushSetup(true)){testSay(pushSt==='denied'?'🔕 Les notifications sont bloquées pour Psst : autorise-les dans les réglages Android (Applis › Psst ou Chrome › Notifications), puis réessaie.':pushSt==='unsupported'?'🔕 Ce navigateur ne reçoit pas les notifications de Psst. Ouvre Psst avec Chrome, et installe-le sur l\'écran d\'accueil.':'❌ Les notifications ne sont pas activées. Touche « Activer les notifications » et accepte.');return}
+ testSay('Test en cours…');let r;
+ try{r=await nf(API+'/v2/test',{method:'POST',body:JSON.stringify({topic:myIn()})})}
+ catch(e){testSay(netS==='slow'?'⏳ Le serveur de Psst ne répond pas pour le moment. Réessaie dans quelques minutes.':'❌ Ce téléphone n\'arrive pas à joindre le serveur de Psst. Soit il n\'a pas de réseau, soit quelque chose le bloque (bloqueur de pub, « DNS privé » dans les réglages Android, filtre de la box). Essaie en passant du Wi-Fi à la 4G, ou l\'inverse.');return}
+ if(!r.ok){testSay('❌ Le serveur a refusé le test (erreur '+r.status+'). Réessaie plus tard.');return}
+ let o={};try{o=await r.json()}catch(e){}
+ if(!o.sent){pushSt='off';pushRender();testSay('❌ Le serveur ne connaît pas encore ce téléphone. Touche « Activer les notifications ».');return}
+ if(!o.ok){testSay('❌ Le service de notifications du téléphone a refusé (code '+(o.codes||[]).join(', ')+'). Touche « Activer les notifications » pour réessayer.');return}
  ls.set('setupOk',true);
- testSay('✅ Les envois fonctionnent. Si ce téléphone a sonné, tout est prêt.');
+ testSay('✅ Notification envoyée. Si ce téléphone a sonné, tout est prêt.');
  toast('Test envoyé : si ton téléphone a sonné, tout est prêt ✅');setTimeout(()=>{$('guideD').open=false;guideSum()},2500)};
-function guideSum(){$('guideS').textContent=ls.get('setupOk',false)&&!$('guideD').open?'✅ Configuré · revoir':''}
+function guideSum(){$('guideS').textContent=pushSt==='on'&&!$('guideD').open?'✅ Activées · revoir':''}
+
+/* ---------- notifications : Psst sonne tout seul, même fermé (Web Push) ---------- */
+let pushSt='';
+const canPush=()=>isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
+const sameB=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+async function vapidKey(fresh){let k=fresh?'':ls.get('vapid','');if(!k){const r=await nf(API+'/v2/vapid');if(!r.ok)throw r.status;k=(await r.json()).key;ls.set('vapid',k)}return k}
+async function pushSetup(ask){ // ask : on vient de toucher un bouton (Android ne demande l'autorisation qu'à ce moment-là)
+ if(!canPush()){pushSt='unsupported';pushRender();return false}
+ let p=Notification.permission;
+ if(p==='default'&&ask){try{p=await Notification.requestPermission()}catch(e){}}
+ if(p!=='granted'){pushSt=p==='denied'?'denied':'off';pushRender();return false}
+ try{
+  const reg=await navigator.serviceWorker.ready;
+  for(let i=0;i<2;i++){
+   const key=ub64(await vapidKey(i>0));
+   let sub=await reg.pushManager.getSubscription();
+   const k=sub&&sub.options&&sub.options.applicationServerKey;
+   if(sub&&k&&!sameB(new Uint8Array(k),key)){await sub.unsubscribe().catch(()=>{});sub=null} // ancienne clé du serveur
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+   const j=sub.toJSON(),old=ls.get('pushEp','');
+   const r=await nf(API+'/v2/sub',{method:'POST',body:JSON.stringify({topic:myIn(),sub:j,old:old&&old!==j.endpoint?old:undefined})});
+   if(!r.ok)throw r.status;const o=await r.json();
+   if(o.push)pushInfo=o.push;ls.set('pushEp',j.endpoint);
+   if(i===0&&o.key&&o.key!==ls.get('vapid',''))continue; // le serveur a changé de clé : on se réabonne avec la nouvelle
+   break}
+  try{(await caches.open('psst-meta')).put('push',new Response(JSON.stringify({topic:myIn(),api:API,key:ls.get('vapid','')})))}catch(e){} // pour le service worker, si le navigateur renouvelle l'abonnement
+  pushSt='on';pushRender();return true}
+ catch(e){pushSt='error';pushRender();return false}}
+function pushRender(){
+ if(!cfg)return;
+ const st=pushSt,other=!!pushInfo[cfg.role==='a'?'b':'a'],pa=esc(cfg.pa);
+ const t={off:['🔔 Active les notifications','Pour que Psst sonne quand '+cfg.pa+' t\'écrit, même fermé.','Activer'],
+  denied:['🔕 Notifications bloquées','Autorise-les : Réglages Android › Applis › Psst (ou Chrome) › Notifications. Puis touche « Réessayer ».','Réessayer'],
+  error:['⚠️ Notifications pas activées','Le téléphone n\'a pas réussi à s\'abonner. Vérifie le réseau, puis réessaie.','Réessayer'],
+  unsupported:['🔕 Pas de notifications ici','Ouvre Psst avec Chrome et installe-le sur l\'écran d\'accueil pour recevoir les notifications.','']}[st];
+ $('pushC').classList.toggle('hide',!t);
+ if(t){$('pushT').textContent=t[0];$('pushP').textContent=t[1];$('pushB').textContent=t[2];$('pushB').classList.toggle('hide',!t[2])}
+ $('pushSt').innerHTML=st==='on'?(other?'✅ <b>Activées sur vos deux téléphones.</b> L\'appli ntfy ne sert plus : vous pouvez la désinstaller.':'✅ <b>Activées sur ce téléphone.</b><br>⏳ Pas encore chez '+pa+' : en attendant, ses notifications passent encore par ntfy.')
+  :st===''?'':'❌ <b>Pas encore activées sur ce téléphone</b> : en attendant, tes notifications passent encore par ntfy.'+(other?'<br>✅ '+pa+' les a activées.':'');
+ $('pushB2').classList.toggle('hide',st==='on'||st==='unsupported');
+ guideSum()}
+$('pushB').onclick=$('pushB2').onclick=async()=>{if(await pushSetup(true))toast('Notifications activées 🔔')};
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(!cfg||!$('setup').classList.contains('hide'))return;
+ if(d.psst==='push'&&document.visibilityState==='visible')sync(true).then(ok=>{if(ok)renderFeed()}); // une notification vient d'arriver : on va la chercher tout de suite
+ if(d.psst==='open'&&d.hash==='#vocal'){wantPlay=true;loadFeed()}});
 $('guideD').addEventListener('toggle',guideSum);
 
 function boot(){try{localStorage.removeItem('psst.count')}catch(e){}try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
- show('app');LISTS.forEach(L=>L.load());bLoad();render();stRender();LISTS.forEach(L=>L.render());loadFeed();mediaLoad();qLoad()}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&!$('app').classList.contains('hide'))loadFeed()});
+ show('app');LISTS.forEach(L=>L.load());bLoad();render();stRender();LISTS.forEach(L=>L.render());loadFeed();mediaLoad();qLoad();pushSetup(false)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&$('setup').classList.contains('hide'))loadFeed()});
 const GO=new URLSearchParams(location.search).get('go');
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
 if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot();if(GO)setTimeout(()=>goAct(GO),300);else newsMaybe()}else startSetup();
