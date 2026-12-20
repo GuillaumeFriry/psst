@@ -275,6 +275,21 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
 .cmine{width:44px;height:44px;flex:none;border-radius:14px;background:var(--s2);font-size:20px}.cmine.on{background:var(--acc)}
 .cdel{width:36px;height:44px;flex:none;color:var(--mut);font-size:15px}
 .cempty{color:var(--mut);text-align:center;padding:18px 0;border-top:1px solid var(--s2)}
+.dcur{background:var(--s2);border-radius:18px;padding:16px;margin-top:8px;text-align:center}
+.dcur b{display:block;font-size:22px;margin:6px 0;overflow-wrap:anywhere}
+.dcur small{display:block;color:var(--mut);font-size:13.5px}
+.dfind{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;margin-top:14px}
+.pill.dok{background:var(--ok);color:#10251b}
+.dlink{color:var(--mut);text-decoration:underline;font-size:14px;min-height:44px;padding:0 4px}
+.dmag{color:var(--mut);font-size:14px;margin:14px 0 0;text-align:center}
+.dmag .dlink{min-height:0;padding:0 2px}
+.dend{text-align:center;padding:4px 0}
+.dend .e{font-size:44px;line-height:1.2}
+.dend b{display:block;font-size:19px;margin:4px 0}
+.dend p{color:var(--mut);margin:6px 0 0;overflow-wrap:anywhere}
+#drive .hint{margin:12px 0 0}
+#dBody .row .pill{padding:0 12px}#dBody>.dlink{display:block;margin:6px auto 0}#dBody .row .pill.dok{flex:2}
+#magD .hint{text-align:left;margin:0}
 </style>
 <section id="courses" class="hide">
   <div class="card">
@@ -282,11 +297,29 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
     <p id="cSub">La liste est vide</p>
     <form class="cadd" id="cForm"><input class="in" id="cIn" maxlength="200" placeholder="Ajouter (ex. lait, pain, œufs)" autocomplete="off" enterkeyhint="done"><button class="pill" aria-label="Ajouter">＋</button></form>
     <div id="cList"></div>
-    <div class="row"><button class="pill" id="cGo">🚗 J'y vais !</button></div>
+    <div class="row"><button class="pill" id="cGo">🚗 J'y vais !</button><button class="pill" id="cDrv">📲 Drive Leclerc</button></div>
     <div class="row"><button class="pill ghost" id="cClean">Retirer les articles faits</button><button class="pill ghost" id="cReset">Remettre à zéro</button></div>
   </div>
   <div class="row"><button class="pill ghost" id="cBack">← Retour</button></div>
 </section>
+
+<section id="drive" class="hide">
+  <div class="card">
+    <h2>📲 Drive Leclerc</h2>
+    <p id="dSub"></p>
+    <div id="dBody"></div>
+    <p class="dmag">Magasin : <b id="dMag"></b> · <button type="button" class="dlink" id="dStore">changer</button></p>
+  </div>
+  <div class="row"><button class="pill ghost" id="dBack">← Retour à la liste</button></div>
+</section>
+<dialog id="magD">
+  <h2 style="margin:0 0 8px;font-size:20px">Ton magasin Drive</h2>
+  <p class="hint">Sur leclercdrive.fr, choisis ton magasin et touche « Commencer mes courses ». Copie l'adresse de la page qui s'ouvre, puis colle-la ici.</p>
+  <a class="pill ghost dfind" href="https://www.leclercdrive.fr/" target="_blank" rel="noopener">Ouvrir leclercdrive.fr</a>
+  <input class="in" id="magIn" placeholder="Colle l'adresse ici" autocomplete="off" style="margin-top:12px">
+  <div class="row"><button type="button" class="pill ghost" id="magNo">Annuler</button><button type="button" class="pill" id="magOk">OK</button></div>
+  <button type="button" class="dlink" id="magDef">Revenir au Drive d'Argences</button>
+</dialog>
 
 <section id="taches" class="hide">
   <div class="card">
@@ -302,8 +335,8 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
 <style>
 dialog{border:0;border-radius:24px;background:var(--s1);color:var(--ink);width:min(92vw,420px);padding:20px}
 dialog::backdrop{background:#000a}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,140%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;transition:transform .3s;z-index:9;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35}
-.toast.on{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,calc(100% + 40px + env(safe-area-inset-bottom)));visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;transition:transform .3s,visibility .3s;z-index:9;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35}
+.toast.on{transform:translate(-50%,0);visibility:visible}
 .burst{position:fixed;pointer-events:none;font-size:22px;animation:up 1s ease-out forwards;z-index:8}
 @keyframes up{to{transform:translateY(-120px) scale(1.4);opacity:0}}
 </style>
@@ -405,6 +438,7 @@ dialog::backdrop{background:#000a}
     <li data-v="3"><b>🔒 Photos et vocaux chiffrés</b> avec votre code secret : un fichier récupéré seul reste illisible. Les petits mots, statuts et listes passent, eux, en clair par le serveur, comme un SMS.</li>
     <li data-v="5"><b>🔔 Psst sonne tout seul</b> : plus besoin de l'appli ntfy. Touche «&nbsp;Activer&nbsp;» dans le bandeau rose et accepte. Quand vous l'avez fait tous les deux, vous pouvez désinstaller ntfy.</li>
     <li data-v="5"><b>📷 Photos et vocaux</b> restent maintenant 8 jours, au lieu de 3 heures.</li>
+    <li data-v="6"><b>📲 Drive Leclerc</b> : dans 🛒 Courses, le bouton « Drive Leclerc » passe la liste article par article. 🔎 ouvre la recherche sur le Drive d'Argences, ✓ coche l'article dans la liste.</li>
     <li data-v="4"><b>📋 Trucs à faire</b> : une liste commune, comme les courses. C'est le bouton 📋 en haut.</li>
   </ul>
   <div class="row"><button type="button" class="pill" id="newsOk">C'est noté 👍</button></div>
@@ -478,7 +512,8 @@ const RBY=new Map(Object.entries(RSETS).map(([t,v])=>[nTxt(t),v]));
 const has=(t,l)=>new RegExp('(?:^|[ \'])(?:'+l+')(?=$|[ \'])').test(t);
 function rsetFor(b){ // les réponses suivent le texte du bouton (renommé, il change de réponses) ; sinon, on devine le genre de message
  const t=nTxt(b.t);if(RBY.has(t))return RBY.get(t);
- if(/^je pars faire les courses/.test(t))return RSHOP;
+ if(/^je (pars faire les courses|fais le drive)/.test(t))return RSHOP;
+ if(/^commande drive passée/.test(t))return RGIVE;
  if(has(t,'r?appelle moi'))return RSETS['Appelle-moi.'];
  if(/^merci( |$)/.test(t))return RTHX;
  if(has(t,'je t\'aime|t\'aime|bisous?|câlins?|calins?|tu me manques|pense à toi|pense a toi'))return RLOVE;
@@ -506,7 +541,7 @@ const myIn=()=>inbox(cfg.role), paIn=()=>inbox(cfg.role==='a'?'b':'a');
 
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
 function burst(x,y,ch){for(let i=0;i<6;i++){const s=document.createElement('span');s.className='burst';s.textContent=ch;s.style.left=(x-10+(Math.random()*60-30))+'px';s.style.top=(y-10)+'px';s.style.animationDelay=(i*60)+'ms';document.body.appendChild(s);setTimeout(()=>s.remove(),1300)}}
-function show(v){['setup','settings','app','hd','courses','taches'].forEach(id=>$(id).classList.add('hide'));
+function show(v){['setup','settings','app','hd','courses','taches','drive'].forEach(id=>$(id).classList.add('hide'));
  if(v==='app'){$('app').classList.remove('hide');$('hd').classList.remove('hide')}else $(v).classList.remove('hide');window.scrollTo(0,0)}
 
 /* ---------- setup ---------- */
@@ -991,7 +1026,7 @@ $('favNo').onclick=()=>{clearInterval(favT);favB=null;$('favD').close();toast('A
 $('favD').addEventListener('close',()=>{clearInterval(favT);favB=null});
 
 /* ---------- quoi de neuf (une fois après une mise à jour) ---------- */
-const NEWS=5;
+const NEWS=6;
 function newsMaybe(){const seen=ls.get('news',0);if(seen>=NEWS)return;$('newsD').querySelectorAll('li').forEach(li=>li.hidden=+(li.dataset.v||1)<=seen||(!!li.dataset.old&&!seen));setTimeout(()=>{if(!document.querySelector('dialog[open]')&&!$('app').classList.contains('hide'))$('newsD').showModal()},700)}
 $('newsOk').onclick=()=>$('newsD').close();
 $('rwNo').onclick=()=>$('replyD').close();
@@ -1122,7 +1157,7 @@ function mkList(o){ // o.p : préfixe des éléments de la page (c, t) ; o.key :
  L.changed=()=>{L.save();L.render();L.pubSoon()};
  L.open=()=>{show(o.scr);L.render();if(!(history.state&&history.state.v===o.scr))history.pushState({v:o.scr},'')};
  el('Form').addEventListener('submit',e=>{e.preventDefault();const v=el('In').value.trim();if(!v)return;
-  const S=L.S,now=Date.now();let full=false;v.split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean).slice(0,20).forEach((x,j)=>{
+  const S=L.S,now=Date.now();let full=false;v.split(/[;\n]|,(?!\d)|(?<!\d),/).map(x=>x.trim()).filter(Boolean).slice(0,20).forEach((x,j)=>{
    if(Object.values(S.items).some(i=>live(i)&&i.s!=='done'&&i.x.toLowerCase()===x.toLowerCase()))return;
    if(JSON.stringify(Object.values(S.items).filter(i=>!i.d)).length+x.length>2900){full=true;return}
    S.items[rnd(8)]={x:x.slice(0,80),s:'todo',b:cfg.me,w:'',t:now+j,d:false}});
@@ -1150,12 +1185,90 @@ $('cGo').onclick=async()=>{for(const i of Object.values(LC.S.items))if(!i.d&&i.t
  LC.changed();
  gate(async s=>{if(await send({e:'🛒',t:'Je pars faire les courses ! Ajoute vite ce qu\'il te faut.'},null,null,s))undoOffer()})};
 
+/* ---------- Drive Leclerc : la liste de courses passée article par article ---------- */
+const MAG0={u:'https://fd12-courses.leclercdrive.fr/magasin-781401-781401-Argences',n:'Argences'};
+const MAGRX=/^https:\/\/fd\d{1,3}-courses\.leclercdrive\.fr\/magasin-\d{3,9}-\d{3,9}-[A-Za-z0-9-]{1,60}$/;
+function mag(){const m=ls.get('drvMag',null);return m&&typeof m.u==='string'&&MAGRX.test(m.u)&&m.n?m:MAG0}
+function magParse(v){const m=String(v||'').match(/(fd\d{1,3})-[a-z-]+\.leclercdrive\.fr\/(?:[a-z]+\/)?magasin-(\d{3,9})-(\d{3,9})-([A-Za-z0-9-]{1,60})/i);if(!m)return null;
+ const n=m[4].split('-').filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
+ return n?{u:'https://'+m[1].toLowerCase()+'-courses.leclercdrive.fr/magasin-'+m[2]+'-'+m[3]+'-'+m[4],n}:null}
+function dTerm(x){ // « 2 paquets de pâtes (complètes) » → « pâtes »
+ const t=String(x||'').replace(/\([^)]*\)/g,' ').trim()
+  .replace(/^\d+([.,]\d+)?\s*(x|×|kg|g|gr|l|cl|ml|paquets?|boîtes?|boites?|bouteilles?|pots?|sachets?|packs?|briques?|barquettes?|tranches?|rouleaux?|bocaux|bocal)?\s+(de |d'|d’)?/iu,'')
+  .replace(/[^\p{L}\p{N}'’ -]+/gu,' ').replace(/\s+(x|×)\s*\d+\s*$/iu,'').replace(/\s+/g,' ').trim();
+ return t||String(x||'').trim()}
+const dUrl=x=>mag().u+'/recherche.aspx?TexteRecherche='+encodeURIComponent(dTerm(x));
+let DRV={at:0},dLast='';
+function dLoad(){const d=ls.get('drv',null);DRV=d&&d.at?d:{at:0};for(const k of['inn','skip','hist'])if(!Array.isArray(DRV[k]))DRV[k]=[]}
+function dSave(){DRV.at=Date.now();DRV.inn=DRV.inn.slice(-100);DRV.skip=DRV.skip.slice(-100);DRV.hist=DRV.hist.slice(-100);ls.set('drv',DRV)}
+function dLeft(){DRV.open=0;ls.set('drv',DRV)}
+function dQueue(){const S=LC.S;return Object.entries(S.items).filter(([k,i])=>!i.d&&i.t>S.r&&(i.s==='todo'||(i.s==='mine'&&i.w===cfg.me)))
+ .sort((a,b)=>a[1].x.localeCompare(b[1].x,'fr')||(a[0]<b[0]?-1:1)).map(([k])=>k)}
+function dOpen(){
+ if(!DRV.at||Date.now()-DRV.at>3*36e5){DRV={at:Date.now(),cur:'',inn:[],skip:[],hist:[],ann:0,told:0,open:0};let ch=false; // nouvelle séance : on prend la liste, comme « J'y vais »
+  for(const i of Object.values(LC.S.items))if(!i.d&&i.t>LC.S.r&&i.s==='todo'){i.s='mine';i.w=cfg.me;LC.touch(i);ch=true}
+  if(ch)LC.changed()}
+ DRV.open=1;dSave();show('drive');dLast='';dRender();if(!(history.state&&history.state.v==='drive'))history.pushState({v:'drive'},'')}
+function dQuit(end){if(end)DRV={at:0,inn:[],skip:[],hist:[]};dLeft();
+ if(history.state&&history.state.v==='drive')history.back();else{show('courses');LC.render()}}
+function dResume(){if(DRV.open&&DRV.at&&Date.now()-DRV.at<2*36e5){LC.open();dOpen();return true}return false}
+function dRender(){
+ if($('drive').classList.contains('hide'))return;
+ const q=dQueue(),left=q.filter(k=>!DRV.skip.includes(k));
+ if(!DRV.cur||!left.includes(DRV.cur))DRV.cur=left[0]||'';
+ const proc=new Set(DRV.inn.concat(DRV.skip).filter(k=>!left.includes(k))),tot=proc.size+left.length,pa=esc(cfg.pa),it=LC.S.items;
+ $('dMag').textContent=mag().n;
+ const pend=LC.pend?' · ⏳ synchro en attente':'';let h='';
+ if(DRV.cur){const i=it[DRV.cur];
+  $('dSub').textContent=left.length+' article'+(left.length>1?'s':'')+' à mettre dans le panier'+pend;
+  h=`<div class="dcur"><small>Article ${proc.size+1} sur ${tot}</small><b>${esc(i.x)}</b>${i.b?`<small>Ajouté par ${i.b===cfg.me?'toi':esc(i.b)}</small>`:''}</div>
+<a class="pill dfind" id="dFind" href="${esc(dUrl(i.x))}" target="_blank" rel="noopener">🔎 Chercher sur le Drive</a>
+<div class="row"><button type="button" class="pill dok" id="dIn">✓ Dans le panier</button><button type="button" class="pill ghost" id="dSkip">Passer ›</button></div>
+<p class="hint">🔎 ouvre le Drive sur «\u00a0${esc(dTerm(i.x))}\u00a0». Ajoute le produit au panier, reviens dans Psst, puis touche ✓.</p>`;
+  if(!DRV.ann&&!DRV.told)h+=`<div class="row"><button type="button" class="pill ghost" id="dAnn">📣 Dire à ${pa} que je fais le Drive</button></div>`}
+ else{const n=new Set(DRV.inn).size,sk=DRV.skip.filter(k=>q.includes(k));
+  $('dSub').textContent=(tot?'Liste terminée':'Plus rien à acheter dans la liste')+pend;
+  h=n?`<div class="dend"><div class="e">🎉</div><b>${n} article${n>1?'s':''} dans le panier</b>`:`<div class="dend"><div class="e">🧺</div><b>${tot?'Aucun article mis dans le panier':'Rien à acheter pour l\'instant'}</b>`;
+  if(!tot)h+=`<p>Ajoute des articles à la liste de courses : ${pa} peut en ajouter aussi.</p>`;
+  if(sk.length)h+=`<p>Passé${sk.length>1?'s':''} : ${sk.map(k=>esc(it[k].x)).join(', ')}</p></div><div class="row"><button type="button" class="pill ghost" id="dAgain">Revoir ${sk.length>1?'les '+sk.length+' articles passés':'l\'article passé'}</button></div>`;else h+='</div>';
+  h+=`<a class="pill dfind" id="dCart" href="${esc(mag().u+'.aspx')}" target="_blank" rel="noopener">🧺 ${n?'Valider la commande sur le Drive':'Ouvrir le Drive'}</a>`;
+  if(n&&!DRV.told)h+=`<div class="row"><button type="button" class="pill ghost" id="dTold">📣 Dire à ${pa} : commande passée</button></div>`;
+  h+=`<div class="row"><button type="button" class="pill ghost" id="dEnd">Terminer</button></div>`}
+ if(DRV.hist.length)h+=`<button type="button" class="dlink" id="dPrev">‹ Revenir à l'article précédent</button>`;
+ if(h!==dLast){dLast=h;$('dBody').innerHTML=h}}
+{const r=LC.render;LC.render=()=>{r();dRender()}}
+$('cDrv').onclick=dOpen;
+$('dBack').onclick=()=>dQuit(false);
+$('dBody').addEventListener('click',e=>{const b=e.target.closest('[id]');if(!b||!$('dBody').contains(b))return;const id=b.id,it=LC.S.items;let ch=false;
+ if(id==='dFind'||id==='dCart'){dSave();return}
+ if(id==='dIn'||id==='dSkip'){const k=DRV.cur,i=it[k];if(!i)return;
+  if(id==='dIn'){i.s='done';i.w=cfg.me;LC.touch(i);ch=true;DRV.inn=DRV.inn.filter(x=>x!==k).concat(k);DRV.hist.push({k,a:'in'});toast('✓ Dans le panier : '+i.x)}
+  else{DRV.skip=DRV.skip.filter(x=>x!==k).concat(k);DRV.hist.push({k,a:'skip'})}
+  DRV.cur=''}
+ else if(id==='dPrev'){const h=DRV.hist.pop();if(!h)return;const i=it[h.k];
+  if(h.a==='in'){DRV.inn=DRV.inn.filter(x=>x!==h.k);if(i&&!i.d&&i.s==='done'&&i.w===cfg.me){i.s='mine';LC.touch(i);ch=true}}
+  else DRV.skip=DRV.skip.filter(x=>x!==h.k);
+  DRV.cur=h.k}
+ else if(id==='dAgain'){DRV.skip=[];DRV.cur=''}
+ else if(id==='dAnn'||id==='dTold'){const ann=id==='dAnn';
+  gate(async s=>{if(await send({e:'📲',t:ann?'Je fais le Drive ! Ajoute vite ce qu\'il te faut.':'Commande Drive passée ✅'},null,null,s)){DRV[ann?'ann':'told']=1;dSave();dRender();undoOffer()}});return}
+ else if(id==='dEnd'){dQuit(true);return}
+ else return;
+ dSave();if(ch)LC.changed();else dRender()});
+$('dStore').onclick=()=>{$('magIn').value='';$('magDef').classList.toggle('hide',mag()===MAG0);$('magD').showModal()};
+$('magNo').onclick=()=>$('magD').close();
+$('magOk').onclick=()=>{const m=magParse($('magIn').value);
+ if(!m){toast('Adresse non reconnue : copie celle de la page de ton magasin sur leclercdrive.fr');return}
+ ls.set('drvMag',m);$('magD').close();dLast='';dRender();toast('Magasin : '+m.n+' ✓')};
+$('magDef').onclick=()=>{try{localStorage.removeItem('psst.drvMag')}catch(e){}$('magD').close();dLast='';dRender();toast('Magasin : '+MAG0.n+' ✓')};
+
 /* ---------- settings ---------- */
 function invite(){return location.origin+location.pathname+'#'+b64e({k:cfg.code,from:cfg.me,to:cfg.pa,r:cfg.role==='a'?'b':'a'})}
 function openSettings(){$('invP').firstChild.textContent='Envoie ce lien à '+cfg.pa+' (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s\'il en change. Il contient votre code secret : ne le partage avec personne d\'autre.';$('guideD').open=pushSt!=='on';pushRender();$('nightC').checked=!!cfg.night;$('bigC').checked=!!ls.get('big',false);show('settings');
  if(!(history.state&&history.state.v==='settings'))history.pushState({v:'settings'},'')}
 function closeSettings(){show('app');render()}
-window.addEventListener('popstate',()=>{if(!$('settings').classList.contains('hide')||!$('courses').classList.contains('hide')||!$('taches').classList.contains('hide'))closeSettings()});
+window.addEventListener('popstate',()=>{if(!$('drive').classList.contains('hide')){dLeft();show('courses');LC.render();return}
+ if(!$('settings').classList.contains('hide')||!$('courses').classList.contains('hide')||!$('taches').classList.contains('hide'))closeSettings()});
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Copie impossible')}}
 
 /* ---------- events ---------- */
@@ -1280,11 +1393,11 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 $('guideD').addEventListener('toggle',guideSum);
 
 function boot(){try{localStorage.removeItem('psst.count')}catch(e){}try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
- show('app');LISTS.forEach(L=>L.load());bLoad();bMigrate();render();stRender();LISTS.forEach(L=>L.render());loadFeed();mediaLoad();qLoad();pushSetup(false)}
+ show('app');LISTS.forEach(L=>L.load());dLoad();bLoad();bMigrate();render();stRender();LISTS.forEach(L=>L.render());loadFeed();mediaLoad();qLoad();pushSetup(false)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&$('setup').classList.contains('hide'))loadFeed()});
 const GO=new URLSearchParams(location.search).get('go');
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
-if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot();if(GO)setTimeout(()=>goAct(GO),300);else newsMaybe()}else startSetup();
+if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot();if(GO)setTimeout(()=>goAct(GO),300);else if(wantPlay||!dResume())newsMaybe()}else startSetup();
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
