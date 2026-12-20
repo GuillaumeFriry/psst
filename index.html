@@ -427,7 +427,7 @@ const DEF={
  ask:[['☕','C\'est l\'heure du café…'],['🍵','Un thé, s\'il te plaît.'],['😋','J\'ai faim.'],['🪵','Va chercher du bois !'],['🤗','Je veux un câlin.'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']],
  give:[['☕','Ton café arrive…'],['🍵','Ton thé est prêt.'],['😋','J\'ai faim !'],['🪵','Le bois est rentré !'],['🤗','Câlin en route !'],['💭','Je pense à toi.'],['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']]
 };
-const DEFC=[['🛏️','Repos dodo ?'],['☕','C\'est l\'heure du café…'],['🍵','Un thé, s\'il te plaît.'],['🍵','Le thé est prêt.'],['🪵','Le bois est rentré !'],['🤗','Je veux un câlin.'],['💭','Je pense à toi.'],
+const DEFC=[['☕','C\'est l\'heure du café…'],['🍵','C\'est l\'heure du thé…'],['🛏️','Repos dodo ?'],['🪵','Le bois est rentré !'],['💭','Je pense à toi.'],
  ['🌱','On va faire un tour ?'],['🧺','Opération linge en cours !'],['💬','Tu viens me voir ?'],['🛒','Courses ?'],['🔥','Tu gères le feu ?'],['🧹','Un coup de ménage ?'],['🛋️','Une t\'ite détente ?'],
  ['🐱','Miaou : Qui me donne à manger ???'],['🚪','Suis à l\'atelier'],['⛰️','En pratique'],['🍽️','C\'est prêt !'],['🔍','On fait le point sur nos projets ?'],['🌙','Fais de beaux rêves'],
  ['📞','Appelle-moi.'],['📩','Je t\'ai envoyé un message.']]; // boutons de départ : ceux de Guillaume et Nathalie (déc. 2026)
@@ -445,6 +445,7 @@ const RLATER=['⏱️ Plus tard','Plus tard ⏱️'],RNOW=['🙈 Pas maintenant'
 const ROUI=[['👍 Oui !','Oui ! 👍'],RLATER,RNOW],RREADY=[['🏃 J\'arrive','J\'arrive 🏃'],RMERCI,R5],RTHX=[['🥰 Avec plaisir','Avec plaisir 🥰'],['😘 Bisous','Bisous 😘'],['👍 De rien','De rien 👍']],RGREET=[RMERCI,['🥰 Toi aussi','Toi aussi 🥰'],['😘 Bisous','Bisous 😘']];
 const RSETS={ // réponses proposées selon le texte du bouton
  'C\'est l\'heure du café…':[['☕ Ça arrive','Ça arrive ☕'],R5,RNO],
+ 'C\'est l\'heure du thé…':[['🍵 Ça arrive','Ça arrive 🍵'],R5,RNO],
  'Ton café arrive…':[RMERCI,['😍 Super','Super 😍'],RAMOUR],
  'Un thé, s\'il te plaît.':[['🍵 Ça arrive','Ça arrive 🍵'],R5,RNO],
  'Ton thé est prêt.':RREADY,'Le thé est prêt.':RREADY,'C\'est prêt !':RREADY,
@@ -534,8 +535,8 @@ function render(){
  $('hello').textContent=greet()+' '+cfg.me;
  $('sub').textContent=(cfg.set==='give'?'Un petit mot pour ':'Une envie pour ')+cfg.pa+' ?';
  $('cats').className=(editing?'editing ':'')+(ls.get('big',false)?'':'compact');btns=bList();
- if(!editing){const top=topUsed(6).filter(k=>!pinRank(btns.find(b=>b.k===k))).slice(0,4);if(top.length)btns=top.map(k=>btns.find(b=>b.k===k)).concat(btns.filter(b=>!top.includes(b.k)))}
- btns=btns.filter(b=>!pinRank(b)).concat(btns.filter(b=>pinRank(b)).sort((x,y)=>pinRank(x)-pinRank(y))); // toujours en bas
+ if(!editing){const top=topUsed(6).filter(k=>{const b=btns.find(b=>b.k===k);return !pinRank(b)&&!headRank(b)}).slice(0,4);if(top.length)btns=top.map(k=>btns.find(b=>b.k===k)).concat(btns.filter(b=>!top.includes(b.k)))}
+ btns=btns.filter(b=>headRank(b)).sort((x,y)=>headRank(x)-headRank(y)).concat(btns.filter(b=>!pinRank(b)&&!headRank(b)),btns.filter(b=>pinRank(b)).sort((x,y)=>pinRank(x)-pinRank(y))); // café et thé toujours en tête, « Appelle-moi » et « Je t'ai envoyé un message » toujours en bas
  $('cats').innerHTML=`<div class="grid">${btns.map((b,i)=>`<button class="tile" data-i="${i}"><span class="e">${esc(b.e)}</span><span class="t">${esc(b.t)}</span><span class="x" data-del="${i}" aria-label="Supprimer">✕</span></button>`).join('')}
   <button class="tile other" id="otherB"><span class="e">✨</span><span class="t">Autre…</span></button></div>`
   +(editing?'<p class="hint">Touche un bouton pour le modifier, ou ✕ pour le retirer. Les changements valent pour vous deux. Pour en créer un : « Autre… » puis « L\'ajouter comme bouton ». Touche ✓ en haut pour terminer.</p>':'');
@@ -1021,6 +1022,14 @@ const bTopic=()=>'psst-'+cfg.code+'-boutons';
 let BS={items:{}},bRemoteCanon=null,bSeen=new Set(),bTimer=0,bPubs=[];
 function pinRank(b){ // « Appelle-moi » puis « Je t'ai envoyé un message » restent tout en bas
  const t=(b.t||'').toLowerCase();return b.k===hid('Appelle-moi.')||/^appelle[- ]moi/.test(t)?1:b.k===hid('Je t\'ai envoyé un message.')||/^je t['’]ai envoyé un message/.test(t)?2:0}
+function headRank(b){ // « C'est l'heure du café… » puis « C'est l'heure du thé… » restent tout en haut
+ const t=nTxt(b.t);return /^c'est l'heure du café/.test(t)?1:/^c'est l'heure du thé/.test(t)?2:0}
+function bMigrate(){ // déc. 2026 : « Un thé, s'il te plaît » et « Le thé est prêt » deviennent « C'est l'heure du thé… », « Je veux un câlin » s'en va (une seule fois, pour vous deux)
+ if(ls.get('bmig',0)>=1)return;ls.set('bmig',1);
+ const gone=/^(un thé( |$)|(le |ton )?thé est prêt|je veux un câlin)/,now=Date.now(),x='C\'est l\'heure du thé…';let ch=false;
+ for(const i of Object.values(BS.items))if(!i.d&&gone.test(nTxt(i.x))){i.d=true;i.t=Math.max(now,i.t+1);ch=true}
+ if(!bList().some(b=>nTxt(b.t)===nTxt(x))){const k=hid(x),it=BS.items[k];BS.items[k]={e:'🍵',x,o:15,t:Math.max(now,it?it.t+1:0),d:false};ch=true}
+ if(ch)bSave()}
 function hid(s){let h=2166136261;for(const c of String(s).toLowerCase().trim())h=Math.imul(h^c.codePointAt(0),16777619);return 'b'+(h>>>0).toString(36)}
 function bLoad(){const s=ls.get('sbtns',null);if(s&&s.items){BS=s;return}
  BS={items:{}};let o=0;const old=new Set([...DEF.ask,...DEF.give].map(([e,t])=>t));
@@ -1271,7 +1280,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('messag
 $('guideD').addEventListener('toggle',guideSum);
 
 function boot(){try{localStorage.removeItem('psst.count')}catch(e){}try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
- show('app');LISTS.forEach(L=>L.load());bLoad();render();stRender();LISTS.forEach(L=>L.render());loadFeed();mediaLoad();qLoad();pushSetup(false)}
+ show('app');LISTS.forEach(L=>L.load());bLoad();bMigrate();render();stRender();LISTS.forEach(L=>L.render());loadFeed();mediaLoad();qLoad();pushSetup(false)}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&$('setup').classList.contains('hide'))loadFeed()});
 const GO=new URLSearchParams(location.search).get('go');
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
