@@ -7,6 +7,8 @@
 //   GET  /v2/vapid              clé publique des notifications (créée par le serveur lui-même au premier appel)
 //   POST /v2/pub                envoi d'un message (JSON au format ntfy : topic, title, message, priority, tags…)
 //   POST /v2/file?topic=…       envoi d'une photo ou d'un vocal (déjà chiffrés par le téléphone)
+//                               (?b64=1 : reçus et rendus en texte base64 ; ranger des octets dans D1 coûte trop de
+//                               calcul pour l'offre gratuite dès que la photo est un peu grosse, du texte presque rien)
 //   GET  /v2/file/<id>          lecture d'une photo ou d'un vocal
 //   POST /v2/del                retrait d'un message (bouton « Annuler »)
 //   GET  /v2/sync?room=…&since= tout ce qui est nouveau depuis le dernier passage
@@ -25,6 +27,8 @@ const TOPIC = /^psst-([A-Za-z0-9]{6,40})-(a|b|vu|statut|boutons|courses|taches|r
 const ROOM = /^psst-[A-Za-z0-9]{6,40}$/;
 const PUSH_HOSTS = /^https:\/\/([a-z0-9-]+\.)*(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com|bridge\.push\.samsung\.com)(\/|$)/;
 const MAX_FILE = 2.2e6;
+const MAX_BODY = 100e3; // un message JSON ; les listes et les boutons partagés sont les plus longs
+const MAX_MSG = 4096, MAX_STATE = 48e3; // texte d'un message ; état complet d'une liste ou des boutons
 const KEEP = 8 * 86400; // secondes : messages, retraits, photos et vocaux restent 8 jours sur le serveur
 const PART = 1e6; // les fichiers sont rangés en morceaux d'1 Mo (une ligne D1 ne dépasse pas 2 Mo)
 const SUBS_PER_TOPIC = 4;
@@ -35,6 +39,8 @@ const ub64 = s => Uint8Array.from(atob(String(s).replace(/-/g, '+').replace(/_/g
 const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
 const rid = n => { const a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789', r = crypto.getRandomValues(new Uint8Array(n)); return [...r].map(x => a[x % 62]).join(''); };
 const now = () => Math.floor(Date.now() / 1000);
+const bytes = t => { const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < u.length; i++) u[i] = s.charCodeAt(i); return u; };
+const b64Size = s => Math.floor(s.length * 3 / 4) - (s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0);
 const str = (v, n) => (typeof v === 'string' ? v : v == null ? '' : String(v)).slice(0, n);
 
 class Refus extends Error { constructor(status, msg) { super(msg); this.status = status; } }
@@ -72,16 +78,18 @@ export default {
 
         if (req.method === 'POST' && path === '/v2/pub') {
           const body = await req.text();
-          if (body.length > 64e3) return say(413, 'message trop long');
+          if (body.length > MAX_BODY) return say(413, 'message trop long');
           let o; try { o = JSON.parse(body); } catch (e) { return say(400, 'JSON invalide'); }
+          if (!o || typeof o !== 'object') return say(400, 'JSON invalide');
           return json(await publish(env, ctx, o, { pub }));
         }
 
         if (req.method === 'POST' && path === '/v2/file') {
-          const q = Object.fromEntries(url.searchParams);
-          const data = await req.arrayBuffer();
-          if (data.byteLength > MAX_FILE) return say(413, 'fichier trop gros');
-          if (!data.byteLength) return say(400, 'fichier vide');
+          const q = Object.fromEntries(url.searchParams), b64 = q.b64 === '1';
+          const data = b64 ? await req.text() : await req.arrayBuffer(), size = b64 ? b64Size(data) : data.byteLength;
+          if (size > MAX_FILE) return say(413, 'fichier trop gros');
+          if (!size) return say(400, 'fichier vide');
+          if (b64 && !/^[A-Za-z0-9+/]+=*$/.test(data.slice(0, 400))) return say(400, 'fichier illisible');
           return json(await publishFile(env, ctx, q, data, { pub }));
         }
 
@@ -90,8 +98,13 @@ export default {
           if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return say(404, 'inconnu');
           const { results } = await env.DB.prepare('SELECT data FROM file WHERE id = ? ORDER BY part').bind(id).all();
           if (!results.length) return say(404, 'expiré');
-          const parts = results.map(r => new Uint8Array(r.data));
-          return new Response(cat(...parts), { headers: { ...cors, 'Content-Type': 'application/octet-stream', 'Cache-Control': 'private, max-age=691200, immutable' } });
+          const head = { ...cors, 'Cache-Control': 'private, max-age=691200, immutable' };
+          if (typeof results[0].data === 'string') {
+            const text = results.map(r => r.data).join('');
+            if (url.searchParams.get('b64') === '1') return new Response(text, { headers: { ...head, 'Content-Type': 'text/plain' } });
+            return new Response(bytes(text), { headers: { ...head, 'Content-Type': 'application/octet-stream' } }); // version de Psst d'avant le 23 décembre 2026
+          }
+          return new Response(cat(...results.map(r => new Uint8Array(r.data))), { headers: { ...head, 'Content-Type': 'application/octet-stream' } });
         }
 
         if (req.method === 'POST' && path === '/v2/del') {
@@ -165,8 +178,9 @@ export default {
 
       if (req.method === 'POST' && path === '/') {
         const body = await req.text();
-        if (body.length > 64e3) return say(413, 'message trop long');
+        if (body.length > MAX_BODY) return say(413, 'message trop long');
         let o; try { o = JSON.parse(body); } catch (e) { return say(400, 'JSON invalide'); }
+        if (!o || typeof o !== 'object') return say(400, 'JSON invalide');
         if (!TOPIC.test(str(o.topic, 80))) return say(403, 'sujet refusé');
         if (!withDb) return relay(env, req.method, '/', '', body, cors);
         // l'ancien téléphone lit encore ntfy : on y recopie le message, et on le garde ici pour le nouveau
@@ -237,7 +251,7 @@ function clean(o) { // les champs d'un message, vérifiés et bornés comme chez
   if (!TOPIC.test(topic)) throw new Refus(403, 'sujet refusé');
   const m = { topic };
   if (o.title != null) m.title = str(o.title, 250);
-  if (o.message != null) m.message = str(o.message, 4096);
+  if (o.message != null) m.message = str(o.message, /-(boutons|courses|taches)$/.test(topic) ? MAX_STATE : MAX_MSG);
   const p = parseInt(o.priority, 10); m.priority = p >= 1 && p <= 5 ? p : 3;
   const tags = Array.isArray(o.tags) ? o.tags : typeof o.tags === 'string' ? o.tags.split(',') : [];
   m.tags = tags.slice(0, 10).map(t => str(t, 64).trim()).filter(Boolean);
@@ -267,27 +281,34 @@ async function store(env, m) {
   st.push(env.DB.prepare('INSERT INTO ev (room, topic, kind, sid, skey, t, j) VALUES (?, ?, ?, ?, ?, ?, ?)').bind(room, m.topic, skey ? 's' : 'm', m.event === 'message' ? m.sequence_id || null : null, skey, m.time, JSON.stringify(m)));
   await env.DB.batch(st);
 }
+async function already(env, m) { // renvoi d'un message déjà reçu (la réponse du serveur s'était perdue en route) : on ne le garde et ne l'annonce qu'une fois
+  if (!m.sequence_id || !/-(a|b)$/.test(m.topic)) return null;
+  const r = await env.DB.prepare("SELECT j FROM ev WHERE topic = ? AND sid = ? AND kind = 'm' LIMIT 1").bind(m.topic, m.sequence_id).first();
+  return r ? JSON.parse(r.j) : null;
+}
 async function publish(env, ctx, o, opt) {
-  const m = clean(o);
+  const m = clean(o), dup = await already(env, m);
+  if (dup) return dup;
   m.id = rid(12); m.time = now(); m.event = 'message';
   if (!m.sequence_id) m.sequence_id = m.id;
   const out = { id: m.id, time: m.time, event: m.event, ...m };
   await store(env, out);
-  await notify(env, ctx, out, opt);
-  return out;
+  const phones = await notify(env, ctx, out, opt);
+  return phones == null ? out : { ...out, phones }; // phones : nombre de téléphones que l'on fait sonner
 }
-async function publishFile(env, ctx, q, data, opt) {
-  const m = clean(q);
+async function publishFile(env, ctx, q, data, opt) { // data : octets, ou texte base64
+  const m = clean(q), dup = await already(env, m);
+  if (dup) return dup;
   m.id = rid(12); m.time = now(); m.event = 'message';
   if (!m.sequence_id) m.sequence_id = m.id;
-  const fid = rid(24), size = data.byteLength, st = [];
-  for (let i = 0, part = 0; i < size; i += PART, part++) st.push(env.DB.prepare('INSERT INTO file (id, part, t, data) VALUES (?, ?, ?, ?)').bind(fid, part, m.time, data.slice(i, i + PART)));
+  const fid = rid(24), text = typeof data === 'string', len = text ? data.length : data.byteLength, size = text ? b64Size(data) : len, st = [];
+  for (let i = 0, part = 0; i < len; i += PART, part++) st.push(env.DB.prepare('INSERT INTO file (id, part, t, data) VALUES (?, ?, ?, ?)').bind(fid, part, m.time, data.slice(i, i + PART)));
   await env.DB.batch(st);
   m.attachment = { name: str(q.filename, 120) || 'psst.bin', type: 'application/octet-stream', size, expires: m.time + KEEP, url: opt.pub + '/v2/file/' + fid };
   const out = { id: m.id, time: m.time, event: m.event, ...m };
   await store(env, out);
-  await notify(env, ctx, out, opt);
-  return out;
+  const phones = await notify(env, ctx, out, opt);
+  return phones == null ? out : { ...out, phones };
 }
 async function unpublish(env, ctx, topic, sid, opt = {}) {
   if (!TOPIC.test(topic)) throw new Refus(403, 'sujet refusé');
@@ -318,11 +339,11 @@ function replies(m) { // les réponses proposées, lues dans les boutons de la n
   return { rp, re };
 }
 async function notify(env, ctx, m, opt = {}) {
-  if (!/-(a|b)$/.test(m.topic)) return; // seuls les messages font sonner
+  if (!/-(a|b)$/.test(m.topic)) return null; // seuls les messages font sonner
   const subs = await subsOf(env, m.topic);
   if (!subs.length) { // ce téléphone n'a pas encore activé les notifications de Psst : on passe par ntfy, comme avant
     if (!opt.noFallback) ctx.waitUntil(toNtfy(env, 'POST', '/', '', JSON.stringify(ntfyCopy(m, m.sequence_id))).catch(() => {}));
-    return;
+    return 0;
   }
   const { rp, re } = replies(m);
   const tags = m.tags || [];
@@ -333,6 +354,7 @@ async function notify(env, ctx, m, opt = {}) {
     // aucune notification n'a pu partir (service de notifications en panne, abonnement refusé) : ntfy, en secours
     if (!opt.noFallback && !codes.some(c => c >= 200 && c < 300)) return toNtfy(env, 'POST', '/', '', JSON.stringify(ntfyCopy(m, m.sequence_id))).catch(() => {});
   }));
+  return subs.length;
 }
 function ntfyCopy(m, sid) { // ce qu'on transmet à ntfy pendant la transition (sans photo ni vocal : l'appli ntfy ne sait pas les déchiffrer)
   const o = { topic: m.topic, title: m.title, message: m.message, priority: m.priority, tags: m.tags, click: m.click, sequence_id: sid };
