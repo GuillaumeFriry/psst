@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Psst</title>
 <meta name="theme-color" content="#141118">
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +16,7 @@
 :root{--bg:#141118;--s1:#1f1a24;--s2:#2a2331;--ink:#f3eef5;--mut:#a79db0;--acc:#ff7a9a;--ok:#7fe0b4;--warn:#ffb36b;color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 .wrap{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 40px)}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -36,7 +36,7 @@ header h1{font-size:clamp(20px,6.4vw,28px);line-height:1.1;margin:0;font-weight:
 .hicons{display:grid;grid-template-columns:repeat(3,42px);gap:6px;flex:none}
 .hicons .icon{width:42px;height:42px}
 #editBtn{grid-column:2;grid-row:1}#setBtn{grid-column:3;grid-row:1}#stMe{grid-column:1;grid-row:2}#cartBtn{grid-column:2;grid-row:2}#todoBtn{grid-column:3;grid-row:2}
-header p{margin:2px 0 0;color:var(--mut);font-size:15px}
+header p{margin:2px 0 0;color:var(--mut);font-size:15px;text-wrap:balance}
 header .grow{flex:1}
 .icon{width:44px;height:44px;border-radius:14px;background:var(--s1);display:grid;place-items:center;font-size:20px}
 .chip{background:var(--s1);border-radius:99px;padding:6px 12px;font-size:13px;color:var(--mut)}
@@ -62,7 +62,7 @@ header .grow{flex:1}
 .tile{position:relative;background:var(--s1);border-radius:20px;padding:12px 12px;min-height:76px;text-align:left;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:10px;transition:transform .15s,background .2s}
 .tile:active{transform:scale(.96)}
 .tile .e{font-size:30px;line-height:1;flex:none}
-.tile .t{font-size:14px;font-weight:600;line-height:1.25}
+.tile .t{font-size:14px;font-weight:600;line-height:1.25;text-wrap:balance}
 .tile.sent{background:#2c3a33}
 .tile.sent .t::after{content:" ✓";color:var(--ok);font-weight:700}
 .tile .x{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;background:var(--s2);font-size:14px;display:none}
@@ -108,9 +108,11 @@ header .grow{flex:1}
   <style>
   .pushc{background:var(--acc);color:#2a0f17;border-radius:22px;padding:14px 14px 14px 16px;margin:0 0 16px;display:flex;align-items:center;gap:12px;animation:pop .35s ease-out}
   .pushc>div{flex:1;min-width:0}.pushc b{display:block;font-size:16px;line-height:1.25}.pushc small{display:block;font-size:13px;line-height:1.35;margin-top:3px}
+  .noring{background:var(--s1);color:var(--warn);border-radius:16px;padding:10px 14px;margin:0 0 14px;font-size:14px;line-height:1.4}
   .pushc button{flex:none;min-height:44px;padding:0 16px;border-radius:14px;background:#2a0f17;color:var(--acc);font-weight:700;font-size:15px}
   </style>
   <div class="pushc hide" id="pushC" role="status"><div><b id="pushT">🔔 Active les notifications</b><small id="pushP"></small></div><button type="button" id="pushB">Activer</button></div>
+  <p class="noring hide" id="noRing" role="status"></p>
   <div class="nowW hide" id="nowW"><button class="unheard hide" id="unheardB" type="button"><span class="pb">▶</span><span id="unheardL">Écouter</span></button><div class="now hide" id="nowC"></div></div>
   <style>
   .unheard{width:100%;display:flex;align-items:center;gap:12px;background:var(--acc);color:#2a0f17;border-radius:22px;padding:14px 16px;margin:0 0 16px;text-align:left;font-weight:700;font-size:16px;animation:pop .35s ease-out}
@@ -236,7 +238,7 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
       <li>Son de Psst : <a class="chip lnk" href="bulles.ogg" download="psst-bulles.ogg">Télécharger « Bulles » 🫧</a><br>puis, dans ces mêmes réglages, <b>Son</b> → «&nbsp;+&nbsp;» ou «&nbsp;Mes sons&nbsp;» → choisis <b>psst-bulles</b>.</li>
       <li>Si les notifications arrivent en retard : Réglages Android › Applis › <b>Chrome</b> › Batterie › <b>«&nbsp;Sans restriction&nbsp;»</b>.</li>
       <li>La première fois que tu touches 🎙️, autorise le <b>micro</b>.</li>
-      <li>Quand vous avez activé les notifications tous les deux, l'appli <b>ntfy</b> ne sert plus : vous pouvez la désinstaller.</li>
+      <li id="ntfyLi">Quand vous avez activé les notifications tous les deux, l'appli <b>ntfy</b> ne sert plus : vous pouvez la désinstaller.</li>
     </ol>
     <p class="hint hide" id="testR" aria-live="polite"></p>
   </details>
@@ -275,57 +277,26 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
 .cmine{width:44px;height:44px;flex:none;border-radius:14px;background:var(--s2);font-size:20px}.cmine.on{background:var(--acc)}
 .cdel{width:36px;height:44px;flex:none;color:var(--mut);font-size:15px}
 .cempty{color:var(--mut);text-align:center;padding:18px 0;border-top:1px solid var(--s2)}
-.dcur{background:var(--s2);border-radius:18px;padding:16px;margin-top:8px;text-align:center}
-.dcur b{display:block;font-size:22px;margin:6px 0;overflow-wrap:anywhere}
-.dcur small{display:block;color:var(--mut);font-size:13.5px}
-.dfind{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;margin-top:14px}
-.pill.dok{background:var(--ok);color:#10251b}
-.dlink{color:var(--mut);text-decoration:underline;font-size:14px;min-height:44px;padding:0 4px}
-.dmag{color:var(--mut);font-size:14px;margin:14px 0 0;text-align:center}
-.dmag .dlink{min-height:0;padding:0 2px}
-.dend{text-align:center;padding:4px 0}
-.dend .e{font-size:44px;line-height:1.2}
-.dend b{display:block;font-size:19px;margin:4px 0}
-.dend p{color:var(--mut);margin:6px 0 0;overflow-wrap:anywhere}
-#drive .hint{margin:12px 0 0}
-#dBody .row .pill{padding:0 12px}#dBody>.dlink{display:block;margin:6px auto 0}#dBody .row .pill.dok{flex:2}
-#magD .hint{text-align:left;margin:0}
+textarea.in{display:block;height:auto;min-height:50px;max-height:170px;padding:13px 14px;line-height:24px;resize:none;field-sizing:content;overflow-y:auto}
+.cadd{align-items:flex-start}
 </style>
 <section id="courses" class="hide">
   <div class="card">
     <h2>🛒 Courses</h2>
     <p id="cSub">La liste est vide</p>
-    <form class="cadd" id="cForm"><input class="in" id="cIn" maxlength="200" placeholder="Ajouter (ex. lait, pain, œufs)" autocomplete="off" enterkeyhint="done"><button class="pill" aria-label="Ajouter">＋</button></form>
+    <form class="cadd" id="cForm"><textarea class="in" id="cIn" rows="1" placeholder="Ajouter (ex. lait, pain)" aria-label="Articles à ajouter" autocomplete="off" enterkeyhint="done"></textarea><button class="pill" aria-label="Ajouter">＋</button></form>
     <div id="cList"></div>
-    <div class="row"><button class="pill" id="cGo">🚗 J'y vais !</button><button class="pill" id="cDrv">📲 Drive Leclerc</button></div>
+    <div class="row"><button class="pill" id="cGo">🚗 J'y vais !</button></div>
     <div class="row"><button class="pill ghost" id="cClean">Retirer les articles faits</button><button class="pill ghost" id="cReset">Remettre à zéro</button></div>
   </div>
   <div class="row"><button class="pill ghost" id="cBack">← Retour</button></div>
 </section>
 
-<section id="drive" class="hide">
-  <div class="card">
-    <h2>📲 Drive Leclerc</h2>
-    <p id="dSub"></p>
-    <div id="dBody"></div>
-    <p class="dmag">Magasin : <b id="dMag"></b> · <button type="button" class="dlink" id="dStore">changer</button></p>
-  </div>
-  <div class="row"><button class="pill ghost" id="dBack">← Retour à la liste</button></div>
-</section>
-<dialog id="magD">
-  <h2 style="margin:0 0 8px;font-size:20px">Ton magasin Drive</h2>
-  <p class="hint">Sur leclercdrive.fr, choisis ton magasin et touche « Commencer mes courses ». Copie l'adresse de la page qui s'ouvre, puis colle-la ici.</p>
-  <a class="pill ghost dfind" href="https://www.leclercdrive.fr/" target="_blank" rel="noopener">Ouvrir leclercdrive.fr</a>
-  <input class="in" id="magIn" placeholder="Colle l'adresse ici" autocomplete="off" style="margin-top:12px">
-  <div class="row"><button type="button" class="pill ghost" id="magNo">Annuler</button><button type="button" class="pill" id="magOk">OK</button></div>
-  <button type="button" class="dlink" id="magDef">Revenir au Drive d'Argences</button>
-</dialog>
-
 <section id="taches" class="hide">
   <div class="card">
     <h2>📋 Trucs à faire</h2>
     <p id="tSub">La liste est vide</p>
-    <form class="cadd" id="tForm"><input class="in" id="tIn" maxlength="200" placeholder="Ajouter (ex. changer l'ampoule, appeler le garage)" autocomplete="off" enterkeyhint="done"><button class="pill" aria-label="Ajouter">＋</button></form>
+    <form class="cadd" id="tForm"><textarea class="in" id="tIn" rows="1" placeholder="Ajouter un truc à faire" aria-label="Truc à faire à ajouter" autocomplete="off" enterkeyhint="done"></textarea><button class="pill" aria-label="Ajouter">＋</button></form>
     <div id="tList"></div>
     <div class="row"><button class="pill ghost" id="tClean">Retirer les trucs faits</button><button class="pill ghost" id="tReset">Remettre à zéro</button></div>
   </div>
@@ -335,8 +306,10 @@ ol li{margin-bottom:8px}ol b{color:var(--ink)}
 <style>
 dialog{border:0;border-radius:24px;background:var(--s1);color:var(--ink);width:min(92vw,420px);padding:20px}
 dialog::backdrop{background:#000a}
-.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translate(-50%,calc(100% + 40px + env(safe-area-inset-bottom)));visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:99px;font-weight:600;font-size:15px;transition:transform .3s,visibility .3s;z-index:9;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35}
-.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast{position:fixed;inset:auto;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);margin:0;border:0;height:auto;overflow:visible;transform:translate(-50%,calc(100% + 40px + env(safe-area-inset-bottom)));visibility:hidden;background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:24px;font-weight:600;font-size:15px;transition:transform .3s,visibility .3s;z-index:70;pointer-events:none;width:max-content;max-width:calc(100vw - 32px);text-align:center;line-height:1.35;text-wrap:balance;box-shadow:0 6px 24px #0007}
+.toast.on{transform:translate(-50%,0);visibility:visible;animation:tin .25s ease-out}
+.undo:not(.hide)~.toast{bottom:calc(env(safe-area-inset-bottom) + 96px)}
+@keyframes tin{from{transform:translate(-50%,24px);opacity:0}}
 .burst{position:fixed;pointer-events:none;font-size:22px;animation:up 1s ease-out forwards;z-index:8}
 @keyframes up{to{transform:translateY(-120px) scale(1.4);opacity:0}}
 </style>
@@ -359,7 +332,7 @@ dialog::backdrop{background:#000a}
 <dialog id="otherD">
   <form id="otherF">
     <h2 style="margin:0;font-size:20px" id="oH">Une autre envie ?</h2>
-    <label for="oT">Ta demande</label><input class="in" id="oT" maxlength="60" placeholder="ex. Tu me fais couler un bain ?" autocomplete="off">
+    <label for="oT">Ta demande</label><input class="in" id="oT" maxlength="200" placeholder="ex. Tu me fais couler un bain ?" autocomplete="off">
     <label>Choisis un emoji</label><div class="etabs" id="etabs"></div><div class="emos" id="emos"></div>
     <div class="ecust"><input class="in" id="oE" maxlength="16" autocomplete="off" aria-label="Autre emoji"><span>ou tape n'importe quel emoji avec ton clavier</span></div>
     <label class="chk" id="oKL"><input type="checkbox" id="oK"> <span>L'ajouter comme bouton, pour nous deux</span></label>
@@ -438,20 +411,23 @@ dialog::backdrop{background:#000a}
     <li data-v="3"><b>🔒 Photos et vocaux chiffrés</b> avec votre code secret : un fichier récupéré seul reste illisible. Les petits mots, statuts et listes passent, eux, en clair par le serveur, comme un SMS.</li>
     <li data-v="5"><b>🔔 Psst sonne tout seul</b> : plus besoin de l'appli ntfy. Touche «&nbsp;Activer&nbsp;» dans le bandeau rose et accepte. Quand vous l'avez fait tous les deux, vous pouvez désinstaller ntfy.</li>
     <li data-v="5"><b>📷 Photos et vocaux</b> restent maintenant 8 jours, au lieu de 3 heures.</li>
-    <li data-v="6"><b>📲 Drive Leclerc</b> : dans 🛒 Courses, le bouton « Drive Leclerc » passe la liste article par article. 🔎 ouvre la recherche sur le Drive d'Argences, ✓ coche l'article dans la liste.</li>
+    <li data-v="7"><b>🔄 Psst se met à jour tout seul</b> : plus besoin de le fermer et de le rouvrir.</li>
+    <li data-v="7"><b>🛒 Des listes plus longues</b> : tu peux aussi y coller une liste entière, un article par ligne. Dans 📋, une virgule ne coupe plus ta phrase en deux.</li>
+    <li data-v="7"><b>⏳ Réseau lent ?</b> Ton message s'affiche tout de suite et part dès que possible, même si tu fermes Psst.</li>
+    <li data-v="7"><b>🔕 Un vocal envoyé en silence</b> ne se lance plus tout seul : il attend que l'autre touche ▶.</li>
     <li data-v="4"><b>📋 Trucs à faire</b> : une liste commune, comme les courses. C'est le bouton 📋 en haut.</li>
   </ul>
   <div class="row"><button type="button" class="pill" id="newsOk">C'est noté 👍</button></div>
 </dialog>
 <style>
-.undo{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);width:min(440px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:60;box-shadow:0 10px 30px #0008;animation:pop .25s ease-out}
+.undo{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 22px);transform:translateX(-50%);width:min(440px,calc(100vw - 24px));background:var(--ink);color:var(--bg);border-radius:18px;padding:8px 8px 8px 16px;display:flex;align-items:center;gap:10px;z-index:60;box-shadow:0 10px 30px #0008;animation:pop .25s ease-out}
 .undo>div{flex:1;min-width:0}
 .undo b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .undo small{display:block;font-size:12.5px;opacity:.7}
 .undo button{flex:none;min-height:44px;padding:0 16px;border-radius:14px;background:var(--acc);color:#2a0f17;font-weight:700;font-size:15px}
 </style>
 <div class="undo hide" id="undoB" role="status"><div><b id="undoT"></b><small id="undoN"></small></div><button type="button" id="undoX">Annuler</button></div>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status" popover="manual"></div>
 </div>
 
 <script>
@@ -512,8 +488,7 @@ const RBY=new Map(Object.entries(RSETS).map(([t,v])=>[nTxt(t),v]));
 const has=(t,l)=>new RegExp('(?:^|[ \'])(?:'+l+')(?=$|[ \'])').test(t);
 function rsetFor(b){ // les réponses suivent le texte du bouton (renommé, il change de réponses) ; sinon, on devine le genre de message
  const t=nTxt(b.t);if(RBY.has(t))return RBY.get(t);
- if(/^je (pars faire les courses|fais le drive)/.test(t))return RSHOP;
- if(/^commande drive passée/.test(t))return RGIVE;
+ if(/^je pars faire les courses/.test(t))return RSHOP;
  if(has(t,'r?appelle moi'))return RSETS['Appelle-moi.'];
  if(/^merci( |$)/.test(t))return RTHX;
  if(has(t,'je t\'aime|t\'aime|bisous?|câlins?|calins?|tu me manques|pense à toi|pense a toi'))return RLOVE;
@@ -530,6 +505,10 @@ function actRp(m){ // les réponses choisies par l'expéditeur, lues dans les bo
 function repliesOf(m){return m.rp||actRp(m)||REPLIES}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* en français, « ? », « ! » et « : » ne doivent pas se retrouver seuls à la ligne : espace insécable, à l'affichage seulement */
+const nb=s=>String(s).replace(/ +([?!:;»])/g,'\u00a0$1').replace(/« +/g,'«\u00a0');
+const escT=s=>esc(nb(s));
+{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);while(w.nextNode()){const n=w.currentNode;if(!/^(STYLE|SCRIPT)$/.test(n.parentNode.nodeName)&&/ [?!:;»]|« /.test(n.data))n.data=nb(n.data)}}
 const ls={get(k,d){try{const v=localStorage.getItem('psst.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('psst.'+k,JSON.stringify(v))}catch(e){}}};
 let cfg=ls.get('cfg',null), btns=[], editing=false, feed=[], cool={};
 
@@ -539,9 +518,11 @@ const rnd=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789',r=new Uint8Array(n);cry
 const inbox=r=>'psst-'+cfg.code+'-'+r;
 const myIn=()=>inbox(cfg.role), paIn=()=>inbox(cfg.role==='a'?'b':'a');
 
-function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+function toast(t){const e=$('toast');e.textContent=nb(t);
+ if(e.showPopover)try{if(e.matches(':popover-open'))e.hidePopover();e.showPopover()}catch(x){} // au premier plan, même quand une fenêtre est ouverte
+ e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>{e.classList.remove('on');if(e.hidePopover)toast.t=setTimeout(()=>{try{e.hidePopover()}catch(x){}},350)},Math.min(6000,Math.max(2200,1400+45*e.textContent.length)))}
 function burst(x,y,ch){for(let i=0;i<6;i++){const s=document.createElement('span');s.className='burst';s.textContent=ch;s.style.left=(x-10+(Math.random()*60-30))+'px';s.style.top=(y-10)+'px';s.style.animationDelay=(i*60)+'ms';document.body.appendChild(s);setTimeout(()=>s.remove(),1300)}}
-function show(v){['setup','settings','app','hd','courses','taches','drive'].forEach(id=>$(id).classList.add('hide'));
+function show(v){['setup','settings','app','hd','courses','taches'].forEach(id=>$(id).classList.add('hide'));
  if(v==='app'){$('app').classList.remove('hide');$('hd').classList.remove('hide')}else $(v).classList.remove('hide');window.scrollTo(0,0)}
 
 /* ---------- setup ---------- */
@@ -568,62 +549,79 @@ function finish(code,role){
 function greet(){return 'Hello'}
 function render(){
  $('hello').textContent=greet()+' '+cfg.me;
- $('sub').textContent=(cfg.set==='give'?'Un petit mot pour ':'Une envie pour ')+cfg.pa+' ?';
+ $('sub').textContent=nb((cfg.set==='give'?'Un petit mot pour ':'Une envie pour ')+cfg.pa+' ?');
  $('cats').className=(editing?'editing ':'')+(ls.get('big',false)?'':'compact');btns=bList();
  if(!editing){const top=topUsed(6).filter(k=>{const b=btns.find(b=>b.k===k);return !pinRank(b)&&!headRank(b)}).slice(0,4);if(top.length)btns=top.map(k=>btns.find(b=>b.k===k)).concat(btns.filter(b=>!top.includes(b.k)))}
  btns=btns.filter(b=>headRank(b)).sort((x,y)=>headRank(x)-headRank(y)).concat(btns.filter(b=>!pinRank(b)&&!headRank(b)),btns.filter(b=>pinRank(b)).sort((x,y)=>pinRank(x)-pinRank(y))); // café et thé toujours en tête, « Appelle-moi » et « Je t'ai envoyé un message » toujours en bas
- $('cats').innerHTML=`<div class="grid">${btns.map((b,i)=>`<button class="tile" data-i="${i}"><span class="e">${esc(b.e)}</span><span class="t">${esc(b.t)}</span><span class="x" data-del="${i}" aria-label="Supprimer">✕</span></button>`).join('')}
+ $('cats').innerHTML=`<div class="grid">${btns.map((b,i)=>`<button class="tile" data-i="${i}"><span class="e">${esc(b.e)}</span><span class="t">${escT(b.t)}</span><span class="x" data-del="${i}" aria-label="Supprimer">✕</span></button>`).join('')}
   <button class="tile other" id="otherB"><span class="e">✨</span><span class="t">Autre…</span></button></div>`
-  +(editing?'<p class="hint">Touche un bouton pour le modifier, ou ✕ pour le retirer. Les changements valent pour vous deux. Pour en créer un : « Autre… » puis « L\'ajouter comme bouton ». Touche ✓ en haut pour terminer.</p>':'');
+  +(editing?'<p class="hint">Touche un bouton pour le modifier, ou ✕ pour le retirer. Les changements valent pour vous deux. Pour en créer un\u00a0: «\u00a0Autre…\u00a0» puis «\u00a0L\'ajouter comme bouton\u00a0». Touche ✓ en haut pour terminer.</p>':'');
 }
 
 function appURL(){return location.origin+location.pathname}
 function isNight(){const h=new Date().getHours();return cfg.night&&(h>=23||h<7)}
 function replyActions(set){const body=t=>JSON.stringify({topic:myIn(),title:cfg.pa+' ✅',message:t,tags:['reply'],click:appURL()});
  return (set||REPLIES).map(([l,t])=>({action:'http',label:l,url:API+'/v2/pub',method:'POST',headers:{'Content-Type':'application/json'},body:body(t),clear:true}))}
-async function deliver(body){ // 'sent' | 'queued' | 'refused'
- if(outbox.length){await flush(true);if(outbox.length){queueMsg(body);return 'queued'}} // garde l'ordre
- try{const r=await post(body);try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m))}catch(x){}return 'sent'}
- catch(e){if(e.status&&e.status<500&&e.status!==429)return 'refused';queueMsg(body);return 'queued'}
-}
+function deliver(body){ // le message est d'abord noté sur le téléphone, puis envoyé : il s'affiche tout de suite et rien ne se perd si Psst se ferme entre-temps
+ const q={lid:'local-'+rnd(6),body,t:Date.now()};outbox.push(q);obSave();renderFeed();
+ const slow=setTimeout(()=>{if(!q.st&&!q.cancel&&!undo)toast('Envoi en cours… ⏳')},1500);
+ q.p=flushTxt(true).then(()=>{clearTimeout(slow);return q}); // q.st : 'sent', 'refused', 'cancel', ou rien s'il attend le réseau
+ return q}
 /* état de la liaison avec le serveur : 'ok', 'off' (injoignable : pas de réseau), 'slow' (ne répond pas) ou 'limit' (quota gratuit du jour atteint) */
 let netS='ok';
-async function nf(u,o,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||20000);let r; // le relais peut réessayer jusqu'à 15 s
+async function nf(u,o,ms){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms||12000);let r;
  try{r=await fetch(u,Object.assign({signal:ac.signal},o))}catch(e){netMark(ac.signal.aborted?'slow':'off');throw e}finally{clearTimeout(tm)}
  netMark(r.status===429?'limit':r.status>=500?'slow':r.ok?'ok':netS);return r}
 function netMark(s){if(s!==netS){netS=s;liveRender()}}
 function liveRender(){$('live').innerHTML=netS==='off'?'<i class="dot"></i>pas de réseau':netS==='limit'?'<i class="dot"></i>serveur saturé':netS==='slow'?'<i class="dot"></i>serveur injoignable':Date.now()-syncOk<45000?'<i class="dot on"></i>en direct':'<i class="dot"></i>connexion…'}
 const later=ms=>netS==='limit'?120000:netS==='slow'?60000:ms; // le serveur peine : on espace les essais
 const qTxt=what=>netS==='limit'?'Le serveur de Psst est saturé pour aujourd\'hui : '+what+' plus tard ⏳':netS==='slow'?'Le serveur de Psst ne répond pas : '+what+' plus tard ⏳':'Pas de réseau : '+what+' dès son retour ⏳';
-async function send(b,el,ev,silent){
- const key=b.e+b.t;if(cool[key]&&Date.now()-cool[key]<4000){toast('Déjà envoyé, patience 😉');return}
+function send(b,el,ev,silent,undoable=true){ // rend null si l'envoi n'a pas lieu, sinon une promesse : vrai si le serveur l'a pris (ou le prendra), faux s'il l'a refusé
+ const key=b.e+b.t,title=cfg.me+' '+b.e;
+ if(outbox.some(q=>!q.cancel&&q.body.message===b.t&&q.body.title===title)){toast('Ce message attend déjà de partir ⏳');return null}
+ if(cool[key]&&Date.now()-cool[key]<4000){toast('Déjà envoyé, patience 😉');return null}
  cool[key]=Date.now();
  const quiet=isNight()||!!silent,sid='s'+rnd(12);
- const r=await deliver({topic:paIn(),title:cfg.me+' '+b.e,message:b.t,priority:quiet?2:4,tags:['psst'],click:appURL(),actions:replyActions(rsetFor(b)),sequence_id:sid});
- lastSend={sid,e:b.e,txt:b.t,k:b.k,t:Date.now()};
- if(r==='refused'){cool[key]=0;toast('Le serveur a refusé l\'envoi, réessaie plus tard');return false}
+ const q=deliver({topic:paIn(),title,message:b.t,priority:quiet?2:4,tags:['psst'],click:appURL(),actions:replyActions(rsetFor(b)),sequence_id:sid});
+ lastSend={sid,e:b.e,txt:b.t,k:b.k,t:Date.now(),q,quiet};
  if(el){el.classList.add('sent');setTimeout(()=>el.classList.remove('sent'),3000)}if(ev)burst(ev.clientX,ev.clientY,'💗');if(navigator.vibrate)navigator.vibrate(30);
- toast(r==='queued'?qTxt('envoi automatique'):quiet?'Envoyé en silence 🔕':'Envoyé 💌');return true
+ if(undoable)undoOffer();
+ return q.p.then(()=>{
+  const bar=undo&&undo.x.q===q;if(bar)undoShow();
+  if(q.st==='refused'){cool[key]=0;if(bar)undoEnd();if(el)el.classList.remove('sent');toast('Le serveur a refusé l\'envoi, réessaie plus tard');return false}
+  if(q.st==='cancel'||q.cancel)return true;
+  if(q.st!=='sent')toast(qTxt('envoi automatique'));
+  else if(q.m&&q.m.phones===0)toast('Envoyé, mais Psst ne peut pas faire sonner le téléphone de '+cfg.pa+' 🔕');
+  else if(!bar)toast(quiet?'Envoyé en silence 🔕':'Envoyé 💌');
+  return true})
 }
-/* le message part tout de suite ; « Annuler » pendant 3 s le retire aussi chez l'autre */
+/* « Annuler » pendant 3 s : le message est retiré aussi chez l'autre */
 let lastSend=null,undo=null;
-function undoOffer(b){const x=lastSend;if(!x||x.t<Date.now()-2000)return;clearInterval(undo&&undo.timer);
+function undoOffer(){const x=lastSend;if(!x)return;clearInterval(undo&&undo.timer);
  undo={x,n:3,timer:setInterval(()=>{if(!undo)return;undo.n--;if(undo.n<=0)undoEnd();else undoShow()},1000)};undoShow()}
-function undoShow(){$('undoT').textContent=undo.x.e+' '+undo.x.txt;$('undoN').textContent='Envoyé · annulable '+undo.n+' s';$('undoB').classList.remove('hide')}
+function undoShow(){const x=undo.x;$('undoT').textContent=nb(x.e+' '+x.txt);$('undoN').textContent=(x.q.st==='sent'?(x.quiet?'Envoyé en silence 🔕':'Envoyé'):x.q.sending?'Envoi…':'En attente du réseau')+' · annulable '+undo.n+' s';$('undoB').classList.remove('hide')}
 function undoEnd(){if(undo)clearInterval(undo.timer);undo=null;$('undoB').classList.add('hide')}
 $('undoX').onclick=()=>{if(!undo)return;const x=undo.x;undoEnd();unsend(x)};
 const delTopic=()=>'psst-'+cfg.code+'-retrait';
 function goneAdd(sid){if(sid)ls.set('gone',ls.get('gone',[]).filter(s=>s!==sid).concat(sid).slice(-100))}
 function goneHas(m){const g=ls.get('gone',[]);return !!m&&!!(m.sequence_id||m.sid)&&g.includes(m.sequence_id||m.sid)}
 function dropSid(sid){const n=feed.length;feed=feed.filter(m=>(m.sid||m.sequence_id)!==sid);if(feed.length!==n){saveFeed();renderFeed()}}
-async function unsend(x){
- goneAdd(x.sid);dropSid(x.sid);
+function unsend(x){
+ const q=x.q;cool[x.e+x.txt]=0;goneAdd(x.sid);dropSid(x.sid);
  const u=ls.get('use',[]);if(x.k&&u[u.length-1]===x.k){u.pop();ls.set('use',u)}
- const i=outbox.findIndex(q=>q.body.sequence_id===x.sid);
- if(i>=0){outbox.splice(i,1);ls.set('outbox',outbox);renderFeed();toast('Message annulé ↩️');return} // il n'était pas encore parti
- let ok=true;
- try{const r=await nf(API+'/v2/del',{method:'POST',body:JSON.stringify({topic:paIn(),sid:x.sid})});if(!r.ok)ok=false}catch(e){ok=false} // retire le message chez l'autre : notification et historique
- toast(ok?'Message retiré ↩️':'Pas de réseau : impossible de le retirer chez '+cfg.pa)}
+ if(outbox.includes(q)){
+  q.cancel=1;if(q.sending){obSave();renderFeed();toast('Message annulé ↩️');return} // en train de partir : flushTxt le retirera juste après
+  obDrop(q);renderFeed();toast('Message annulé ↩️');
+  if(q.tr)delAdd(paIn(),x.sid);return} // un essai a échoué : par prudence, on le retire aussi du serveur
+ delAdd(paIn(),x.sid).then(ok=>toast(ok?'Message retiré ↩️':'Pas de réseau : il sera retiré chez '+cfg.pa+' dès son retour'))}
+/* retraits à faire chez l'autre : gardés jusqu'à ce que le serveur les ait pris */
+let dels=ls.get('dels',[]),delP=null;
+function delAdd(topic,sid){dels.push({topic,sid,t:Date.now()});ls.set('dels',dels);return flushDel()}
+function flushDel(){if(delP)return delP.then(ok=>dels.length&&ok?flushDel():ok);if(!dels.length)return Promise.resolve(true);
+ return delP=(async()=>{try{while(dels.length){const d=dels[0];
+   if(Date.now()-d.t<864e5){const r=await nf(API+'/v2/del',{method:'POST',body:JSON.stringify({topic:d.topic,sid:d.sid})});if(!r.ok&&(r.status>=500||r.status===429))throw r.status}
+   dels.shift();ls.set('dels',dels)}return true}
+  catch(e){schedFlush();return false}finally{delP=null}})()}
 function dRemote(m){ // un message retiré par l'autre (ou, avant décembre 2026, annoncé sur le sujet « retrait »)
  if(!m)return false;
  if(m.event==='message_delete'){goneAdd(m.sequence_id);dropSid(m.sequence_id);return true}
@@ -631,11 +629,10 @@ function dRemote(m){ // un message retiré par l'autre (ou, avant décembre 2026
  try{const o=JSON.parse(m.message);if(o&&o.v===1&&o.sid){goneAdd(o.sid);dropSid(o.sid)}}catch(e){}
  return true}
 
-async function quickReply(t){
- $('nowC').querySelectorAll('[data-r]').forEach(b=>b.disabled=true);
- const r=await deliver({topic:paIn(),title:cfg.me+' ✅',message:t,priority:isNight()?2:3,tags:['reply'],click:appURL()});
- toast(r==='refused'?'Le serveur a refusé l\'envoi, réessaie plus tard':r==='queued'?qTxt('envoi automatique'):'Réponse envoyée ✅');
- if(r!=='refused'&&navigator.vibrate)navigator.vibrate(30);renderFeed()
+function quickReply(t){
+ const q=deliver({topic:paIn(),title:cfg.me+' ✅',message:t,priority:isNight()?2:3,tags:['reply'],click:appURL(),sequence_id:'r'+rnd(12)});
+ if(navigator.vibrate)navigator.vibrate(30);
+ return q.p.then(()=>toast(q.st==='refused'?'Le serveur a refusé l\'envoi, réessaie plus tard':q.st==='sent'?'Réponse envoyée ✅':qTxt('envoi automatique')))
 }
 
 /* ---------- feed (gardé 7 jours sur le téléphone) ---------- */
@@ -647,6 +644,7 @@ function addMsg(m,quiet){
  if(m.event!=='message'||!m.id||feed.some(f=>f.id===m.id)||goneHas(m))return;
  if(m.sequence_id){if(feed.some(f=>f.sid===m.sequence_id&&f.topic===m.topic))return;m.sid=m.sequence_id} // un envoi doublé par une relance du relais n'apparaît qu'une fois
  if(m.topic!==myIn()&&m.topic!==paIn())return;
+ if(m.sid&&m.topic===paIn())qArrived(m.sid);
  if(m.time<=ls.get('cleared',0))return;
  if(!m.rp){const rp=actRp(m);if(rp)m.rp=rp}
  feed.push(m);prune();saveFeed();if(!quiet)renderFeed();
@@ -665,23 +663,32 @@ function mSrc(m){const k=mKey(m);return kept.get(k)||dec.get(k)||(isEnc(m)?'':k)
 function isEnc(m){return (m.tags||[]).includes('enc')}
 /* photos et vocaux chiffrés avec une clé tirée du code secret : un fichier récupéré seul est illisible.
    Ce n'est pas du bout-en-bout : le code figure dans les noms de sujets que le serveur voit passer. */
-const dec=new Map(),decing=new Map(),decFail=new Set();let mkP=null;
+const dec=new Map(),decing=new Map(),decFail=new Set(),decWait=new Set();let mkP=null; // decFail : vraiment expiré ou illisible ; decWait : pas de réseau, on réessaiera
 function mediaKey(){return mkP=mkP||crypto.subtle.digest('SHA-256',new TextEncoder().encode('psst-media:'+cfg.code)).then(h=>crypto.subtle.importKey('raw',h,'AES-GCM',false,['encrypt','decrypt']))}
 async function seal(blob){const iv=crypto.getRandomValues(new Uint8Array(12)),mt=new TextEncoder().encode(blob.type||'application/octet-stream'),d=new Uint8Array(await blob.arrayBuffer()),p=new Uint8Array(1+mt.length+d.length);
  p[0]=mt.length;p.set(mt,1);p.set(d,1+mt.length);return new Blob([iv,await crypto.subtle.encrypt({name:'AES-GCM',iv},await mediaKey(),p)],{type:'application/octet-stream'})}
 async function unseal(blob){const b=new Uint8Array(await blob.arrayBuffer()),p=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await mediaKey(),b.slice(12)));
  return new Blob([p.slice(1+p[0])],{type:new TextDecoder().decode(p.slice(1,1+p[0]))})}
-async function fetchPlain(m){const r=await fetch(mKey(m));if(!r.ok)throw new Error(r.status);const b=await r.blob();return isEnc(m)?unseal(b):b}
+/* photos et vocaux voyagent en texte (base64) : le serveur gratuit a très peu de temps de calcul, et ranger des octets lui en prend beaucoup */
+const toB64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(r.result.slice(r.result.indexOf(',')+1));r.onerror=()=>ko(r.error);r.readAsDataURL(b)});
+const fromB64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);return new Blob([u])};
+async function fetchPlain(m){const k=mKey(m),r=await nf(k+(k.includes('/v2/file/')?'?b64=1':''),{},60000);if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}
+ const b=/^text\/plain/.test(r.headers.get('Content-Type')||'')?fromB64(await r.text()):await r.blob();return isEnc(m)?unseal(b):b}
+const gone=e=>!!e&&(e.name==='OperationError'||(e.status>=400&&e.status<500&&e.status!==429)); // le fichier n'est plus là (ou illisible) ; sinon c'est le réseau
 function mediaURL(m){const k=mKey(m);if(kept.has(k))return Promise.resolve(kept.get(k));if(dec.has(k))return Promise.resolve(dec.get(k));if(!isEnc(m))return Promise.resolve(k);
- if(!decing.has(k))decing.set(k,fetchPlain(m).then(b=>{const u=URL.createObjectURL(b);dec.set(k,u);return u}).catch(e=>{decFail.add(k);throw e}).finally(()=>decing.delete(k)));
+ if(!decing.has(k))decing.set(k,fetchPlain(m).then(b=>{const u=URL.createObjectURL(b);dec.set(k,u);return u}).catch(e=>{(gone(e)?decFail:decWait).add(k);throw e}).finally(()=>decing.delete(k)));
  return decing.get(k)}
-function wantDec(m){const k=mKey(m);if(!k||dec.has(k)||kept.has(k)||decing.has(k)||decFail.has(k)||!isEnc(m)||!mAlive(m))return;mediaURL(m).then(()=>renderFeed(),()=>renderFeed())}
+function wantDec(m){const k=mKey(m);if(!k||dec.has(k)||kept.has(k)||decing.has(k)||decFail.has(k)||decWait.has(k)||!isEnc(m)||!mAlive(m))return;mediaURL(m).then(()=>renderFeed(),()=>renderFeed())}
 function keepUI(m){const k=mKey(m);if(m.pending||!k||kept.has(k)||keepMode()!=='ask'||ls.get('noKeep',[]).includes(k)||!mAlive(m))return '';
  return `<div class="keep">💾 Garder sur ce téléphone ?<button type="button" data-keep="${esc(k)}">Oui</button><button type="button" data-nokeep="${esc(k)}">Non</button></div>`}
 function feedItems(){
- return feed.concat(outbox.map(q=>({id:q.lid,topic:paIn(),title:q.body.title,message:q.body.message,tags:q.body.tags,time:Math.floor(q.t/1000),pending:1})),
-  voiceQ.map(v=>v.kind==='photo'?{id:'lv'+v.t,topic:paIn(),title:cfg.me+' 📷',message:v.cap||'Photo',tags:['photo'],time:Math.floor(v.t/1000),pending:1,local:v.url}
-   :{id:'lv'+v.t,topic:paIn(),title:cfg.me+' 🎙️',message:'Message vocal ('+v.s+' s)',tags:['voice'],time:Math.floor(v.t/1000),pending:1})).sort((a,b)=>a.time-b.time)}
+ const inn=new Set(feed.map(m=>m.sid)); // déjà revenu par le serveur : une seule bulle
+ return feed.concat(outbox.filter(q=>!q.cancel&&!inn.has(q.body.sequence_id)).map(q=>({id:q.lid,topic:paIn(),title:q.body.title,message:q.body.message,tags:q.body.tags,time:Math.floor(q.t/1000),pending:q.sending?2:1})),
+  voiceQ.filter(v=>!inn.has(v.sid)).map(v=>v.kind==='photo'?{id:'lv'+v.t,topic:paIn(),title:cfg.me+' 📷',message:v.cap||'Photo',tags:['photo'],time:Math.floor(v.t/1000),pending:v.sending?2:1,local:v.url}
+   :{id:'lv'+v.t,topic:paIn(),title:cfg.me+' 🎙️',message:'Message vocal ('+v.s+' s)',tags:['voice'],time:Math.floor(v.t/1000),pending:v.sending?2:1})).sort((a,b)=>a.time-b.time)}
+const pTxt=m=>m.pending===2?'⏳ Envoi…':'⏳ En attente d\'envoi';
+let nowH='',feedH=''; // on ne redessine que ce qui a changé
+function nowSet(cls,id,h){const c=$('nowC');c.className=cls;c.dataset.id=id;if(h!==nowH){nowH=h;c.innerHTML=h}}
 function seenTime(){return Math.max(seenBy,0,...feed.filter(m=>m.topic===myIn()&&(m.tags||[]).includes('reply')).map(m=>m.time))}
 function ago(t){const s=nowS()-t;return s<60?'à l\'instant':s<3600?'il y a '+Math.floor(s/60)+' min':when(t)}
 function renderNow(items){ // la bulle du moment : le dernier échange, en haut
@@ -689,32 +696,29 @@ function renderNow(items){ // la bulle du moment : le dernier échange, en haut
  if(!L||L.time<nowS()-6*3600||L.id===ls.get('nowX','')){c.classList.add('hide');c.dataset.id='';nowWrap();return}
  const mine=L.topic===paIn(),rep=(L.tags||[]).includes('reply'),vo=isVoice(L),ph=isPhoto(L);
  if(vo&&!mine&&unheard().some(u=>u.id===L.id)){ // le vocal est déjà annoncé juste au-dessus : seulement les réponses
-  nowRp=repliesOf(L);c.className='now them';c.dataset.id=L.id;c.innerHTML=qrHTML();nowWrap();return}
+  nowRp=repliesOf(L);nowSet('now them',L.id,qrHTML());nowWrap();return}
  const te=((L.title||'').match(/^\S+\s+(.+)$/)||[])[1]||'';
  let body;
  if(vo){const k=mKey(L);body=(mAlive(L)?`<button class="play" type="button" data-src="${esc(k)}" aria-label="Écouter">${playing===k?'❚❚':'▶'}</button>`:'<span class="em">🎙️</span>')+`<span>${esc((L.message||'Message vocal').replace(/^Message vocal/,'Vocal'))}</span>`}
- else if(ph){const src=L.pending?L.local:mSrc(L),ok=(L.pending||mAlive(L))&&src;if(!src&&!L.pending)wantDec(L);body=(ok?`<button class="ph mini" type="button" data-ph="${esc(L.pending?'':mKey(L))}"><img src="${esc(src)}" alt="Photo"></button>`:'<span class="em">📷</span>')+`<span>${esc(L.message&&L.message!=='Photo'?L.message:'Photo')}</span>`}
- else body=(te?`<span class="em">${esc(te)}</span>`:'')+`<span>${esc(L.message||'')}</span>`;
- const st=mine?(L.pending?' · ⏳ En attente d\'envoi':L.time<=seenTime()?' · Vu ✓✓':' · Envoyé ✓'):'';
- c.className='now '+(mine?'me':'them');c.dataset.id=L.id;
- c.innerHTML=`<div class="nt">${body}<button class="nx" type="button" aria-label="Masquer">✕</button></div><small>${mine?'Toi':esc((L.title||'').replace(/\s.*$/,'')||cfg.pa)} · ${esc(ago(L.time))}${rep?' · réponse':''}${st}</small>`
-  +(!mine&&!rep?(nowRp=repliesOf(L),qrHTML()):'');
+ else if(ph){const src=L.pending?L.local:mSrc(L),ok=(L.pending||mAlive(L))&&src;if(!src&&!L.pending)wantDec(L);body=(ok?`<button class="ph mini" type="button" data-ph="${esc(L.pending?'':mKey(L))}"><img src="${esc(src)}" alt="Photo"></button>`:'<span class="em">📷</span>')+`<span>${escT(L.message&&L.message!=='Photo'?L.message:'Photo')}</span>`}
+ else body=(te?`<span class="em">${esc(te)}</span>`:'')+`<span>${escT(L.message||'')}</span>`;
+ const st=mine?(L.pending?' · '+pTxt(L):L.time<=seenTime()?' · Vu ✓✓':' · Envoyé ✓'):'';
+ if(!mine&&!rep)nowRp=repliesOf(L);
+ nowSet('now '+(mine?'me':'them'),L.id,`<div class="nt">${body}<button class="nx" type="button" aria-label="Masquer">✕</button></div><small>${mine?'Toi':esc((L.title||'').replace(/\s.*$/,'')||cfg.pa)} · ${esc(ago(L.time))}${rep?' · réponse':''}${st}</small>`+(!mine&&!rep?qrHTML():''));
  nowWrap();
 }
 let nowRp=REPLIES;
-function qrHTML(){return `<div class="qr">${nowRp.map(([l],i)=>`<button type="button" data-r="${i}">${esc(l)}</button>`).join('')}<button type="button" class="qw" aria-label="Répondre autre chose">✍️</button></div>`}
+function qrHTML(){return `<div class="qr">${nowRp.map(([l],i)=>`<button type="button" data-r="${i}">${escT(l)}</button>`).join('')}<button type="button" class="qw" aria-label="Répondre autre chose">✍️</button></div>`}
 function nowWrap(){const u=!$('unheardB').classList.contains('hide'),c=$('nowC'),n=!c.classList.contains('hide');
  $('nowW').classList.toggle('hide',!u&&!n);$('nowW').classList.toggle('them',u||(n&&c.classList.contains('them')))}
 function renderFeed(){
  const items=feedItems();
  $('moreB').classList.toggle('hide',items.length<=shown);
  renderNow(items);
- if(!items.length){$('feed').innerHTML='<div class="empty">Aucun message pour l\'instant. Lance-toi 💫</div>';return}
- const seenT=seenTime();
- $('feed').innerHTML=items.slice().reverse().slice(0,shown).map(m=>{
+ const seenT=seenTime(),h=!items.length?'<div class="empty">Aucun message pour l\'instant. Lance-toi 💫</div>':items.slice().reverse().slice(0,shown).map(m=>{
   const mine=m.topic===paIn(),rep=(m.tags||[]).includes('reply');
   const who=m.title||'',vo=isVoice(m),te=(who.match(/^\S+\s+(.+)$/)||[])[1]||'';
-  const st=mine?(m.pending?' · <span class="pend">⏳ En attente d\'envoi</span>':m.time<=seenT?' · <span class="vu">Vu ✓✓</span>':' · Envoyé ✓'):'';
+  const st=mine?(m.pending?' · <span class="pend">'+pTxt(m)+'</span>':m.time<=seenT?' · <span class="vu">Vu ✓✓</span>':' · Envoyé ✓'):'';
   const meta=`<small>${mine?'Toi':esc(who.replace(/\s.*$/,'')||cfg.pa)} · ${esc(when(m.time))}${rep?' · réponse':''}${kept.has(mKey(m))?' · 💾':''}${st}</small>`;
   if(vo){
    const alive=mAlive(m),k=mKey(m);
@@ -723,13 +727,23 @@ function renderFeed(){
   }
   if(isPhoto(m)){
    const cap=m.message&&m.message!=='Photo'?m.message:'',ok=m.pending||(mAlive(m)&&!decFail.has(mKey(m))),src=m.pending?m.local:mSrc(m);if(ok&&!src)wantDec(m);
-   return `<div class="msg photo ${mine?'me':'them'}">${ok?(src?`<button class="ph" type="button" data-ph="${esc(m.pending?'':mKey(m))}"><img src="${esc(src)}" alt="Photo" loading="lazy"></button>`:'<div class="ph phl">📷</div>'):'<div class="cap">📷 Photo expirée</div>'}${cap?`<div class="cap">${esc(cap)}</div>`:''}${keepUI(m)}${meta}</div>`;
+   return `<div class="msg photo ${mine?'me':'them'}">${ok?(src?`<button class="ph" type="button" data-ph="${esc(m.pending?'':mKey(m))}"><img src="${esc(src)}" alt="Photo" loading="lazy"></button>`:'<div class="ph phl">📷</div>'+(decWait.has(mKey(m))?'<div class="cap">Pas de réseau : la photo s\'affichera à son retour</div>':'')):'<div class="cap">📷 Photo expirée</div>'}${cap?`<div class="cap">${escT(cap)}</div>`:''}${keepUI(m)}${meta}</div>`;
   }
-  return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${te?`<span class="em">${esc(te)}</span>`:''}${esc(m.message||'')}${meta}</div>`}).join('');
+  return `<div class="msg ${mine?'me':'them'}${rep?' reply':''}">${te?`<span class="em">${esc(te)}</span>`:''}${escT(m.message||'')}${meta}</div>`}).join('');
+ if(h!==feedH){feedH=h;$('feed').innerHTML=h}
 }
 const REACT={};function react(k){const now=Date.now();REACT[k]=(REACT[k]||[]).filter(x=>now-x<600000);if(REACT[k].length>=4)return false;REACT[k].push(now);return true} // garde-fou contre un ping-pong entre les deux téléphones
 /* ---------- réception : le serveur garde tout, on lui demande ce qui est nouveau ---------- */
-let cur=ls.get('cur',0),epoch=ls.get('epoch',''),syncing=null,syncT=0,syncOk=0,syncFail=0,lastAct=Date.now(),pushInfo={a:false,b:false},stateOk=false;
+let cur=ls.get('cur',0),epoch=ls.get('epoch',''),syncing=null,syncT=0,syncOk=0,syncFail=0,lastAct=Date.now(),pushInfo={a:false,b:false},pushKnown=false,lostN=0,stateOk=false;
+const atHome=()=>document.visibilityState==='visible'&&!$('app').classList.contains('hide'); // les messages sont vraiment à l'écran
+function markSeen(ms){ // « Vu » chez l'autre, et les notifications déjà lues quittent la barre du téléphone
+ if(!atHome())return;vMaybePublish();clearTimeout(markSeen.t);
+ markSeen.t=setTimeout(async()=>{if(!atHome()||!('serviceWorker' in navigator))return;
+  try{const r=await navigator.serviceWorker.getRegistration();if(r)for(const n of await r.getNotifications())if(n.data&&n.data.k==='msg'&&(feed.some(m=>m.sid===n.tag)||goneHas({sid:n.tag})))n.close()}catch(e){}},ms)}
+function goHome(){ // une notification a été touchée : on montre le message, quel que soit l'écran où Psst était resté
+ if(!cfg||!$('setup').classList.contains('hide'))return;
+ document.querySelectorAll('dialog[open]').forEach(d=>{if(d.id!=='photoD'&&!(d.id==='otherD'&&$('oT').value.trim())&&!(d.id==='replyD'&&$('rwT').value.trim()))d.close()}); // un texte commencé n'est pas perdu
+ if($('app').classList.contains('hide')){if(history.state&&history.state.v)history.back();closeSettings()}else window.scrollTo(0,0)}
 function onRemote(m,live){ // live : arrivé pendant que l'appli est ouverte (et non au rattrapage)
  if(dRemote(m))return;
  for(const L of LISTS){const r=L.remote(m);if(r){if(live&&r==='new'&&L.differs()&&react(L.o.key))L.pubSoon();return}}
@@ -737,7 +751,7 @@ function onRemote(m,live){ // live : arrivé pendant que l'appli est ouverte (et
  if(vRemote(m)||sRemote(m,!live))return;
  const fresh=!feed.some(f=>f.id===m.id);addMsg(m,!live);
  if(!live||!fresh||m.topic!==myIn())return;
- vMaybePublish();if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply'))toast(cfg.pa+' : '+m.message)}
+ markSeen(4000);if(isVoice(m))incomingVoice(m);else if((m.tags||[]).includes('reply')||!atHome())toast(cfg.pa+' : '+m.message)}
 function sync(live){ // une seule demande à la fois ; vrai si le serveur a répondu
  if(syncing)return syncing;
  return syncing=(async()=>{
@@ -745,11 +759,11 @@ function sync(live){ // une seule demande à la fois ; vrai si le serveur a rép
     const r=await nf(API+'/v2/sync?room=psst-'+cfg.code+'&since='+cur+(stateOk?'':'&state=1'));if(!r.ok)throw r.status;
     const o=await r.json();
     if(o.epoch&&o.epoch!==epoch){const reset=!!epoch;epoch=o.epoch;ls.set('epoch',epoch);if(reset&&cur){cur=0;ls.set('cur',0);continue}} // base neuve sur le serveur : on reprend depuis le début
-    if(o.push)pushInfo=o.push;
+    if(o.push){pushInfo=o.push;pushKnown=true}
     for(const m of o.events||[])try{onRemote(m,live)}catch(e){}
     stateOk=true;if(o.cursor>cur){cur=o.cursor;ls.set('cur',cur)}
     if(!o.more)break}
-   syncOk=Date.now();syncFail=0;liveRender();pushRender();return true}
+   if(syncFail)decWait.clear();syncOk=Date.now();syncFail=0;liveRender();pushRender();pushHeal();return true}
   catch(e){syncFail++;liveRender();return false}
   finally{syncing=null}})()}
 function syncLoop(ms){clearTimeout(syncT);syncT=setTimeout(async()=>{ // à l'écoute tant que l'appli est à l'écran : toutes les 4 s, 15 s si on n'y touche plus
@@ -758,12 +772,13 @@ function syncLoop(ms){clearTimeout(syncT);syncT=setTimeout(async()=>{ // à l'é
  syncLoop(ok?(+ls.get('poll',0)||(Date.now()-lastAct<300000?4000:15000)):Math.min(30000,4000*2**syncFail))},ms)}
 ['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{const idle=Date.now()-lastAct>300000;lastAct=Date.now();if((idle||syncFail)&&cfg&&!syncing)syncLoop(300)},{capture:true,passive:true})); // on touche l'appli après une pause ou une panne : on revérifie tout de suite
 async function loadFeed(){ // à l'ouverture et au retour dans l'appli : on rattrape, puis on reste à l'écoute
- if(!stateOk)sMine=false;flush();
+ if(!stateOk)sMine=false;flush();verApply();
  if(!feed.length){feed=ls.get('hist',[]);prune()}
  renderFeed();
  const ok=await sync(false);
  renderFeed();showUnheard(wantPlay);wantPlay=false;
- if(ok){LISTS.forEach(L=>L.afterSync());bAfterSync();vMaybePublish();sAfterSync()} // on ne compare qu'avec ce que le serveur a vraiment
+ if(ok){LISTS.forEach(L=>L.afterSync());bAfterSync();markSeen(1200);sAfterSync(); // on ne compare qu'avec ce que le serveur a vraiment
+  if(decWait.size){decWait.clear();renderFeed()}if(pushSt==='error'||(pushSt===''&&!pushP))pushSetup(false);verCheck()}
  syncLoop(ok?+ls.get('poll',0)||4000:Math.min(30000,4000*2**syncFail))
 }
 
@@ -782,6 +797,7 @@ function talkUI(state){const b=$('talkB');b.classList.toggle('rec',state==='rec'
 function showTime(){const s=Math.floor((Date.now()-t0)/1000);$('talkL').innerHTML=(cancelled?'Relâche pour annuler':'● 0:'+String(s).padStart(2,'0'))+'<small>'+(cancelled?'Reviens sur le bouton pour garder':'Relâche pour envoyer · glisse hors du bouton pour annuler')+'</small>'}
 async function startTalk(){
  if(!navigator.mediaDevices||!window.MediaRecorder){toast('Le micro n\'est pas disponible ici');return}
+ if(playing&&player){player.pause();playing=null;renderFeed()} // on ne s'enregistre pas par-dessus un vocal en cours de lecture
  actx();starting=true;
  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
  catch(e){starting=false;toast('Autorise le micro pour utiliser le talkie');return}
@@ -804,27 +820,28 @@ async function startTalk(){
 }
 function stopTalk(){holding=false;if(rec&&rec.state!=='inactive')rec.stop()}
 async function sendVoice(blob,dur){
- if(blob.size>1.9e6){toast('Vocal trop long');return}
- const s=Math.max(1,Math.round(dur));
- const q=new URLSearchParams({click:appURL()+'#vocal',title:cfg.me+' 🎙️',message:'Message vocal ('+s+' s)',priority:String(isNight()||voiceSilent?2:4),tags:'psst,voice,enc',filename:'psst-vocal-'+Date.now()+'.bin',actions:JSON.stringify(replyActions(RVOICE))});
- const v={q:q.toString(),blob,t:Date.now(),s};
- try{v.enc=await seal(blob)}catch(e){toast('Chiffrement impossible sur ce téléphone');talkUI('idle');return}
- $('talkL').innerHTML='Envoi…<small>&nbsp;</small>';
- try{await postVoice(v);beep('end');toast('Vocal envoyé 📻');renderFeed()}
- catch(e){
-  if(e.status&&e.status<500&&e.status!==429)toast('Le serveur a refusé le vocal, réessaie plus tard');
-  else{voiceQ.push(v);qSave(v);renderFeed();schedFlush();toast(qTxt('le vocal partira'))}}
- talkUI('idle');
+ if(blob.size>1.6e6){toast('Vocal trop long');return}
+ const s=Math.max(1,Math.round(dur)),sid='v'+rnd(12);
+ const q=new URLSearchParams({click:appURL()+'#vocal',title:cfg.me+' 🎙️',message:'Message vocal ('+s+' s)',priority:String(isNight()||voiceSilent?2:4),tags:'psst,voice,enc',filename:'psst-vocal-'+Date.now()+'.bin',actions:JSON.stringify(replyActions(RVOICE)),sequence_id:sid});
+ const v={q:q.toString(),blob,t:Date.now(),s,sid};
+ try{v.enc=await seal(blob)}catch(e){toast('Chiffrement impossible sur ce téléphone');return}
+ if(!rec)$('talkL').innerHTML='Envoi…<small>&nbsp;</small>';
+ await sendMedia(v);
+ if(v.st==='sent'){if(!rec)beep('end');toast(v.m&&v.m.phones===0?'Vocal envoyé, mais Psst ne peut pas faire sonner le téléphone de '+cfg.pa+' 🔕':'Vocal envoyé 📻')}
+ else toast(v.st==='refused'?'Le serveur a refusé le vocal, réessaie plus tard':qTxt('le vocal partira'));
+ if(!rec&&!starting)talkUI('idle');
 }
+async function sendMedia(v){voiceQ.push(v);qSave(v);renderFeed();await flushMed(true);return v} // comme les messages : d'abord gardé sur le téléphone, puis envoyé
 async function postVoice(v){
  if(!v.enc)v.enc=await seal(v.blob); // file d'attente rechargée après fermeture : on rechiffre
- const r=await nf(API+'/v2/file?topic='+paIn()+'&'+v.q,{method:'POST',body:v.enc},60000);
+ if(!v.txt)v.txt=await toB64(v.enc);
+ const r=await nf(API+'/v2/file?b64=1&topic='+paIn()+'&'+v.q+(/(^|&)sequence_id=/.test(v.q)?'':'&sequence_id='+v.sid),{method:'POST',body:v.txt},60000);
  if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}
  let m=null;try{m=await r.json();if(m&&m.id){const k=mKey(m);if(k&&!dec.has(k))dec.set(k,URL.createObjectURL(v.blob));if(keepMode()==='always')keepMedia(m,v.blob);addMsg(Object.assign({event:'message'},m),true)}}catch(e){}
  return m
 }
 function playVoice(src){
- if(!player){player=new Audio();player.onended=()=>{playing=null;renderFeed();const u=unheard();if(u.length)setTimeout(()=>{const p=playVoice(u[0].attachment.url);if(p)p.catch(()=>{})},600)}}
+ if(!player){player=new Audio();player.onended=()=>{playing=null;renderFeed();const u=unheard();if(u.length&&!rec&&!starting)setTimeout(()=>{const p=playVoice(u[0].attachment.url);if(p)p.catch(()=>{})},600)}}
  if(playing===src){player.pause();playing=null;renderFeed();return}
  const m=feed.find(x=>mKey(x)===src);playing=src;renderFeed();
  return (m?mediaURL(m):Promise.resolve(kept.get(src)||src)).then(u=>{if(playing!==src)return;player.src=u;return player.play().then(()=>markHeard(src))}).catch(e=>{playing=null;renderFeed();throw e});
@@ -841,10 +858,13 @@ function showUnheard(auto){
  if(auto&&playing!==m.attachment.url){const p=playVoice(m.attachment.url);if(p)p.catch(()=>{})}
 }
 let wantPlay=location.hash==='#vocal';
-function incomingVoice(m){
+function incomingVoice(m){ // l'appli est ouverte : le vocal se lance tout seul, sauf s'il est envoyé en silence, si on n'est pas disponible ou si on est en train de parler
  if(document.visibilityState!=='visible'||!m.attachment||!m.attachment.url)return;
- showUnheard(false);beep('in');setTimeout(()=>{const p=playVoice(m.attachment.url);if(p)p.catch(()=>toast('🎙️ Nouveau vocal de '+cfg.pa+' : touche ▶'))},300);
+ showUnheard(false);const s=stEff(ST.me);
+ if((m.priority||3)<=2||s==='busy'||s==='rest'||rec||starting||playing){toast('🎙️ Nouveau vocal de '+cfg.pa);return}
+ beep('in');setTimeout(()=>{if(rec||starting)return;const p=playVoice(m.attachment.url);if(p)p.catch(()=>toast('🎙️ Nouveau vocal de '+cfg.pa+' : touche ▶'))},300);
 }
+const noPlay=()=>toast(netS==='ok'?'Lecture impossible':'Pas de réseau : réessaie d\'écouter ce vocal à son retour');
 {const b=$('talkB');
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(rec||starting)return;
   const w=paBusy();if(w&&Date.now()>stAck){gate(()=>toast('C\'est noté : maintiens 🎙️ pour parler'));return}
@@ -854,14 +874,14 @@ function incomingVoice(m){
  b.addEventListener('pointercancel',()=>{holding=false;if(rec){cancelled=true;stopTalk()}});
  b.addEventListener('contextmenu',e=>e.preventDefault());
 }
-$('unheardB').addEventListener('click',()=>{const s=$('unheardB').dataset.src;if(s){const r=playVoice(s);if(r)r.catch(()=>toast('Lecture impossible'))}});
+$('unheardB').addEventListener('click',()=>{const s=$('unheardB').dataset.src;if(s){const r=playVoice(s);if(r)r.catch(noPlay)}});
 window.addEventListener('hashchange',()=>{if(location.hash==='#vocal'){history.replaceState(history.state,'',location.pathname);wantPlay=true;if(cfg&&!$('app').classList.contains('hide'))loadFeed()}});
-$('feed').addEventListener('click',async e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'));return}
+$('feed').addEventListener('click',async e=>{const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(noPlay);return}
  const ph=e.target.closest('[data-ph]');if(ph){if(ph.dataset.ph)openView(ph.dataset.ph);return}
- const k=e.target.closest('[data-keep]');if(k){k.disabled=true;const m=feed.find(x=>mKey(x)===k.dataset.keep);toast(m&&await keepMedia(m)?'Gardé sur ce téléphone 💾':'Impossible de le garder (déjà expiré ?)');renderFeed();return}
+ const k=e.target.closest('[data-keep]');if(k){k.disabled=true;feedH='';const m=feed.find(x=>mKey(x)===k.dataset.keep);toast(m&&await keepMedia(m)?'Gardé sur ce téléphone 💾':'Impossible de le garder (déjà expiré ?)');renderFeed();return}
  const n=e.target.closest('[data-nokeep]');if(n){ls.set('noKeep',ls.get('noKeep',[]).concat(n.dataset.nokeep).slice(-150));renderFeed()}});
 $('nowC').addEventListener('click',e=>{
- const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(()=>toast('Lecture impossible'));return}
+ const p=e.target.closest('.play');if(p){const r=playVoice(p.dataset.src);if(r)r.catch(noPlay);return}
  const ph=e.target.closest('[data-ph]');if(ph){if(ph.dataset.ph)openView(ph.dataset.ph);return}
  if(e.target.closest('.nx')){ls.set('nowX',$('nowC').dataset.id);renderFeed();return}
  const q=e.target.closest('[data-r]');if(q){if(!q.disabled)quickReply((nowRp[+q.dataset.r]||REPLIES[0])[1]);return}
@@ -918,54 +938,77 @@ function warnPick(silent){stAck=Date.now()+600000;stSilent=silent;$('warnD').clo
 $('wSilent').onclick=()=>warnPick(true);$('wLoud').onclick=()=>warnPick(false);$('wNo').onclick=()=>{warnCb=null;$('warnD').close()};
 
 /* ---------- envoi fiable : file d'attente ---------- */
-let outbox=ls.get('outbox',[]),voiceQ=[],flushing=false,flushT=0;
+let outbox=ls.get('outbox',[]),voiceQ=[],txtP=null,medP=null,flushT=0;
 async function post(body){const r=await nf(API+'/v2/pub',{method:'POST',body:JSON.stringify(body)});if(!r.ok){const e=new Error(r.status);e.status=r.status;throw e}return r}
 let holdUntil=0; // après un échec, on laisse souffler le serveur avant de renvoyer (sauf si le réseau revient)
-function queueMsg(body){outbox.push({lid:'local-'+rnd(6),body,t:Date.now()});holdUntil=Date.now()+later(15000)-500;ls.set('outbox',outbox);renderFeed();schedFlush()}
+function obSave(){ls.set('outbox',outbox.map(({lid,body,t,tr,cancel})=>({lid,body,t,tr,cancel})))}
+function obDrop(q){const i=outbox.indexOf(q);if(i>=0)outbox.splice(i,1);obSave()}
+function qArrived(sid){ // le serveur nous le renvoie : il était bien parti (sa réponse s'était perdue)
+ const q=outbox.find(q=>q.body.sequence_id===sid&&!q.sending);if(q)obDrop(q);
+ const v=voiceQ.find(v=>v.sid===sid&&!v.sending);if(v){voiceQ.splice(voiceQ.indexOf(v),1);qDel(v)}}
+const refused=e=>!!e.status&&e.status<500&&e.status!==429;
+function rest(){holdUntil=Date.now()+later(15000)-500;schedFlush()}
 function schedFlush(){clearTimeout(flushT);flushT=setTimeout(flush,later(15000))}
-async function flush(now){ // now : l'utilisateur vient d'envoyer, on tente tout de suite
- if(flushing||(!outbox.length&&!voiceQ.length)||(!now&&Date.now()<holdUntil))return;flushing=true;let n=0;
- try{
-  while(outbox.length){const q=outbox[0];
-   if(Date.now()-q.t>2*3600e3){outbox.shift();ls.set('outbox',outbox);toast('Un message en attente depuis plus de 2 h a été abandonné');continue}
-   try{const r=await post(q.body);outbox.shift();ls.set('outbox',outbox);n++;try{const m=await r.json();if(m&&m.id)addMsg(Object.assign({event:'message'},m),true)}catch(x){}}
-   catch(e){if(e.status&&e.status<500&&e.status!==429){outbox.shift();ls.set('outbox',outbox);continue}break}}
-  while(voiceQ.length){const v=voiceQ[0];
-   if(Date.now()-v.t>2*3600e3){voiceQ.shift();qDel(v);toast(v.kind==='photo'?'Une photo en attente depuis plus de 2 h a été abandonnée':'Un vocal en attente depuis plus de 2 h a été abandonné');continue}
-   try{await postVoice(v);voiceQ.shift();qDel(v);n++}catch(e){if(e.status&&e.status<500&&e.status!==429){voiceQ.shift();qDel(v);continue}break}}
- }finally{flushing=false;renderFeed();if(n)toast(n>1?n+' messages en attente envoyés ✓':'Message en attente envoyé ✓');if(outbox.length||voiceQ.length){holdUntil=Date.now()+later(15000)-500;schedFlush()}}}
+function flush(now){return Promise.all([flushTxt(now===true),flushMed(now===true),flushDel()])}
+function flushTxt(now){ // now : l'utilisateur vient d'envoyer, on tente tout de suite
+ if(txtP)return txtP;if(!outbox.length||(!now&&Date.now()<holdUntil))return Promise.resolve();
+ return txtP=(async()=>{let n=0;
+  try{while(outbox.length){const q=outbox[0];
+   if(q.cancel){obDrop(q);delAdd(q.body.topic,q.body.sequence_id);continue} // annulé juste avant une fermeture
+   if(Date.now()-q.t>2*3600e3){obDrop(q);toast('Un message en attente depuis plus de 2 h a été abandonné');continue}
+   const late=q.tr||Date.now()-q.t>15000;q.sending=true;q.tr=(q.tr||0)+1;obSave();renderFeed();
+   try{const r=await post(q.body);let m=null;try{m=await r.json()}catch(x){}
+    q.sending=false;obDrop(q);
+    if(q.cancel){q.st='cancel';delAdd(q.body.topic,q.body.sequence_id);continue}
+    q.st='sent';q.m=m;if(late)n++;if(m&&m.id)addMsg(Object.assign({event:'message'},m),true)}
+   catch(e){q.sending=false;
+    if(q.cancel){q.st='cancel';obDrop(q);delAdd(q.body.topic,q.body.sequence_id);continue}
+    if(refused(e)){q.st='refused';obDrop(q);continue}
+    break}}
+  }finally{txtP=null;renderFeed();if(n)toast(n>1?n+' messages en attente envoyés ✓':'Message en attente envoyé ✓');if(outbox.length)rest()}})()}
+function flushMed(now){
+ if(medP)return medP;if(!voiceQ.length||(!now&&Date.now()<holdUntil))return Promise.resolve();
+ return medP=(async()=>{let n=0;
+  try{while(voiceQ.length){const v=voiceQ[0],drop=()=>{const i=voiceQ.indexOf(v);if(i>=0)voiceQ.splice(i,1);qDel(v)};
+   if(Date.now()-v.t>2*3600e3){drop();toast(v.kind==='photo'?'Une photo en attente depuis plus de 2 h a été abandonnée':'Un vocal en attente depuis plus de 2 h a été abandonné');continue}
+   const late=v.tr||Date.now()-v.t>15000;v.sending=true;v.tr=1;renderFeed();
+   try{v.m=await postVoice(v);v.sending=false;v.st='sent';drop();if(late)n++}
+   catch(e){v.sending=false;if(refused(e)){v.st='refused';drop();continue}break}}
+  }finally{medP=null;renderFeed();if(n)toast(n>1?n+' envois en attente partis ✓':'Message en attente envoyé ✓');if(voiceQ.length)rest()}})()}
 window.addEventListener('online',()=>{holdUntil=0;if(cfg&&document.visibilityState==='visible'&&$('setup').classList.contains('hide'))loadFeed();else flush();LISTS.forEach(L=>{if(L.pend)L.pubSoon()})});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')LISTS.forEach(L=>L.pubNow())}); // on quitte Psst juste après avoir touché une liste : la modification part tout de suite
 
 /* ---------- photos ---------- */
 let phBlob=null;
-async function shrink(f){ // réduit la photo pour rester sous la limite du serveur (2 Mo)
+async function shrink(f){ // réduit la photo : 700 Ko au plus, pour qu'elle parte vite
  let img;try{img=await createImageBitmap(f,{imageOrientation:'from-image'})}catch(e){img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=URL.createObjectURL(f)})}
  const W=img.naturalWidth||img.width,H=img.naturalHeight||img.height;
- for(const [mx,q] of [[1600,.82],[1280,.75],[1024,.7],[800,.62]]){
+ const steps=[[1600,.82],[1600,.7],[1280,.72],[1024,.7],[800,.62]];
+ for(const [mx,q] of steps){
   const k=Math.min(1,mx/Math.max(W,H)),c=document.createElement('canvas');c.width=Math.round(W*k);c.height=Math.round(H*k);
   c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size<1.8e6)return b}
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',q));if(b&&b.size<(mx===800?1.6e6:7e5))return b}
  throw new Error('trop lourde')}
-$('photoB').onclick=()=>{$('photoI').value='';$('photoI').click()};
-$('photoI').onchange=async()=>{const f=$('photoI').files[0];$('photoI').value='';if(!f)return;
- try{phBlob=await shrink(f)}catch(e){toast('Photo illisible, essaie avec une autre');return}
+let picking=false; // l'appareil photo ou la galerie est ouvert : pas de mise à jour automatique pendant ce temps
+$('photoB').onclick=()=>{picking=true;$('photoI').value='';$('photoI').click()};
+$('photoI').addEventListener('cancel',()=>{picking=false});
+$('photoI').onchange=async()=>{const f=$('photoI').files[0];$('photoI').value='';if(!f){picking=false;return}
+ try{phBlob=await shrink(f)}catch(e){picking=false;toast('Photo illisible, essaie avec une autre');return}
  const old=$('phPrev').src;if(old.startsWith('blob:'))URL.revokeObjectURL(old);
- $('phPrev').src=URL.createObjectURL(phBlob);$('phCap').value='';$('photoD').showModal()};
+ $('phPrev').src=URL.createObjectURL(phBlob);$('phCap').value='';$('photoD').showModal();picking=false};
 $('phNo').onclick=()=>{phBlob=null;$('photoD').close()};
 $('phGo').onclick=()=>{const b=phBlob,cap=$('phCap').value.trim();if(!b)return;phBlob=null;$('photoD').close();gate(s=>sendPhoto(b,cap,s))};
 $('phCap').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('phGo').click()}});
 async function sendPhoto(blob,cap,silent){
- const q=new URLSearchParams({click:appURL(),title:cfg.me+' 📷',message:cap||'Photo',priority:String(isNight()||silent?2:4),tags:'psst,photo,enc',filename:'psst-photo-'+Date.now()+'.bin',actions:JSON.stringify(replyActions(RPHOTO))});
- const v={q:q.toString(),blob,t:Date.now(),kind:'photo',cap,url:URL.createObjectURL(blob)};
+ const sid='p'+rnd(12),q=new URLSearchParams({click:appURL(),title:cfg.me+' 📷',message:cap||'Photo',priority:String(isNight()||silent?2:4),tags:'psst,photo,enc',filename:'psst-photo-'+Date.now()+'.bin',actions:JSON.stringify(replyActions(RPHOTO)),sequence_id:sid});
+ const v={q:q.toString(),blob,t:Date.now(),kind:'photo',cap,url:URL.createObjectURL(blob),sid};
  try{v.enc=await seal(blob)}catch(e){toast('Chiffrement impossible sur ce téléphone');return}
- toast('Envoi de la photo…');
- try{await postVoice(v);toast('Photo envoyée 📷');if(navigator.vibrate)navigator.vibrate(30)}
- catch(e){if(e.status&&e.status<500&&e.status!==429){toast('Le serveur a refusé la photo, réessaie plus tard');return}
-  voiceQ.push(v);qSave(v);schedFlush();toast(qTxt('la photo partira'))}
- renderFeed()}
+ toast('Envoi de la photo…');await sendMedia(v);
+ if(v.st==='sent'){toast(v.m&&v.m.phones===0?'Photo envoyée, mais Psst ne peut pas faire sonner le téléphone de '+cfg.pa+' 🔕':'Photo envoyée 📷');if(navigator.vibrate)navigator.vibrate(30)}
+ else toast(v.st==='refused'?'Le serveur a refusé la photo, réessaie plus tard':qTxt('la photo partira'))}
 let viewKey='';
 function openView(k){viewKey=k;const m=feed.find(x=>mKey(x)===k);
- (m?mediaURL(m):Promise.resolve(kept.get(k)||k)).then(u=>{$('vImg').src=u;$('viewD').showModal()},()=>toast('Photo indisponible (expirée ?)'))}
+ (m?mediaURL(m):Promise.resolve(kept.get(k)||k)).then(u=>{$('vImg').src=u;$('viewD').showModal()},e=>toast(gone(e)?'Photo expirée':'Pas de réseau : la photo s\'affichera à son retour'))}
 $('vNo').onclick=()=>$('viewD').close();
 $('vSave').onclick=async()=>{
  try{const r=await fetch(kept.get(viewKey)||dec.get(viewKey)||viewKey);if(!r.ok)throw 0;const b=await r.blob(),a=document.createElement('a');
@@ -981,11 +1024,12 @@ function mDB(op,...a){
  return dbP.then(db=>new Promise((ok,ko)=>{const q=db.transaction('media',/get/.test(op)?'readonly':'readwrite').objectStore('media')[op](...a);q.onsuccess=()=>ok(q.result);q.onerror=()=>ko(q.error)}))}
 /* photos et vocaux en attente : gardés sur le téléphone jusqu'à leur envoi, même si on ferme Psst */
 const QP='q:';
-function qSave(v){mDB('put',{q:v.q,t:v.t,s:v.s,kind:v.kind||'',cap:v.cap||'',blob:v.blob},QP+v.t).catch(()=>{})}
+function qSave(v){mDB('put',{q:v.q,t:v.t,s:v.s,kind:v.kind||'',cap:v.cap||'',blob:v.blob,sid:v.sid},QP+v.t).catch(()=>{})}
 function qDel(v){mDB('delete',QP+v.t).catch(()=>{})}
 async function qLoad(){try{let n=0;
  for(const k of await mDB('getAllKeys')){if(!String(k).startsWith(QP))continue;const o=await mDB('get',k);if(!o||!o.blob||voiceQ.some(v=>v.t===o.t))continue;
-  voiceQ.push(o.kind==='photo'?{q:o.q,t:o.t,kind:'photo',cap:o.cap,blob:o.blob,url:URL.createObjectURL(o.blob)}:{q:o.q,t:o.t,s:o.s,blob:o.blob});n++}
+  const sid=o.sid||'q'+o.t.toString(36)+cfg.role;if(feed.some(m=>m.sid===sid)){qDel(o);continue} // déjà arrivé
+  voiceQ.push(o.kind==='photo'?{q:o.q,t:o.t,kind:'photo',cap:o.cap,blob:o.blob,url:URL.createObjectURL(o.blob),sid,tr:1}:{q:o.q,t:o.t,s:o.s,blob:o.blob,sid,tr:1});n++}
  if(n){voiceQ.sort((a,b)=>a.t-b.t);renderFeed();flush()}}catch(e){}}
 async function keepMedia(m,blob){
  const k=mKey(m);if(!k)return false;if(kept.has(k))return true;if(keeping.has(k))return false;keeping.add(k);
@@ -1010,14 +1054,14 @@ function useCounts(){const c={};ls.get('use',[]).forEach((k,i)=>c[k]=(c[k]||0)+1
 function topUsed(n){const c=useCounts(),have=new Set(bList().map(b=>b.k));return Object.keys(c).filter(k=>have.has(k)&&c[k]>=2).sort((a,b)=>c[b]-c[a]).slice(0,n)}
 function favBtn(){const c=useCounts();let best=null;for(const b of bList())if(c[b.k]&&(!best||c[b.k]>c[best.k]))best=b;return best}
 let favT=0,favB=null;
-async function favSend(silent){clearInterval(favT);const b=favB;favB=null;if($('favD').open)$('favD').close();if(b&&await send(b,null,null,silent))useAdd(b.k)}
+function favSend(silent){clearInterval(favT);const b=favB;favB=null;if($('favD').open)$('favD').close();if(b&&send(b,null,null,silent,false))useAdd(b.k)}
 function goAct(g){
  if(g==='courses')LC.open();
  else if(g==='taches')LT.open();
  else if(g==='talkie'){$('talkB').scrollIntoView({block:'center'});$('talkB').classList.add('hint');setTimeout(()=>$('talkB').classList.remove('hint'),2600);toast('Maintiens 🎙️ pour parler')}
  else if(g==='fav'){const b=favBtn();
   if(!b){toast('Ton favori sera le bouton que tu utilises le plus : envoie d\'abord quelques demandes');return}
-  if(paBusy()&&Date.now()>stAck){gate(async s=>{if(await send(b,null,null,s))useAdd(b.k)});return}
+  if(paBusy()&&Date.now()>stAck){gate(s=>{if(send(b,null,null,s))useAdd(b.k)});return}
   favB=b;let n=3;$('favE').textContent=b.e;$('favTx').textContent=b.t;$('favN').textContent='Envoi dans '+n+'…';$('favD').showModal();
   clearInterval(favT);favT=setInterval(()=>{n--;if(n>0)$('favN').textContent='Envoi dans '+n+'…';else favSend(paBusy()&&stSilent)},1000)}
 }
@@ -1026,7 +1070,7 @@ $('favNo').onclick=()=>{clearInterval(favT);favB=null;$('favD').close();toast('A
 $('favD').addEventListener('close',()=>{clearInterval(favT);favB=null});
 
 /* ---------- quoi de neuf (une fois après une mise à jour) ---------- */
-const NEWS=6;
+const NEWS=7;
 function newsMaybe(){const seen=ls.get('news',0);if(seen>=NEWS)return;$('newsD').querySelectorAll('li').forEach(li=>li.hidden=+(li.dataset.v||1)<=seen||(!!li.dataset.old&&!seen));setTimeout(()=>{if(!document.querySelector('dialog[open]')&&!$('app').classList.contains('hide'))$('newsD').showModal()},700)}
 $('newsOk').onclick=()=>$('newsD').close();
 $('rwNo').onclick=()=>$('replyD').close();
@@ -1045,7 +1089,7 @@ function vRemote(m){
  if(o&&o.v===1&&o.r!==cfg.role&&+o.t>seenBy){seenBy=+o.t;ls.set('seenBy',seenBy);renderFeed()}
  return 'new'}
 function vMaybePublish(){
- if(document.visibilityState!=='visible')return;
+ if(!atHome())return; // un message caché derrière une liste ou les réglages n'est pas « vu »
  const mx=Math.max(0,...feed.filter(m=>m.topic===myIn()).map(m=>+m.time||0));
  if(mx<=ls.get('seenPub',0))return;
  clearTimeout(vTimer);vTimer=setTimeout(async()=>{
@@ -1089,8 +1133,8 @@ function bDedup(){ // un bouton de départ jamais touché (t=1) disparaît si l'
  let ch=false;const ent=Object.entries(BS.items);
  for(const [k,i] of ent)if(i.t===1&&ent.some(([q,j])=>q!==k&&j.t>1&&nTxt(j.x)===nTxt(i.x))){delete BS.items[k];ch=true}
  return ch}
-function bPrune(){while(JSON.stringify(BS.items).length>3300){const old=Object.entries(BS.items).filter(([k,i])=>i.d).sort((a,b)=>a[1].t-b[1].t)[0];if(!old)break;delete BS.items[old[0]]}}
-function bFull(x){const tmp=JSON.stringify(Object.values(BS.items).filter(i=>!i.d))+x;return tmp.length>3000||bList().length>=36}
+function bPrune(){while(JSON.stringify(BS.items).length>16000){const old=Object.entries(BS.items).filter(([k,i])=>i.d).sort((a,b)=>a[1].t-b[1].t)[0];if(!old)break;delete BS.items[old[0]]}}
+function bFull(x){const tmp=JSON.stringify(Object.values(BS.items).filter(i=>!i.d))+x;return tmp.length>9000||bList().length>=60}
 function bRemote(m){
  if(!m||m.event!=='message'||m.topic!==bTopic())return false;
  if(bSeen.has(m.id))return 'dup';bSeen.add(m.id);
@@ -1115,10 +1159,11 @@ function mkList(o){ // o.p : préfixe des éléments de la page (c, t) ; o.key :
  L.load=()=>{const s=ls.get(o.key,null);L.S=s&&s.items?s:{items:{},r:0}};
  L.save=()=>ls.set(o.key,L.S);
  L.canon=s=>JSON.stringify([s.r,Object.keys(s.items).filter(k=>!s.items[k].d&&s.items[k].t>s.r).sort().map(k=>{const i=s.items[k];return [k,i.x,i.s,i.w||'']})]);
- L.prune=()=>{const S=L.S,lim=Date.now()-3*864e5;
-  for(const[k,i]of Object.entries(S.items))if(i.t<=S.r||(i.d&&i.t<lim))delete S.items[k];
-  while(JSON.stringify(S.items).length>3200){const old=Object.entries(S.items).filter(([k,i])=>i.d||i.s==='done').sort((a,b)=>a[1].t-b[1].t)[0];if(!old)break;delete S.items[old[0]]}};
- const item=a=>({x:String(a[1]||'').slice(0,80),s:['todo','mine','done'].includes(a[2])?a[2]:'todo',b:String(a[3]||''),w:String(a[4]||''),t:+a[5]||0,d:!!a[6]});
+ L.prune=()=>{const S=L.S,lim=Date.now()-60*864e5; // un article retiré laisse une trace légère 60 jours : sinon un téléphone resté fermé le ferait revenir
+  for(const[k,i]of Object.entries(S.items)){if(i.t<=S.r||(i.d&&i.t<lim))delete S.items[k];else if(i.d){i.x='·';i.b='';i.w=''}}
+  let n=JSON.stringify(S.items).length;
+  if(n>40000)for(const[k,i]of Object.entries(S.items).filter(([k,i])=>i.d).sort((a,b)=>a[1].t-b[1].t)){n-=JSON.stringify(i).length+k.length+4;delete S.items[k];if(n<=40000)break}};
+ const item=a=>({x:String(a[1]||'').slice(0,o.max),s:['todo','mine','done'].includes(a[2])?a[2]:'todo',b:String(a[3]||''),w:String(a[4]||''),t:+a[5]||0,d:!!a[6]});
  L.merge=m=>{const S=L.S;let ch=false;if((+m.r||0)>S.r){S.r=+m.r;ch=true}
   for(const a of Array.isArray(m.i)?m.i:[]){if(!Array.isArray(a))continue;const k=String(a[0]),it=item(a);if(!k||it.t<=S.r||!it.x)continue;
    const P=S.items[k],cmp=i=>JSON.stringify([i.x,i.s,i.b||'',i.w||'',!!i.d]);if(!P||it.t>P.t||(it.t===P.t&&cmp(it)>cmp(P))){S.items[k]=it;ch=true}}
@@ -1134,6 +1179,7 @@ function mkList(o){ // o.p : préfixe des éléments de la page (c, t) ; o.key :
  L.differs=()=>L.canon(L.S)!==L.remoteCanon;
  L.afterSync=()=>{if(L.differs()&&(Object.keys(L.S.items).length||L.S.r))L.pubSoon()};
  L.pubSoon=()=>{if(L.timer)return;L.timer=setTimeout(()=>{L.timer=0;const now=Date.now();L.pubs=L.pubs.filter(x=>now-x<60000);if(L.pubs.length>=8){setTimeout(L.pubSoon,5000);return}L.pubs.push(now);L.publish()},700)};
+ L.pubNow=()=>{if(L.timer){clearTimeout(L.timer);L.timer=0;L.publish()}};
  L.publish=async()=>{
   L.prune();L.save();
   const msg=JSON.stringify({v:1,r:L.S.r,i:Object.entries(L.S.items).map(([k,i])=>[k,i.x,i.s,i.b,i.w||'',i.t,i.d?1:0])});
@@ -1152,16 +1198,25 @@ function mkList(o){ // o.p : préfixe des éléments de la page (c, t) ; o.key :
   el('Sub').textContent=(!it.length?o.subEmpty():todo?o.subTodo(todo):'Tout est fait 🎉 Tu peux remettre la liste à zéro.')+(L.pend?' · ⏳ synchro en attente':'');
   el('List').innerHTML=it.length?it.map(([k,i])=>{
    const sub=i.s==='mine'?'🙋 '+(i.w===cfg.me?'Tu t\'en occupes':who(i.w)+' s\'en occupe'):i.s==='done'?'✅ Fait par '+who(i.w):'Ajouté par '+who(i.b);
-   return `<div class="ci ${i.s}" data-id="${esc(k)}"><button class="cchk" data-a="done" aria-label="C'est fait">${i.s==='done'?'✓':''}</button><div class="ct"><span>${esc(i.x)}</span><small>${esc(sub)}</small></div>${i.s!=='done'?`<button class="cmine${i.s==='mine'?' on':''}" data-a="mine" aria-label="Je m'en occupe">🙋</button>`:''}<button class="cdel" data-a="del" aria-label="Supprimer">✕</button></div>`}).join(''):'<div class="cempty">'+o.empty+'</div>'};
+   return `<div class="ci ${i.s}" data-id="${esc(k)}"><button class="cchk" data-a="done" aria-label="C'est fait">${i.s==='done'?'✓':''}</button><div class="ct"><span>${escT(i.x)}</span><small>${esc(sub)}</small></div>${i.s!=='done'?`<button class="cmine${i.s==='mine'?' on':''}" data-a="mine" aria-label="Je m'en occupe">🙋</button>`:''}<button class="cdel" data-a="del" aria-label="Supprimer">✕</button></div>`}).join(''):'<div class="cempty">'+o.empty+'</div>'};
  L.touch=i=>{i.t=Math.max(Date.now(),i.t+1)};
  L.changed=()=>{L.save();L.render();L.pubSoon()};
  L.open=()=>{show(o.scr);L.render();if(!(history.state&&history.state.v===o.scr))history.pushState({v:o.scr},'')};
- el('Form').addEventListener('submit',e=>{e.preventDefault();const v=el('In').value.trim();if(!v)return;
-  const S=L.S,now=Date.now();let full=false;v.split(/[;\n]|,(?!\d)|(?<!\d),/).map(x=>x.trim()).filter(Boolean).slice(0,20).forEach((x,j)=>{
-   if(Object.values(S.items).some(i=>live(i)&&i.s!=='done'&&i.x.toLowerCase()===x.toLowerCase()))return;
-   if(JSON.stringify(Object.values(S.items).filter(i=>!i.d)).length+x.length>2900){full=true;return}
-   S.items[rnd(8)]={x:x.slice(0,80),s:'todo',b:cfg.me,w:'',t:now+j,d:false}});
-  el('In').value='';L.changed();if(full)toast('Liste pleine : retire ce qui est fait ou remets à zéro')});
+ const go=()=>{const v=el('In').value.trim();if(!v)return;
+  const S=L.S,now=Date.now();let full=0,cutx=false,n=0;
+  v.split(o.split).map(x=>x.replace(/^\s*(?:[-–—•*·▪☐□✓✔]|\d{1,2}[.)])\s+/u,'').replace(/\s+/g,' ').trim()).filter(Boolean).forEach((x,j)=>{ // les puces d'une liste collée sont retirées
+   if(x.length>o.max){x=x.slice(0,o.max);cutx=true}
+   const lv=Object.values(S.items).filter(live);
+   if(lv.some(i=>i.s!=='done'&&i.x.toLowerCase()===x.toLowerCase()))return;
+   if(lv.length>=250||JSON.stringify(lv).length+x.length>26000){full++;return}
+   S.items[rnd(8)]={x,s:'todo',b:cfg.me,w:'',t:now+j,d:false};n++});
+  el('In').value='';L.changed();
+  if(full)toast('Liste pleine : '+full+' non ajouté'+(full>1?'s':'')+'. Retire ce qui est fait ou remets à zéro');
+  else if(cutx)toast('Texte raccourci à '+o.max+' caractères');else if(n>1)toast(o.added(n))};
+ el('Form').addEventListener('submit',e=>{e.preventDefault();go()});
+ el('In').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();go()}});
+ el('In').addEventListener('beforeinput',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'){e.preventDefault();go()}}); // certains claviers Android n'annoncent pas la touche Entrée
+ el('In').addEventListener('input',e=>{if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph')go();if(!el('In').value.trim())el('In').value=''});
  el('List').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const k=b.closest('.ci').dataset.id,i=L.S.items[k];if(!i)return;
   const a=b.dataset.a;
   if(a==='done'){if(i.s==='done'){i.s='todo';i.w=''}else{i.s='done';i.w=cfg.me}}
@@ -1174,108 +1229,30 @@ function mkList(o){ // o.p : préfixe des éléments de la page (c, t) ; o.key :
   sure(o.p+'Clean',()=>{let n=0;for(const i of Object.values(L.S.items))if(!i.d&&i.s==='done'){i.d=true;L.touch(i);n++}L.changed();toast(n?o.cleaned(n):o.nothingDone)});
   sure(o.p+'Reset',()=>{L.S.r=Date.now();L.S.items={};L.changed();toast(o.resetMsg)})};
  return L}
-const LC=mkList({p:'c',key:'courses',scr:'courses',btn:'cartBtn',empty:'🧺 Rien à acheter pour l\'instant',
+const LC=mkList({p:'c',key:'courses',scr:'courses',btn:'cartBtn',max:120,split:/[;\n]|,(?!\d)|(?<!\d),/,added:n=>n+' articles ajoutés ✓',empty:'🧺 Rien à acheter pour l\'instant',
  subEmpty:()=>'La liste est vide. Ajoute ce qu\'il faut acheter, '+cfg.pa+' le verra aussi.',subTodo:n=>n+' article'+(n>1?'s':'')+' à acheter',
  cleaned:n=>n+' article'+(n>1?'s':'')+' retiré'+(n>1?'s':''),nothingDone:'Aucun article fait',resetMsg:'Liste remise à zéro 🧺'});
-const LT=mkList({p:'t',key:'taches',scr:'taches',btn:'todoBtn',empty:'✨ Rien à faire pour l\'instant',
+const LT=mkList({p:'t',key:'taches',scr:'taches',btn:'todoBtn',max:300,split:/[;\n]/,added:n=>n+' trucs ajoutés ✓',empty:'✨ Rien à faire pour l\'instant',
  subEmpty:()=>'La liste est vide. Ajoute ce qu\'il y a à faire, '+cfg.pa+' le verra aussi.',subTodo:n=>n+' truc'+(n>1?'s':'')+' à faire',
  cleaned:n=>n+' truc'+(n>1?'s':'')+' retiré'+(n>1?'s':''),nothingDone:'Rien de fait à retirer',resetMsg:'Liste remise à zéro ✨'});
 const LISTS=[LC,LT];
 $('cGo').onclick=async()=>{for(const i of Object.values(LC.S.items))if(!i.d&&i.t>LC.S.r&&i.s==='todo'){i.s='mine';i.w=cfg.me;LC.touch(i)}
  LC.changed();
- gate(async s=>{if(await send({e:'🛒',t:'Je pars faire les courses ! Ajoute vite ce qu\'il te faut.'},null,null,s))undoOffer()})};
-
-/* ---------- Drive Leclerc : la liste de courses passée article par article ---------- */
-const MAG0={u:'https://fd12-courses.leclercdrive.fr/magasin-781401-781401-Argences',n:'Argences'};
-const MAGRX=/^https:\/\/fd\d{1,3}-courses\.leclercdrive\.fr\/magasin-\d{3,9}-\d{3,9}-[A-Za-z0-9-]{1,60}$/;
-function mag(){const m=ls.get('drvMag',null);return m&&typeof m.u==='string'&&MAGRX.test(m.u)&&m.n?m:MAG0}
-function magParse(v){const m=String(v||'').match(/(fd\d{1,3})-[a-z-]+\.leclercdrive\.fr\/(?:[a-z]+\/)?magasin-(\d{3,9})-(\d{3,9})-([A-Za-z0-9-]{1,60})/i);if(!m)return null;
- const n=m[4].split('-').filter(Boolean).map(w=>w[0].toUpperCase()+w.slice(1)).join(' ');
- return n?{u:'https://'+m[1].toLowerCase()+'-courses.leclercdrive.fr/magasin-'+m[2]+'-'+m[3]+'-'+m[4],n}:null}
-function dTerm(x){ // « 2 paquets de pâtes (complètes) » → « pâtes »
- const t=String(x||'').replace(/\([^)]*\)/g,' ').trim()
-  .replace(/^\d+([.,]\d+)?\s*(x|×|kg|g|gr|l|cl|ml|paquets?|boîtes?|boites?|bouteilles?|pots?|sachets?|packs?|briques?|barquettes?|tranches?|rouleaux?|bocaux|bocal)?\s+(de |d'|d’)?/iu,'')
-  .replace(/[^\p{L}\p{N}'’ -]+/gu,' ').replace(/\s+(x|×)\s*\d+\s*$/iu,'').replace(/\s+/g,' ').trim();
- return t||String(x||'').trim()}
-const dUrl=x=>mag().u+'/recherche.aspx?TexteRecherche='+encodeURIComponent(dTerm(x));
-let DRV={at:0},dLast='';
-function dLoad(){const d=ls.get('drv',null);DRV=d&&d.at?d:{at:0};for(const k of['inn','skip','hist'])if(!Array.isArray(DRV[k]))DRV[k]=[]}
-function dSave(){DRV.at=Date.now();DRV.inn=DRV.inn.slice(-100);DRV.skip=DRV.skip.slice(-100);DRV.hist=DRV.hist.slice(-100);ls.set('drv',DRV)}
-function dLeft(){DRV.open=0;ls.set('drv',DRV)}
-function dQueue(){const S=LC.S;return Object.entries(S.items).filter(([k,i])=>!i.d&&i.t>S.r&&(i.s==='todo'||(i.s==='mine'&&i.w===cfg.me)))
- .sort((a,b)=>a[1].x.localeCompare(b[1].x,'fr')||(a[0]<b[0]?-1:1)).map(([k])=>k)}
-function dOpen(){
- if(!DRV.at||Date.now()-DRV.at>3*36e5){DRV={at:Date.now(),cur:'',inn:[],skip:[],hist:[],ann:0,told:0,open:0};let ch=false; // nouvelle séance : on prend la liste, comme « J'y vais »
-  for(const i of Object.values(LC.S.items))if(!i.d&&i.t>LC.S.r&&i.s==='todo'){i.s='mine';i.w=cfg.me;LC.touch(i);ch=true}
-  if(ch)LC.changed()}
- DRV.open=1;dSave();show('drive');dLast='';dRender();if(!(history.state&&history.state.v==='drive'))history.pushState({v:'drive'},'')}
-function dQuit(end){if(end)DRV={at:0,inn:[],skip:[],hist:[]};dLeft();
- if(history.state&&history.state.v==='drive')history.back();else{show('courses');LC.render()}}
-function dResume(){if(DRV.open&&DRV.at&&Date.now()-DRV.at<2*36e5){LC.open();dOpen();return true}return false}
-function dRender(){
- if($('drive').classList.contains('hide'))return;
- const q=dQueue(),left=q.filter(k=>!DRV.skip.includes(k));
- if(!DRV.cur||!left.includes(DRV.cur))DRV.cur=left[0]||'';
- const proc=new Set(DRV.inn.concat(DRV.skip).filter(k=>!left.includes(k))),tot=proc.size+left.length,pa=esc(cfg.pa),it=LC.S.items;
- $('dMag').textContent=mag().n;
- const pend=LC.pend?' · ⏳ synchro en attente':'';let h='';
- if(DRV.cur){const i=it[DRV.cur];
-  $('dSub').textContent=left.length+' article'+(left.length>1?'s':'')+' à mettre dans le panier'+pend;
-  h=`<div class="dcur"><small>Article ${proc.size+1} sur ${tot}</small><b>${esc(i.x)}</b>${i.b?`<small>Ajouté par ${i.b===cfg.me?'toi':esc(i.b)}</small>`:''}</div>
-<a class="pill dfind" id="dFind" href="${esc(dUrl(i.x))}" target="_blank" rel="noopener">🔎 Chercher sur le Drive</a>
-<div class="row"><button type="button" class="pill dok" id="dIn">✓ Dans le panier</button><button type="button" class="pill ghost" id="dSkip">Passer ›</button></div>
-<p class="hint">🔎 ouvre le Drive sur «\u00a0${esc(dTerm(i.x))}\u00a0». Ajoute le produit au panier, reviens dans Psst, puis touche ✓.</p>`;
-  if(!DRV.ann&&!DRV.told)h+=`<div class="row"><button type="button" class="pill ghost" id="dAnn">📣 Dire à ${pa} que je fais le Drive</button></div>`}
- else{const n=new Set(DRV.inn).size,sk=DRV.skip.filter(k=>q.includes(k));
-  $('dSub').textContent=(tot?'Liste terminée':'Plus rien à acheter dans la liste')+pend;
-  h=n?`<div class="dend"><div class="e">🎉</div><b>${n} article${n>1?'s':''} dans le panier</b>`:`<div class="dend"><div class="e">🧺</div><b>${tot?'Aucun article mis dans le panier':'Rien à acheter pour l\'instant'}</b>`;
-  if(!tot)h+=`<p>Ajoute des articles à la liste de courses : ${pa} peut en ajouter aussi.</p>`;
-  if(sk.length)h+=`<p>Passé${sk.length>1?'s':''} : ${sk.map(k=>esc(it[k].x)).join(', ')}</p></div><div class="row"><button type="button" class="pill ghost" id="dAgain">Revoir ${sk.length>1?'les '+sk.length+' articles passés':'l\'article passé'}</button></div>`;else h+='</div>';
-  h+=`<a class="pill dfind" id="dCart" href="${esc(mag().u+'.aspx')}" target="_blank" rel="noopener">🧺 ${n?'Valider la commande sur le Drive':'Ouvrir le Drive'}</a>`;
-  if(n&&!DRV.told)h+=`<div class="row"><button type="button" class="pill ghost" id="dTold">📣 Dire à ${pa} : commande passée</button></div>`;
-  h+=`<div class="row"><button type="button" class="pill ghost" id="dEnd">Terminer</button></div>`}
- if(DRV.hist.length)h+=`<button type="button" class="dlink" id="dPrev">‹ Revenir à l'article précédent</button>`;
- if(h!==dLast){dLast=h;$('dBody').innerHTML=h}}
-{const r=LC.render;LC.render=()=>{r();dRender()}}
-$('cDrv').onclick=dOpen;
-$('dBack').onclick=()=>dQuit(false);
-$('dBody').addEventListener('click',e=>{const b=e.target.closest('[id]');if(!b||!$('dBody').contains(b))return;const id=b.id,it=LC.S.items;let ch=false;
- if(id==='dFind'||id==='dCart'){dSave();return}
- if(id==='dIn'||id==='dSkip'){const k=DRV.cur,i=it[k];if(!i)return;
-  if(id==='dIn'){i.s='done';i.w=cfg.me;LC.touch(i);ch=true;DRV.inn=DRV.inn.filter(x=>x!==k).concat(k);DRV.hist.push({k,a:'in'});toast('✓ Dans le panier : '+i.x)}
-  else{DRV.skip=DRV.skip.filter(x=>x!==k).concat(k);DRV.hist.push({k,a:'skip'})}
-  DRV.cur=''}
- else if(id==='dPrev'){const h=DRV.hist.pop();if(!h)return;const i=it[h.k];
-  if(h.a==='in'){DRV.inn=DRV.inn.filter(x=>x!==h.k);if(i&&!i.d&&i.s==='done'&&i.w===cfg.me){i.s='mine';LC.touch(i);ch=true}}
-  else DRV.skip=DRV.skip.filter(x=>x!==h.k);
-  DRV.cur=h.k}
- else if(id==='dAgain'){DRV.skip=[];DRV.cur=''}
- else if(id==='dAnn'||id==='dTold'){const ann=id==='dAnn';
-  gate(async s=>{if(await send({e:'📲',t:ann?'Je fais le Drive ! Ajoute vite ce qu\'il te faut.':'Commande Drive passée ✅'},null,null,s)){DRV[ann?'ann':'told']=1;dSave();dRender();undoOffer()}});return}
- else if(id==='dEnd'){dQuit(true);return}
- else return;
- dSave();if(ch)LC.changed();else dRender()});
-$('dStore').onclick=()=>{$('magIn').value='';$('magDef').classList.toggle('hide',mag()===MAG0);$('magD').showModal()};
-$('magNo').onclick=()=>$('magD').close();
-$('magOk').onclick=()=>{const m=magParse($('magIn').value);
- if(!m){toast('Adresse non reconnue : copie celle de la page de ton magasin sur leclercdrive.fr');return}
- ls.set('drvMag',m);$('magD').close();dLast='';dRender();toast('Magasin : '+m.n+' ✓')};
-$('magDef').onclick=()=>{try{localStorage.removeItem('psst.drvMag')}catch(e){}$('magD').close();dLast='';dRender();toast('Magasin : '+MAG0.n+' ✓')};
+ gate(s=>send({e:'🛒',t:'Je pars faire les courses ! Ajoute vite ce qu\'il te faut.'},null,null,s))};
 
 /* ---------- settings ---------- */
 function invite(){return location.origin+location.pathname+'#'+b64e({k:cfg.code,from:cfg.me,to:cfg.pa,r:cfg.role==='a'?'b':'a'})}
 function openSettings(){$('invP').firstChild.textContent='Envoie ce lien à '+cfg.pa+' (par SMS, WhatsApp…) pour installer Psst sur son téléphone, ou le réinstaller s\'il en change. Il contient votre code secret : ne le partage avec personne d\'autre.';$('guideD').open=pushSt!=='on';pushRender();$('nightC').checked=!!cfg.night;$('bigC').checked=!!ls.get('big',false);show('settings');
  if(!(history.state&&history.state.v==='settings'))history.pushState({v:'settings'},'')}
-function closeSettings(){show('app');render()}
-window.addEventListener('popstate',()=>{if(!$('drive').classList.contains('hide')){dLeft();show('courses');LC.render();return}
- if(!$('settings').classList.contains('hide')||!$('courses').classList.contains('hide')||!$('taches').classList.contains('hide'))closeSettings()});
+function closeSettings(){show('app');render();renderFeed();markSeen(1200)}
+window.addEventListener('popstate',()=>{if(!$('settings').classList.contains('hide')||!$('courses').classList.contains('hide')||!$('taches').classList.contains('hide'))closeSettings()});
 async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg)}catch(e){toast('Copie impossible')}}
 
 /* ---------- events ---------- */
 let emo='💬';
 let editKey=null;
 function openOther(){
- editKey=null;$('oH').textContent='Une autre envie ?';$('oKL').classList.remove('hide');$('oDel').classList.add('hide');$('oGo').textContent='Envoyer 💌';
+ editKey=null;$('oH').textContent='Une autre envie ?';$('oKL').classList.remove('hide');$('oDel').classList.add('hide');$('oGo').textContent='Envoyer 💌';$('oT').maxLength=200;
  emo='💬';$('oT').value='';$('oK').checked=false;$('oE').value='';
  const cats=Object.keys(EMOS);
  $('etabs').innerHTML=cats.map(c=>`<button type="button" data-c="${c}">${c}</button>`).join('');
@@ -1283,7 +1260,7 @@ function openOther(){
  $('otherD').showModal();setTimeout(()=>$('oT').focus(),50);
 }
 function openEdit(k){const it=BS.items[k];if(!it)return;openOther();
- editKey=k;emo=it.e;$('oT').value=it.x;$('oH').textContent='Modifier le bouton';$('oKL').classList.add('hide');$('oDel').classList.remove('hide');$('oGo').textContent='Valider';
+ editKey=k;emo=it.e;$('oT').maxLength=60;$('oT').value=it.x;$('oH').textContent='Modifier le bouton';$('oKL').classList.add('hide');$('oDel').classList.remove('hide');$('oGo').textContent='Valider';
  const cat=Object.keys(EMOS).find(c=>EMOS[c].includes(emo));if(cat)showCat(cat);else{$('oE').value=emo;showCat(Object.keys(EMOS)[0])}}
 function showCat(c){
  $('etabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.c===c));
@@ -1302,26 +1279,25 @@ $('otherF').addEventListener('submit',async e=>{
  if(editKey&&Object.keys(BS.items).some(q=>q!==editKey&&!BS.items[q].d&&BS.items[q].x.toLowerCase()===t.toLowerCase())){toast('Ce bouton existe déjà 🙂');return}
  if(editKey){const it=BS.items[editKey];if(it){it.e=emo;it.x=t.slice(0,60);it.d=false;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton modifié pour vous deux ✏️');return}
  const b={e:emo,t},keep=$('oK').checked;
- gate(async s=>{
- $('oGo').disabled=true;
- const ok=await send(b,null,null,s);
- $('oGo').disabled=false;
- if(!ok)return; // la fenêtre reste ouverte, le texte n'est pas perdu
- $('otherD').close();
- if(keep){if(bFull(t)&&!bList().some(x=>x.t.toLowerCase()===t.toLowerCase())){toast('Trop de boutons : supprime-en un avec ✏️ d\'abord');return}bAdd(emo,t);toast('Envoyé et ajouté pour vous deux ✨')}
+ if(keep&&t.length>60){toast('Un bouton contient 60 caractères au plus (ici '+t.length+') : raccourcis, ou décoche la case');return}
+ gate(s=>{
+  const p=send(b,null,null,s);if(!p)return; // la fenêtre reste ouverte, le texte n'est pas perdu
+  $('otherD').close();
+  if(keep){if(bFull(t)&&!bList().some(x=>x.t.toLowerCase()===t.toLowerCase()))toast('Trop de boutons : supprime-en un avec ✏️ d\'abord');else{bAdd(b.e,t);toast('Envoyé et ajouté pour vous deux ✨')}}
+  p.then(ok=>{if(!ok&&!document.querySelector('dialog[open]')){openOther();emo=b.e;$('oT').value=t}}) // refusé par le serveur : on rend le texte
  });
 });
 $('cats').addEventListener('click',e=>{
  const d=e.target.closest('[data-del]');if(d&&editing){e.stopPropagation();const it=BS.items[btns[+d.dataset.del].k];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}return}
  if(e.target.closest('#otherB')){openOther();return}
- const t=e.target.closest('.tile[data-i]');if(t&&editing){openEdit(btns[+t.dataset.i].k);return}if(t){const bb=btns[+t.dataset.i];gate(async s=>{if(await send(bb,t,e,s)){useAdd(bb.k);undoOffer()}})}
+ const t=e.target.closest('.tile[data-i]');if(t&&editing){openEdit(btns[+t.dataset.i].k);return}if(t){const bb=btns[+t.dataset.i];gate(s=>{if(send(bb,t,e,s))useAdd(bb.k)})}
 });
 $('editBtn').onclick=()=>{editing=!editing;$('editBtn').textContent=editing?'✓':'✏️';render()};
 $('setBtn').onclick=openSettings;
 $('backB').onclick=()=>{if(history.state&&history.state.v==='settings')history.back();else closeSettings()};
 $('shareB').onclick=async()=>{const u=invite();if(navigator.share){try{await navigator.share({title:'Psst 💌',text:cfg.me+' t\'invite sur Psst',url:u})}catch(e){}}else copy(u,'Lien copié')};
 $('copyB').onclick=()=>copy(invite(),'Lien copié');
-$('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg);toast(e.target.checked?'Mode nuit activé 🌙':'Mode nuit désactivé')};
+$('nightC').onchange=e=>{cfg.night=e.target.checked;ls.set('cfg',cfg);swMeta();toast(e.target.checked?'Mode nuit activé 🌙':'Mode nuit désactivé')};
 $('bigC').onchange=e=>{ls.set('big',e.target.checked);render();toast(e.target.checked?'Grands boutons':'Boutons compacts, 3 par ligne')};
 function sure(id,action,ask='Sûr ? Touche encore'){const b=$(id),label=b.textContent;b.onclick=()=>{if(b.dataset.sure){delete b.dataset.sure;clearTimeout(b.t);b.textContent=label;action()}else{b.dataset.sure=1;b.textContent=ask;b.t=setTimeout(()=>{delete b.dataset.sure;b.textContent=label},4000)}}}
 sure('oDel',()=>{const it=editKey&&BS.items[editKey];if(it){it.d=true;it.t=Math.max(Date.now(),it.t+1);bChanged()}editKey=null;$('otherD').close();toast('Bouton supprimé pour vous deux')},'Sûr ?');
@@ -1351,28 +1327,38 @@ const canPush=()=>isSecureContext&&'serviceWorker' in navigator&&'PushManager' i
 const ub64=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((s.length+3)%4)),c=>c.charCodeAt(0));
 const sameB=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
 async function vapidKey(fresh){let k=fresh?'':ls.get('vapid','');if(!k){const r=await nf(API+'/v2/vapid');if(!r.ok)throw r.status;k=(await r.json()).key;ls.set('vapid',k)}return k}
-async function pushSetup(ask){ // ask : on vient de toucher un bouton (Android ne demande l'autorisation qu'à ce moment-là)
+let pushP=null;
+function swMeta(){if(!('caches' in window))return;caches.open('psst-meta').then(c=>c.put('push',new Response(JSON.stringify({topic:myIn(),api:API,key:ls.get('vapid',''),night:!!cfg.night})))).catch(()=>{})} // ce que le service worker doit savoir : où se réabonner, et le mode nuit
+function pushSetup(ask,renew){ // ask : on vient de toucher un bouton (Android ne demande l'autorisation qu'à ce moment-là) ; renew : abonnement neuf
+ if(pushP&&!ask)return pushP;const p=pushRun(ask,renew).finally(()=>{if(pushP===p)pushP=null});return pushP=p}
+async function pushRun(ask,renew){
  if(!canPush()){pushSt='unsupported';pushRender();return false}
- let p=Notification.permission;
+ let p=Notification.permission,sub=null;
  if(p==='default'&&ask){try{p=await Notification.requestPermission()}catch(e){}}
- if(p!=='granted'){pushSt=p==='denied'?'denied':'off';pushRender();return false}
+ if(p!=='granted'){pushSt=p==='denied'?'denied':'off';pushRender();
+  const ep=ls.get('pushEp','');if(ep)nf(API+'/v2/unsub',{method:'POST',body:JSON.stringify({endpoint:ep})}).then(r=>{if(r.ok)ls.set('pushEp','')},()=>{}); // le serveur doit savoir que ce téléphone ne sonne plus
+  return false}
  try{
   const reg=await navigator.serviceWorker.ready;
   for(let i=0;i<2;i++){
-   const key=ub64(await vapidKey(i>0));
-   let sub=await reg.pushManager.getSubscription();
-   const k=sub&&sub.options&&sub.options.applicationServerKey;
-   if(sub&&k&&!sameB(new Uint8Array(k),key)){await sub.unsubscribe().catch(()=>{});sub=null} // ancienne clé du serveur
+   sub=await reg.pushManager.getSubscription();
+   const key=ub64(await vapidKey(i>0)),k=sub&&sub.options&&sub.options.applicationServerKey;
+   if(sub&&((renew&&!i)||(k&&!sameB(new Uint8Array(k),key)))){await sub.unsubscribe().catch(()=>{});sub=null} // abonnement périmé, ou ancienne clé du serveur
    if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
    const j=sub.toJSON(),old=ls.get('pushEp','');
    const r=await nf(API+'/v2/sub',{method:'POST',body:JSON.stringify({topic:myIn(),sub:j,old:old&&old!==j.endpoint?old:undefined})});
    if(!r.ok)throw r.status;const o=await r.json();
-   if(o.push)pushInfo=o.push;ls.set('pushEp',j.endpoint);
+   if(o.push){pushInfo=o.push;pushKnown=true}ls.set('pushEp',j.endpoint);ls.set('pushTo',myIn());lostN=0;
    if(i===0&&o.key&&o.key!==ls.get('vapid',''))continue; // le serveur a changé de clé : on se réabonne avec la nouvelle
    break}
-  try{(await caches.open('psst-meta')).put('push',new Response(JSON.stringify({topic:myIn(),api:API,key:ls.get('vapid','')})))}catch(e){} // pour le service worker, si le navigateur renouvelle l'abonnement
-  pushSt='on';pushRender();return true}
- catch(e){pushSt='error';pushRender();return false}}
+  swMeta();pushSt='on';pushRender();return true}
+ catch(e){
+  const known=!!sub&&ls.get('pushEp','')===sub.endpoint&&ls.get('pushTo',myIn())===myIn(); // déjà enregistré : sans réseau, il n'y a rien à signaler
+  pushSt=known?'on':ask||netS==='ok'?'error':'';pushRender();return known}}
+function pushHeal(){ // le serveur n'a plus l'abonnement de ce téléphone (le navigateur l'a laissé périmer) : on se réabonne sans rien demander
+ if(pushSt!=='on'||pushP||pushInfo[cfg.role]){lostN=0;return}
+ if(++lostN<2||Date.now()-ls.get('pushHeal',0)<3600e3)return;
+ lostN=0;ls.set('pushHeal',Date.now());pushSetup(false,true)}
 function pushRender(){
  if(!cfg)return;
  const st=pushSt,other=!!pushInfo[cfg.role==='a'?'b':'a'],pa=esc(cfg.pa);
@@ -1384,20 +1370,36 @@ function pushRender(){
  if(t){$('pushT').textContent=t[0];$('pushP').textContent=t[1];$('pushB').textContent=t[2];$('pushB').classList.toggle('hide',!t[2])}
  $('pushSt').innerHTML=st==='on'?(other?'✅ <b>Activées sur vos deux téléphones.</b> L\'appli ntfy ne sert plus : vous pouvez la désinstaller.':'✅ <b>Activées sur ce téléphone.</b><br>⏳ Pas encore chez '+pa+' : en attendant, ses notifications passent encore par ntfy.')
   :st===''?'':'❌ <b>Pas encore activées sur ce téléphone</b> : en attendant, tes notifications passent encore par ntfy.'+(other?'<br>✅ '+pa+' les a activées.':'');
- $('pushB2').classList.toggle('hide',st==='on'||st==='unsupported');
+ $('pushB2').closest('li').classList.toggle('hide',st==='on'||st==='unsupported');$('ntfyLi').classList.toggle('hide',st==='on'&&other);
+ $('noRing').classList.toggle('hide',!pushKnown||other);$('noRing').textContent=nb('🔕 Psst ne peut pas faire sonner le téléphone de '+cfg.pa+' : les notifications n\'y sont pas activées. Il faut y ouvrir Psst et toucher « Activer ».');
  guideSum()}
 $('pushB').onclick=$('pushB2').onclick=async()=>{if(await pushSetup(true))toast('Notifications activées 🔔')};
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(!cfg||!$('setup').classList.contains('hide'))return;
  if(d.psst==='push'&&document.visibilityState==='visible')sync(true).then(ok=>{if(ok)renderFeed()}); // une notification vient d'arriver : on va la chercher tout de suite
- if(d.psst==='open'&&d.hash==='#vocal'){wantPlay=true;loadFeed()}});
+ if(d.psst==='open'){goHome();if(d.hash==='#vocal')wantPlay=true;loadFeed()}}); // notification touchée : on va au message
 $('guideD').addEventListener('toggle',guideSum);
 
-function boot(){try{localStorage.removeItem('psst.count')}catch(e){}try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
- show('app');LISTS.forEach(L=>L.load());dLoad();bLoad();bMigrate();render();stRender();LISTS.forEach(L=>L.render());loadFeed();mediaLoad();qLoad();pushSetup(false)}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&cfg&&$('setup').classList.contains('hide'))loadFeed()});
+/* ---------- mise à jour automatique ---------- */
+const VER=30; // à augmenter à chaque mise en ligne : les téléphones voient qu'une version plus récente existe
+let verT=0,verNew=0,backAt=Date.now();
+async function verCheck(){ // au plus toutes les 10 minutes ; presque rien à télécharger si rien n'a changé
+ if(Date.now()-verT<(+ls.get('verEach',0)||600000))return;verT=Date.now();
+ try{const r=await fetch(location.pathname,{cache:'no-cache'});if(!r.ok)return;const m=/const VER=(\d+)/.exec(await r.text());if(m&&+m[1]>VER){verNew=+m[1];verApply()}}catch(e){}}
+function verApply(){ // seulement quand ça n'interrompt rien : aucune fenêtre ouverte, aucun texte commencé, aucun envoi ni vocal en cours, et l'écran pas encore touché (ou plus depuis 1 minute)
+ if(verNew<=VER||document.visibilityState!=='visible'||(lastAct>backAt&&Date.now()-lastAct<60000))return;
+ if(document.querySelector('dialog[open]')||rec||starting||playing||wantPlay||picking||undo||editing||txtP||medP||delP||pushP||syncing||$('cIn').value||$('tIn').value||!$('settings').classList.contains('hide')||!$('setup').classList.contains('hide'))return;
+ const u=ls.get('upd',null);if(u&&u.v===verNew&&Date.now()-u.t<3600e3)return;ls.set('upd',{v:verNew,t:Date.now()}); // jamais en boucle
+ LISTS.forEach(L=>L.pubNow());
+ const go=!$('courses').classList.contains('hide')?'?go=courses':!$('taches').classList.contains('hide')?'?go=taches':'';
+ if(go)location.replace(location.pathname+go);else location.reload()}
+setInterval(()=>{if(cfg&&verNew>VER)verApply()},20000);
+
+function boot(){for(const k of['count','drv','drvMag'])try{localStorage.removeItem('psst.'+k)}catch(e){}try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>p||navigator.storage.persist()).catch(()=>{})}catch(e){}
+ show('app');LISTS.forEach(L=>L.load());bLoad();bMigrate();render();stRender();LISTS.forEach(L=>L.render());loadFeed();mediaLoad();qLoad();pushSetup(false)}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')backAt=Date.now();if(document.visibilityState==='visible'&&cfg&&$('setup').classList.contains('hide'))loadFeed()});
 const GO=new URLSearchParams(location.search).get('go');
 const invHash=(()=>{try{return location.hash.length>2?b64d(location.hash.slice(1)):null}catch(e){return null}})();
-if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot();if(GO)setTimeout(()=>goAct(GO),300);else if(wantPlay||!dResume())newsMaybe()}else startSetup();
+if(cfg&&(!invHash||invHash.k===cfg.code)){history.replaceState(null,'',location.pathname);boot();if(GO)setTimeout(()=>goAct(GO),300);else newsMaybe()}else startSetup();
 if('serviceWorker' in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>

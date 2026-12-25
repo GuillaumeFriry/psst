@@ -43,10 +43,13 @@ async function onPush(d){
   timestamp:(d.time||0)*1000||Date.now(),data:d,
   actions:d.re?(d.rp||[]).slice(0,max).map((r,i)=>({action:'r'+i,title:String(r[0]).slice(0,40)})):[]});
 }
+const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>'abcdefghijkmnpqrstuvwxyz23456789'[x%31]).join('');
+async function meta(){try{const r=await (await caches.open(META)).match('push');return r?await r.json():{}}catch(e){return {}}} // noté par l'appli : où se réabonner, et le mode nuit
 async function onClick(d,action){
  const m=/^r(\d)$/.exec(action||''),rp=m&&d.re&&(d.rp||[])[+m[1]];
  if(rp){ // réponse touchée dans la notification : elle part sans ouvrir l'appli
-  const body=JSON.stringify({topic:d.re.topic,title:d.re.title,message:rp[1],tags:d.re.tags||['reply'],priority:3,click:d.re.click||SCOPE});
+  const h=new Date().getHours(),night=!!(await meta()).night&&(h>=23||h<7); // mode nuit : la réponse arrive sans sonnerie, comme depuis l'appli
+  const body=JSON.stringify({topic:d.re.topic,title:d.re.title,message:rp[1],tags:d.re.tags||['reply'],priority:night?2:3,click:d.re.click||SCOPE,sequence_id:'n'+rnd(12)});
   try{const r=await fetch(API+'/v2/pub',{method:'POST',body});if(r.ok){for(const c of await windows())c.postMessage({psst:'push',k:'reply'});return}}catch(e){}
   return self.registration.showNotification('Réponse pas envoyée',{body:'Pas de réseau : ouvre Psst pour répondre.',tag:'psst-err',icon:ICON,badge:BADGE,data:{}});
  }
@@ -56,7 +59,7 @@ async function onClick(d,action){
  return self.clients.openWindow(url);
 }
 async function onResub(e){ // le navigateur a renouvelé l'abonnement : on prévient le serveur
- const r=await (await caches.open(META)).match('push');if(!r)return;const o=await r.json();
+ const o=await meta();if(!o.topic||!o.key)return;
  let s=e.newSubscription;
  if(!s){const k=Uint8Array.from(atob(o.key.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((o.key.length+3)%4)),c=>c.charCodeAt(0));s=await self.registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:k})}
  await fetch((o.api||API)+'/v2/sub',{method:'POST',body:JSON.stringify({topic:o.topic,sub:s.toJSON(),old:e.oldSubscription&&e.oldSubscription.endpoint})});
